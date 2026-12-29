@@ -12,8 +12,6 @@
 
 **[⬇️ Download Latest Release (`v1.5.0` — Windows Installer)](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.5.0)** • **[🛡️ Verify SHA-256 (`VERIFY.txt`)](VERIFY.txt)** • **[🇷🇺 Русская версия ниже](#-русская-версия-russian)**
 
-**[❤️ Support AstroLab / Поддержать проект](SPONSOR.md)** · Voluntary support helps fund development and Windows testing; all scientific features remain free.
-
 ---
 
 ## 🎬 Quick Demo: Photometry Lab, Live Radar & AAVSO Conversion
