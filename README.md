@@ -17,7 +17,7 @@ AstroLab is a desktop workspace for variable-star observers using **Seestar S30,
 3. **Review:** inspect frames, comparison and check stars, uncertainty and light curves.
 4. **Prepare a report:** export eligible measurements in [AAVSO Extended](https://www.aavso.org/aavso-extended-file-format) format for manual submission through WebObs.
 
-Modules: Target Radar, New Observation, PRO FITS, Light Curve Lab, My Observations, Help and Learning. This guide describes the 1.6.0 interface; available installers are listed in Releases.
+Modules: Target Radar, New Observation, PRO FITS, Light Curve Lab, My Observations, Help and Learning, Settings. This guide describes the 1.6.0 interface; available installers are listed in Releases.
 
 <a id="system-requirements"></a>
 
@@ -46,7 +46,7 @@ Modules: Target Radar, New Observation, PRO FITS, Light Curve Lab, My Observatio
    Compare the entire hash with the value in the release. If it differs, do not run the file.
 3. Run the verified installer from the official repository. Windows SmartScreen may warn about reputation or signing: the installer is not commercially code-signed. A matching checksum establishes file integrity, not safety or publisher identity. Do not disable Windows protection; proceed only if you trust the source and file.
 4. Choose the language and complete setup. In 1.6.0, Home displays observing conditions at launch.
-5. **Upgrade:** close AstroLab, copy `%APPDATA%\Seestar_AstroLab` to a backup location, and back up exported reports and original frames separately. Install over the existing installation. The profile and local history are stored outside the program directory.
+5. **Upgrade:** close AstroLab, copy the profile folder `%APPDATA%\Seestar_AstroLab` (default path) to a separate backup folder outside the installation directory, and back up exported reports and original frames separately. Install over the existing installation. The profile and local history are stored outside the program directory.
 
 **Rollback:** close AstroLab, back up the current profile, uninstall through Windows Settings → Apps, then install the previous version from [Releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases). Restore the backup made for that version if needed. Never overwrite your only data copy.
 
@@ -87,13 +87,13 @@ Formats and firmware behaviour may vary across models and versions. If a format 
 - **Saturation:** true brightness cannot be recovered from a saturated star in that frame; unsuitable measurements are excluded from scientific export.
 - **Robust statistics:** `σ = 1.4826 × MAD` is useful for dispersion in appropriate cases, not a universal uncertainty formula or proof that an outlier is wrong.
 - **Data compatibility:** untransformed TG is not V; an upper limit is not an exact magnitude; a period candidate is not a confirmed period.
-- **AAVSO acceptance:** a saved report does not prove acceptance. WebObs makes that decision; avoid duplicate submissions.
+- **AAVSO acceptance:** a saved report does not prove acceptance. WebObs makes that decision; observations already accepted do not need to be submitted again.
 
 ### Mapping Seestar data to AAVSO Extended
 
 - Time: exposure midpoint differs from start and end; geocentric JD differs from HJD. Use compatible time scales and verify the telescope clock.
 - Untransformed green channel: `FILT=TG`, `TRANS=NO`, not Johnson V. A colour transformation needs verified coefficients.
-- `CNAME=ENSEMBLE` describes a real ensemble solution; comparison and check stars require verified provenance. Catalogue magnitudes do not populate instrumental measurement fields.
+- `CNAME=ENSEMBLE` describes a real ensemble solution; comparison stars (`C`) and check stars (`K`) require verified provenance. Catalogue magnitudes do not populate instrumental measurement fields.
 - Calibration, confirmed target identity, comparison and check stars, actual frame quality and uncertainty determine scientific export eligibility.
 
 ### Limitations
@@ -101,7 +101,7 @@ Formats and firmware behaviour may vary across models and versions. If a format 
 - Nonlinear stacks, unsupported filters and summary CSV are not scientific export sources.
 - The exposure-scaled bright-star risk estimate `base_10s(model) + 2.5·log10(EXP / 10)` is a screening indicator, not a measured saturation threshold or guaranteed sensor limit.
 - Lomb–Scargle suggests period candidates; a single-dip diagnostic is not periodic BLS transit detection. A clean-looking plot does not establish scientific validity.
-- For independent checks, consider [AstroImageJ](https://www.astro.louisville.edu/software/astroimagej/) and [AAVSO VPhot](https://www.aavso.org/vphot).
+- For independent checks, consider [AstroImageJ (AIJ)](https://www.astro.louisville.edu/software/astroimagej/) and [AAVSO VPhot](https://www.aavso.org/vphot).
 
 <a id="demo"></a>
 
@@ -169,19 +169,19 @@ Help and Learning includes 21 illustrated Getting Started lessons, 8 lessons on 
 
 ## FAQ
 
-**Windows warns about the installer.** Check SHA-256 and provenance first; see [installation](#installation). Do not disable Windows protection.
+**What should I do if Windows warns about the installer?** Check SHA-256 and provenance first; see [installation](#installation). Do not disable Windows protection.
 
-**FITS files fail to open or the frame is empty.** Check that it is an individual raw `.fit`/`.fits` file, the selected telescope model and frame quality. Attach a de-identified sample to an issue if the problem persists.
+**What should I check if FITS files fail to open or the frame is empty?** Check that it is an individual raw `.fit`/`.fits` file, the selected telescope model and frame quality. Attach a de-identified sample to an issue if the problem persists.
 
-**Seestar folder via Wi-Fi is disabled.** Check the IP, shared local network and availability of `MyWorks` in File Explorer. Use USB-C if the network is unavailable.
+**Why is Seestar folder via Wi-Fi disabled?** Check the IP, shared local network and availability of `MyWorks` in File Explorer. Use USB-C if the network is unavailable.
 
-**CSV conversion fails.** Check the Seestar per-frame schema, target and OBSCODE. Review the validation report; a summary table is not eligible for scientific export.
+**What should I check if CSV conversion fails?** Check the Seestar per-frame schema, target and OBSCODE. Review the validation report; a summary table is not eligible for scientific export.
 
 **Why are stars missing or comparison stars scarce?** Check the catalogue, target identity, field, exposure and saturation; select another frame or acquire a series with suitable exposures.
 
 **Why TG rather than V?** Green-channel data are not Johnson V without verified colour transformation; `TG` and `TRANS=NO` are used. See [methodology](#scientific-methodology).
 
-**Where are profile and history stored?** Normally in `%APPDATA%\Seestar_AstroLab`, with history in `Converted_Photometry_Storage`. Back up original frames and exported reports separately.
+**Where are profile and history stored?** By default, the profile is stored in `%APPDATA%\Seestar_AstroLab`, with history in `Converted_Photometry_Storage`. In custom launches, the paths can be overridden by the `ASTROLAB_PROFILE_DIR` and `ASTROLAB_STORAGE_DIR` environment variables, respectively. Back up original frames and exported reports separately.
 
 **How do I upgrade or roll back?** See [Installation and verification](#installation).
 
@@ -191,7 +191,7 @@ Help and Learning includes 21 illustrated Getting Started lessons, 8 lessons on 
 
 Observations are processed locally. Network access is used for catalogues, reference data, weather, update checks and the selected local Seestar share. Eight languages: English, Russian, Spanish, German, French, Chinese, Czech and Tamazight (some strings use English fallback). The source is open under [MIT](LICENSE). The project is independent.
 
-**Bug reports:** [open the template](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md). Include AstroLab version, OS, telescope model and firmware, reproduction steps, expected and actual behaviour, and a de-identified log/screenshot/sample. Do not attach API keys, account settings or personal data.
+**Bug reports:** [open the template](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md). Include AstroLab version, operating system (OS) version, telescope model and firmware, reproduction steps, expected and actual behaviour, and a de-identified log/screenshot/sample. Do not attach API keys, account settings or personal data.
 
 A GitHub star, feedback, a bug report or telling other observers about AstroLab will **greatly help** the project develop.
 
