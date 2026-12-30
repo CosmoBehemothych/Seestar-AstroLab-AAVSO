@@ -36,9 +36,9 @@ Observation files are processed locally. Catalogue, reference data, forecast and
 
 ## 🎬 Quick Demo: Photometry Lab, Target Radar & AAVSO Conversion
 
-**v1.6.0 in action.** A silent, 26-second recording of the actual updated application interface: from Home and Target Radar to source selection, quality review, light curves and learning, ending with the full-screen PRO FITS viewer and zoom on an actual W UMa frame. The first segment uses a demonstration CSV series; the last segment uses the author's original FITS and paired CSV. The actual frame is saturated and the target identity is not verified, so it is ineligible for AAVSO export. No observations were submitted.
+**v1.6.0 in action.** A silent, 26-second recording of the actual updated application interface: starting with the full-screen PRO FITS viewer and zoom on an actual W UMa frame, followed by Home, Target Radar, source selection, quality review, light curves and learning. The opening uses the author's original FITS and paired CSV; the subsequent walkthrough uses a demonstration CSV series. The actual frame is saturated and the target identity is not verified, so it is ineligible for AAVSO export. No observations were submitted.
 
-![Seestar AstroLab v1.6.0 — actual guided photometry workflow](screenshots/v160_conversion_demo.gif)
+![Seestar AstroLab v1.6.0 — actual guided photometry workflow](screenshots/v160_demo_real_fits_first.gif)
 
 The recording is made from the same v1.6.0 application source used for the Windows candidate, rather than a design mockup. The calendar-dependent winter artwork is shown in this December recording.
 
