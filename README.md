@@ -13,9 +13,9 @@
 
 AstroLab helps variable-star observers go from selecting a target to reviewing measurements and preparing an AAVSO report on their own computer. It does not submit observations on your behalf.
 
-Windows 10/11 · v1.6.0 · English / [Русский](README_RU.md)
+Windows 10/11 · v1.6.0 · English / [Русский](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/blob/main/README_RU.md)
 
-**[⬇️ Download v1.6.0 when published](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.6.0)** · **[🎬 Demo (26 sec)](#demo)** · **[🔐 SHA-256 verification](#downloads-and-verification)** · **[🐞 Report an issue](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues)**
+**[⬇️ Download v1.6.0 when published](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases)** · **[🎬 Demo (26 sec)](#demo)** · **[🔐 SHA-256 verification](#downloads-and-verification)** · **[🐞 Report an issue](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues)**
 
 Until the release build passes verification, the [latest published stable installer](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/latest) remains available.
 
@@ -36,15 +36,15 @@ Observation files are processed locally. Catalogue, reference data, forecast and
 
 ## 🎬 Quick Demo: Photometry Lab, Target Radar & AAVSO Conversion
 
-**v1.6.0 in action.** A silent, 26-second recording of the actual updated application interface: opening with the author's actual Windows capture of W UMa in the full-screen PRO FITS viewer, with the expanded light curve over the star field (113 frames read, 106 measured). This real observation series includes a saturation warning and is shown for inspection, not as evidence of scientifically eligible measurements. The remainder shows Home, Target Radar, source selection, quality review, light curves and learning using a demonstration CSV series. No observations were submitted.
+**v1.6.0 in action.** A silent, 26-second recording of the actual updated application interface: opening with the full-screen PRO FITS viewer in English, displaying an original 20-second W UMa FITS frame and 485 actual AAVSO AID observations. The pictured FITS frame is saturated and its target identity is not verified; it is not eligible for export. The blue graph shows public AAVSO measurements, not measurements derived from that single frame. The remainder shows Home, Target Radar, source selection, quality review, light curves and learning using a demonstration CSV series. No observations were submitted.
 
-![Seestar AstroLab v1.6.0 — actual guided photometry workflow](screenshots/v160_demo_full_real_graph.gif)
+![Seestar AstroLab v1.6.0 — actual guided photometry workflow](screenshots/v160_demo_en_real_graph.gif)
 
-The opening image is an original screen capture from the project owner. The following walkthrough was recorded from the v1.6.0 application source, not a design mockup. The calendar-dependent winter artwork is shown in this December recording.
+Both the opening viewer capture and the following walkthrough were recorded from the actual v1.6.0 application source, not a design mockup. The calendar-dependent winter artwork is shown in this December recording.
 
 ## 🚀 Getting Started in 3 Simple Steps
 
-1. **Download and install.** When v1.6.0 is published, download `Seestar_AstroLab_Setup_v1.6.0.exe` and `SHA256SUMS.txt` from its [release page](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.6.0). Verify the hash, back up your data and install. No separate Python installation is required.
+1. **Download and install.** When v1.6.0 is published, download `Seestar_AstroLab_Setup_v1.6.0.exe` and `SHA256SUMS.txt` from its [release page](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases). Verify the hash, back up your data and install. No separate Python installation is required.
 2. **Choose the target and source files.** Open **New Observation**, set the target and observer profile, and select a folder with supported raw FITS or per-frame CSV. Advanced PRO FITS tools are already visible.
 3. **Review and prepare the report.** Follow the five observation steps: Target → Source files → Quality review → Light curves → Export. If the scientific checks permit export, save the AAVSO Extended report and submit it yourself via [WebObs](https://www.aavso.org/webobs).
 
@@ -93,7 +93,7 @@ See the [scientific methodology and references](#scientific-methodology) below.
 
 | Version | Availability | Installer |
 |---|---|---|
-| [v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.6.0) | Release page after successful validation | `Seestar_AstroLab_Setup_v1.6.0.exe` |
+| [v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) | Release page after successful validation | `Seestar_AstroLab_Setup_v1.6.0.exe` |
 | [Latest published release](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/latest) | Existing stable version | Matching installer in release assets |
 
 Verify the downloaded installer's SHA-256 against its release's `SHA256SUMS.txt`. The Windows installer is unsigned; a checksum is not a digital signature. You can also review [build evidence](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/actions/workflows/build.yml), [build instructions](BUILD.md), [security](SECURITY.md) and [the Russian changelog](CHANGELOG_RU.md).
@@ -116,7 +116,7 @@ Academic citation: [Zenodo DOI 10.5281/zenodo.24402803](https://doi.org/10.5281/
 
 ## 📸 Interface Gallery
 
-Actual v1.6.0 screenshots captured in Chromium from the verified application source. Gallery measurements are demonstration data; external services were not contacted during capture. The winter artwork is time-dependent.
+Actual v1.6.0 screenshots captured in Chromium from the verified application source. The FITS viewer shows an original frame and publicly retrieved AAVSO data. Other gallery measurements are demonstration data; external services were not contacted during their capture. The winter artwork is time-dependent.
 
 | Home & observing conditions | Target Radar |
 | :---: | :---: |
@@ -125,8 +125,8 @@ Actual v1.6.0 screenshots captured in Chromium from the verified application sou
 | ![Source folder selector for CSV, FITS and Wi-Fi](screenshots/v160_source.png) | ![Frame and data quality review](screenshots/v160_quality.png) |
 | **Light curves** | **Full-size chart / Lab** |
 | ![Light curve of the synthetic demo series](screenshots/v160_curves.png) | ![Expanded light curve with phase and period tools](screenshots/v160_lab.png) |
-| **PRO FITS inspection (synthetic frame)** | **Academy and illustrated lessons** |
-| ![FITS player, annotations and associated light curve](screenshots/v160_fits_review.png) | ![Getting Started lesson in the Academy](screenshots/v160_guide.png) |
+| **PRO FITS inspection (real W UMa frame)** | **Academy and illustrated lessons** |
+| ![FITS player, annotations and associated light curve](screenshots/v160_fits_real_graph_en.png) | ![Getting Started lesson in the Academy](screenshots/v160_guide.png) |
 | **Export preparation and scientific checks** | **Course catalogue** |
 | ![Export review with a blocked scientific export for demo data](screenshots/v160_export.png) | ![Getting Started and Reading Graphs courses](screenshots/v160_learning.png) |
 
@@ -136,7 +136,7 @@ Historical public media are retained as repository assets for earlier releases, 
 
 The Target step provides a confirmed reset for the current observation.
 
-![Target step with a clear-current-session button](screenshots/v160_target.png)
+![Target step with a clear-current-session button](screenshots/v160_target_en.png)
 
 <a id="scientific-methodology"></a>
 
@@ -165,5 +165,5 @@ As stated by the original repository author, `Source_and_Build/pwa_mobile_and_el
 
 ### Data Sources & Services (Acknowledgements)
 * **AAVSO (American Association of Variable Star Observers):** Variable Star Index ([VSX](https://www.aavso.org/vsx/)), Variable Star Plotter ([VSP](https://apps.aavso.org/vsp/)), AAVSO International Database ([AID](https://www.aavso.org/aavso-international-database-aid)), and AAVSO Target Tool API.
-* **CDS, Strasbourg, France:** This application makes use of the [SIMBAD](https://simbad.cds.unistra.fr/simbad/) database and [VizieR](https://vizier.cds.unistra.fr/) catalog access tool, operated at CDS, Strasbourg.
+* **CDS, Strasbourg, France:** This application makes use of the [SIMBAD](https://simbad.idia.ac.za/simbad/) database and [VizieR](https://vizier.cds.unistra.fr/) catalog access tool, operated at CDS, Strasbourg.
 * **Weather & Lunar Ephemeris:** [Open-Meteo](https://open-meteo.com/) Forecast & Geocoding API; [USNO Astronomical Applications](https://aa.usno.navy.mil/) API.

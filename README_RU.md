@@ -4,9 +4,9 @@
 
 AstroLab помогает наблюдателю переменных звёзд пройти путь от выбора цели до проверки отчёта AAVSO на своём компьютере. Программа не отправляет наблюдения от вашего имени.
 
-Windows 10/11 · v1.6.0 · [English](README.md) / Русский
+Windows 10/11 · v1.6.0 · [English](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/blob/main/README.md) / Русский
 
-**[⬇️ Скачать v1.6.0 после публикации](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.6.0)** · **[🎬 Демо (26 сек)](#demo)** · **[🔐 Проверка SHA-256](#скачивание-и-проверка)** · **[🐞 Сообщить об ошибке](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues)**
+**[⬇️ Скачать v1.6.0 после публикации](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases)** · **[🎬 Демо (26 сек)](#demo)** · **[🔐 Проверка SHA-256](#скачивание-и-проверка)** · **[🐞 Сообщить об ошибке](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues)**
 
 До завершения проверки v1.6.0 доступна [последняя опубликованная стабильная версия](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/latest).
 
@@ -23,7 +23,7 @@ Seestar AstroLab — настольная программа для **фотом
 
 ### Быстрый старт за 3 шага
 
-**1. Скачайте и установите.** После публикации возьмите `Seestar_AstroLab_Setup_v1.6.0.exe` и `SHA256SUMS.txt` из [релиза v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.6.0). Сверьте хэш и сохраните резервную копию данных перед обновлением.
+**1. Скачайте и установите.** После публикации возьмите `Seestar_AstroLab_Setup_v1.6.0.exe` и `SHA256SUMS.txt` из [релиза v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases). Сверьте хэш и сохраните резервную копию данных перед обновлением.
 
 **2. Выберите цель и папку с файлами.** Откройте «Новое наблюдение», укажите цель и параметры наблюдателя, выберите папку сырых FITS или поддерживаемых покадровых CSV. Инструменты PRO FITS доступны сразу.
 
@@ -72,7 +72,7 @@ Seestar AstroLab — настольная программа для **фотом
 
 | Версия | Установщик | Контрольная сумма |
 |---|---|---|
-| [v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.6.0) | `Seestar_AstroLab_Setup_v1.6.0.exe` после успешной проверки | `SHA256SUMS.txt` в том же релизе |
+| [v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) | `Seestar_AstroLab_Setup_v1.6.0.exe` после успешной проверки | `SHA256SUMS.txt` в том же релизе |
 | [Последняя опубликованная версия](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/latest) | Установщик из соответствующего релиза | Хэш, если приложен к релизу |
 
 Проверяйте SHA-256 и происхождение файла перед установкой. Установщик не имеет коммерческой цифровой подписи. [Сборки GitHub](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/actions) · [Полный список изменений](CHANGELOG_RU.md).
@@ -81,23 +81,23 @@ Seestar AstroLab — настольная программа для **фотом
 
 ### Демо и галерея
 
-26-секундная запись работающего интерфейса. В первые шесть секунд показан оригинальный скриншот автора с полноэкранным просмотром звёздного поля W UMa и развёрнутым графиком: 113 кадров прочитано, 106 измерено. На кадре есть предупреждение о пересвете; это демонстрация разбора данных, а не подтверждение пригодности измерений для AAVSO. В остальной части записи использована демонстрационная CSV-серия. Отправки наблюдений в AAVSO не было.
+26-секундная запись работающего интерфейса. В первые шесть секунд показан оригинальный скриншот автора с полноэкранным просмотром звёздного поля W UMa и развёрнутым графиком: 113 кадров прочитано, 106 измерено. На кадре есть предупреждение о пересвете; это демонстрация разбора данных, а не подтверждение пригодности измерений для AAVSO. Остальные кадры GIF показывают работающий интерфейс в русской локализации, в том числе разбор демонстрационной CSV-серии. Отправки наблюдений в AAVSO не было.
 
-![Демонстрация фотометрической лаборатории и полноэкранного просмотра FITS](screenshots/v160_demo_full_real_graph.gif)
+![Демонстрация фотометрической лаборатории и полноэкранного просмотра FITS](screenshots/v160_demo_ru_real_graph.gif)
 
 | Главная и условия наблюдений | Радар целей |
 | :---: | :---: |
-| ![Главная](screenshots/v160_home.png) | ![Радар](screenshots/v160_radar.png) |
+| ![Главная](screenshots/v160_home_ru.png) | ![Радар](screenshots/v160_radar_ru.png) |
 | **Исходные файлы** | **Проверка качества** |
-| ![Выбор CSV, FITS или Wi-Fi](screenshots/v160_source.png) | ![Разбор кадров](screenshots/v160_quality.png) |
+| ![Выбор CSV, FITS или Wi-Fi](screenshots/v160_source_ru.png) | ![Разбор кадров](screenshots/v160_quality_ru.png) |
 | **Кривые блеска** | **Лаборатория** |
-| ![Кривые блеска](screenshots/v160_curves.png) | ![График лаборатории](screenshots/v160_lab.png) |
-| **PRO FITS (демонстрация)** | **Иллюстрированное обучение** |
-| ![FITS-просмотрщик](screenshots/v160_fits_review.png) | ![Уроки](screenshots/v160_guide.png) |
+| ![Кривые блеска](screenshots/v160_curves_ru.png) | ![График лаборатории](screenshots/v160_lab_ru.png) |
+| **PRO FITS (реальный кадр W UMa)** | **Иллюстрированное обучение** |
+| ![FITS-просмотрщик](screenshots/v160_fits_real_graph_ru.png) | ![Уроки](screenshots/v160_guide_ru.png) |
 | **Экспорт** | **Каталог уроков** |
-| ![Проверка перед экспортом](screenshots/v160_export.png) | ![Справка](screenshots/v160_learning.png) |
+| ![Проверка перед экспортом](screenshots/v160_export_ru.png) | ![Справка](screenshots/v160_learning_ru.png) |
 
-![Кнопка очистки текущей сессии](screenshots/v160_target.png)
+![Кнопка очистки текущей сессии](screenshots/v160_target_ru.png)
 
 ### Безопасность, лицензия и обратная связь
 
@@ -138,7 +138,7 @@ Seestar AstroLab — настольная программа для **фотом
 ### Источники данных и сервисы
 
 - **AAVSO, Американская ассоциация наблюдателей переменных звёзд:** каталог переменных звёзд [VSX](https://www.aavso.org/vsx/), построитель карт [VSP](https://apps.aavso.org/vsp/), международная база наблюдений [AID](https://www.aavso.org/aavso-international-database-aid) и AAVSO Target Tool API.
-- **CDS (Страсбург, Франция):** база данных [SIMBAD](https://simbad.cds.unistra.fr/simbad/) и сервис доступа к каталогам [VizieR](https://vizier.cds.unistra.fr/).
+- **CDS (Страсбург, Франция):** база данных [SIMBAD](https://simbad.idia.ac.za/simbad/) и сервис доступа к каталогам [VizieR](https://vizier.cds.unistra.fr/).
 - **Погода и лунные эфемериды:** прогноз и геокодирование [Open-Meteo](https://open-meteo.com/), а также [USNO Astronomical Applications](https://aa.usno.navy.mil/).
 
 Академическая ссылка: [Zenodo DOI 10.5281/zenodo.24402803](https://doi.org/10.5281/zenodo.24402803). Точная архивная версия указана в метаданных DOI.
