@@ -36,11 +36,11 @@ Observation files are processed locally. Catalogue, reference data, forecast and
 
 ## 🎬 Quick Demo: Photometry Lab, Target Radar & AAVSO Conversion
 
-**v1.6.0 in action.** A silent, 26-second recording of the actual updated application interface: starting with the full-screen PRO FITS viewer and zoom on an actual W UMa frame, followed by Home, Target Radar, source selection, quality review, light curves and learning. The opening uses the author's original FITS and paired CSV; the subsequent walkthrough uses a demonstration CSV series. The actual frame is saturated and the target identity is not verified, so it is ineligible for AAVSO export. No observations were submitted.
+**v1.6.0 in action.** A silent, 26-second recording of the actual updated application interface: opening with the author's actual Windows capture of W UMa in the full-screen PRO FITS viewer, with the expanded light curve over the star field (113 frames read, 106 measured). This real observation series includes a saturation warning and is shown for inspection, not as evidence of scientifically eligible measurements. The remainder shows Home, Target Radar, source selection, quality review, light curves and learning using a demonstration CSV series. No observations were submitted.
 
-![Seestar AstroLab v1.6.0 — actual guided photometry workflow](screenshots/v160_demo_real_fits_first.gif)
+![Seestar AstroLab v1.6.0 — actual guided photometry workflow](screenshots/v160_demo_full_real_graph.gif)
 
-The recording is made from the same v1.6.0 application source used for the Windows candidate, rather than a design mockup. The calendar-dependent winter artwork is shown in this December recording.
+The opening image is an original screen capture from the project owner. The following walkthrough was recorded from the v1.6.0 application source, not a design mockup. The calendar-dependent winter artwork is shown in this December recording.
 
 ## 🚀 Getting Started in 3 Simple Steps
 
@@ -138,12 +138,6 @@ The Target step provides a confirmed reset for the current observation.
 
 ![Target step with a clear-current-session button](screenshots/v160_target.png)
 
-## 🇷🇺 Русская версия (Russian)
-
-[Открыть полное описание на русском языке](README_RU.md).
-
----
-
 <a id="scientific-methodology"></a>
 
 ## 🔬 Photometric Methodology, Limitations & Audio License
@@ -152,7 +146,7 @@ The Target step provides a confirmed reset for the current observation.
 
 - Use individual raw frames or supported Seestar per-frame photometry. A nonlinear display stack is not a validated photometric measurement. Firmware behavior can differ by model and version.
 - Distinguish exposure midpoint from start/end times; distinguish geocentric JD from heliocentric HJD, and use only compatible time systems for calculations. Verify the telescope clock.
-- For untransformed green-channel data use `FILT=TG` and `TRANS=NO` rather than implying Johnson V. `CNAME=ENSEMBLE` describes an actual ensemble solution; independent check stars must reflect real measurements. A color transformation must have verified coefficients and evidence. Use the actual reference/check-star provenance; do not put catalogue magnitudes in instrumental fields.
+- For untransformed green-channel data use filter `TG` and `TRANS=NO` rather than implying Johnson V. `CNAME=ENSEMBLE` describes an actual ensemble solution; independent check stars must reflect real measurements. A color transformation must have verified coefficients and evidence. Use the actual reference/check-star provenance; do not put catalogue magnitudes in instrumental fields.
 - Robust dispersion may use `σ = 1.4826 × MAD`. An outlier rule is not proof of a bad observation, and neither a clean-looking plot nor user confirmation replaces scientific quality checks.
 - The exposure-scaled bright-star risk estimate includes `base_10s(model) + 2.5·log10(EXP / 10)` as a screening indicator, not a measured saturation threshold or guaranteed sensor limit. Avoid photometric use of unsupported filters and nonlinear image products. A measured saturation threshold is not a universal camera sensitivity promise; empirical model estimates require validation.
 - For specialized tasks, compare with [AstroImageJ](https://www.astro.louisville.edu/software/astroimagej/) and [AAVSO VPhot](https://www.aavso.org/vphot).
@@ -160,13 +154,6 @@ The Target step provides a confirmed reset for the current observation.
 ### Audio Asset License (`jackpot_track.mp3`)
 
 As stated by the original repository author, `Source_and_Build/pwa_mobile_and_electron/assets/jackpot_track.mp3` is author-created AI-generated audio distributed under the repository MIT License. The v1.6.0 GIF above is silent.
-
-### Методология, ограничения и лицензия аудио (RU)
-
-- Не следует выдавать зелёный канал TG за V без проверенного цветового преобразования. Нельзя подставлять яркость из каталога вместо измеренных значений.
-- Для фазовой кривой и расчёта времени необходимо использовать совместимые шкалы времени; часы телескопа должны быть синхронизированы.
-- Пересвет и неподтверждённая погрешность ограничивают пригодность данных независимо от красоты графика. Предел блеска — не точное измерение.
-- `jackpot_track.mp3` по заявлению автора исходного репозитория создан им с помощью нейросети и распространяется под MIT. В GIF-демонстрации v1.6.0 звук не используется.
 
 ## 📚 Scientific References & Data Credits
 
@@ -180,7 +167,3 @@ As stated by the original repository author, `Source_and_Build/pwa_mobile_and_el
 * **AAVSO (American Association of Variable Star Observers):** Variable Star Index ([VSX](https://www.aavso.org/vsx/)), Variable Star Plotter ([VSP](https://apps.aavso.org/vsp/)), AAVSO International Database ([AID](https://www.aavso.org/aavso-international-database-aid)), and AAVSO Target Tool API.
 * **CDS, Strasbourg, France:** This application makes use of the [SIMBAD](https://simbad.cds.unistra.fr/simbad/) database and [VizieR](https://vizier.cds.unistra.fr/) catalog access tool, operated at CDS, Strasbourg.
 * **Weather & Lunar Ephemeris:** [Open-Meteo](https://open-meteo.com/) Forecast & Geocoding API; [USNO Astronomical Applications](https://aa.usno.navy.mil/) API.
-
-### Научные ссылки и благодарности (RU)
-* **Алгоритмы:** периодограмма Ломба–Скаргла (Lomb 1976; Scargle 1982; VanderPlas 2018) и оценка значимости Baluev FAP (Baluev 2008); воздушная масса по Pickering (2002) и Kasten & Young (1989); астрономические эфемериды по Ж. Меёсу (*Astronomical Algorithms*); робастная статистика скользящего `3σ MAD` (`σ = 1.4826 × MAD`).
-* **Источники данных:** [AAVSO](https://www.aavso.org/) (`VSX`, `VSP`, `AID`, `Target Tool API`), базы данных [CDS SIMBAD](https://simbad.cds.unistra.fr/simbad/) и [VizieR](https://vizier.cds.unistra.fr/) (Страсбург), погодный и геокодинговый сервис [Open-Meteo](https://open-meteo.com/), а также [USNO Astronomical Applications](https://aa.usno.navy.mil/).
