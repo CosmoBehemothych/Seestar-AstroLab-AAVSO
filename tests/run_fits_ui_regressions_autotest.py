@@ -48,7 +48,16 @@ js = r"""
  // A fractional legacy series average is NOT a count of stars on a specific frame.
  const kpi=$("proKpiAdu");
  out.rounded=$("proKpiPrecision").textContent.includes("0.012")&&$("proKpiPrecision").textContent.includes("0.035")&&res.median_merr===.0345678;
- out.saturatedFirst=kpi.textContent.includes("Saturated comparisons on this frame: 0")&&kpi.textContent.includes("Comparison count per frame (series): 0–5")&&!kpi.textContent.includes("2.3")&&res.avg_sat_refs_rejected===2.345678;
+ // Stabilization is enabled by default; fixture frame 0 has no registration.
+ // Verify the actual initially displayed registered frame before inspecting raw frame 0.
+ out.saturatedInitialStabilized=stab.checked&&state.frameIdx===1&&$("proFitsFrameSlider").value==="1"&&kpi.textContent.includes("Saturated comparisons on this frame: 3")&&hud.textContent.includes("Saturated comparisons on this frame: 3")&&kpi.textContent.includes("Comparison count per frame (series): 0–5");
+ app.drawFrame(0);
+ out.saturatedFirst=state.frameIdx===0&&$("proFitsFrameSlider").value==="0"&&kpi.textContent.includes("Saturated comparisons on this frame: 0")&&hud.textContent.includes("Saturated comparisons on this frame: 0")&&kpi.textContent.includes("Comparison count per frame (series): 0–5")&&!kpi.textContent.includes("2.3")&&res.avg_sat_refs_rejected===2.345678;
+ // A new unstabilized result must start at the actual first frame, still with count 0.
+ stab.checked=false;stab.dispatchEvent(new Event("change",{bubbles:true}));
+ app.renderResult(res);
+ out.saturatedInitialUnstabilized=state.frameIdx===0&&$("proFitsFrameSlider").value==="0"&&kpi.textContent.includes("Saturated comparisons on this frame: 0")&&hud.textContent.includes("Saturated comparisons on this frame: 0")&&kpi.textContent.includes("Comparison count per frame (series): 0–5");
+ stab.checked=true;stab.dispatchEvent(new Event("change",{bubbles:true}));
  app.drawFrame(1);
  out.saturatedNext=kpi.textContent.includes("Saturated comparisons on this frame: 3")&&hud.textContent.includes("Saturated comparisons on this frame: 3");
  app.openLightbox();
@@ -61,6 +70,7 @@ js = r"""
  app.renderResult({...res,frames:[{...frame,saturated_refs_rejected:13},{...frame,index:1,saturated_refs_rejected:13}]});
  out.saturatedSame=kpi.textContent.includes("Saturated comparisons on this frame: 13")&&kpi.textContent.includes("Comparison count per frame (series): 13")&&!kpi.textContent.includes("13–13");
  app.renderResult(res);
+ app.drawFrame(0);
  const captions=new Set();
  const langSelect=$("langSelect");
  for(const lang of Array.from(langSelect.options)){
@@ -68,7 +78,8 @@ js = r"""
    captions.add(kpi.textContent);
  }
  langSelect.value="en";langSelect.dispatchEvent(new Event("change",{bubbles:true}));await sleep(50);
- out.saturatedLocalized=captions.size>=8&&[...captions].every(s=>s.includes(": 0")&&s.includes(": 0–5"));
+ // Check the frame count and series range separately: the range alone also contains ": 0".
+ out.saturatedLocalized=captions.size>=8&&state.frameIdx===0&&[...captions].every(s=>{const [current,series]=s.split(" • ");return current?.endsWith(": 0")&&series?.endsWith(": 0–5");});
  // A changed threshold means the prior result remains a previous-analysis count, not a recalculation.
  $("proFitsAduCeiling").dispatchEvent(new Event("change",{bubbles:true}));
  out.saturatedStale=kpi.textContent.includes("Previous analysis")&&$("btnProDirectConvertAavso").disabled;

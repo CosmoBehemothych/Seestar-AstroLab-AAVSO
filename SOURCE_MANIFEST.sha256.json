@@ -428,7 +428,7 @@
     "tests/run_fits_graph_link_autotest.py": "025a526acd130f4cb7eb5737140be2692e8f82256a6c0c7ffd28ccdb75a946d1",
     "tests/run_fits_pro_v160_autotest.py": "9aa04db3b79eb6535a853c647f01f8a647788979d1bd10f87e439120cf3ca987",
     "tests/run_fits_result_review_autotest.py": "e47e10c695a294e59244d6371bf1146ce42b27a4b771db837c60f1ae3280de91",
-    "tests/run_fits_ui_regressions_autotest.py": "35fd8d26a4f42982b2e99645fa445377300ed8055d4c6b36b7128ca26d330171",
+    "tests/run_fits_ui_regressions_autotest.py": "c48e26ae5c479ddbb31282ebe06bc934dbd36dabfa8b9912ddf75a7984a1894b",
     "tests/run_fits_unverified_curve_autotest.py": "50906b45eb745641a7d33b0c90f3a622727656e04dca95b5d2233d60cce40206",
     "tests/run_fits_viewer_stability_autotest.py": "d361d174ecec38d3fb617d79b9b28924c27703abf4ad6326ed90eab9d0cd7be9",
     "tests/run_fits_widget_resize_autotest.py": "e3770839d75df0cc3169d0e25f1c60eb9bfc98b52bf6a3c5ecf5cf27c176b493",
