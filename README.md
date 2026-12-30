@@ -1,4 +1,4 @@
-# 🔭 Seestar AstroLab AAVSO
+# 🔭 Seestar AstroLab AAVSO — v1.6.0 guide
 
 **Variable-star photometry with ZWO Seestar: from target selection to a scientifically reviewed AAVSO Extended report.**
 

@@ -1,4 +1,4 @@
-# 🔭 Seestar AstroLab AAVSO
+# 🔭 Seestar AstroLab AAVSO — руководство v1.6.0
 
 **Фотометрия переменных звёзд с ZWO Seestar: от выбора цели до научно проверенного отчёта AAVSO Extended.**
 
