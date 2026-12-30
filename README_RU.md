@@ -6,7 +6,7 @@
 
 Windows 10/11 x64 · [English](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/blob/main/README.md) / Русский
 
-**[⬇️ Скачать — все релизы](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases)** · [🎬 Демо](#demo) · [🔐 SHA-256](#installation) · [🐞 Сообщить об ошибке](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md) · [История изменений](CHANGELOG_RU.md)
+**[⬇️ Скачать v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/Seestar_AstroLab_Setup_v1.6.0.exe)** · [Все релизы](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) · [🎬 Демо](#demo) · [🔐 SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/SHA256SUMS.txt) · [🐞 Сообщить об ошибке](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md) · [История изменений](CHANGELOG_RU.md)
 
 ## Что это и что умеет
 
@@ -36,7 +36,7 @@ AstroLab — настольная лаборатория для наблюдат
 
 ## Установка и проверка
 
-1. Откройте [все релизы](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) и скачайте Windows-установщик нужной версии. Найдите контрольную сумму SHA-256 в описании соответствующего релиза или в файле `SHA256SUMS.txt` в его файлах.
+1. Скачайте [Windows-установщик v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/Seestar_AstroLab_Setup_v1.6.0.exe) и сверьте его [SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/SHA256SUMS.txt). Другие версии доступны в разделе [все релизы](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases).
 2. В PowerShell, открытом в папке загрузки, выполните команду. Замените имя файла на имя скачанного установщика, если выбрана другая версия:
 
    ```powershell

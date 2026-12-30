@@ -6,7 +6,7 @@ An independent project, not affiliated with ZWO or AAVSO. Observations are proce
 
 Windows 10/11 x64 · English / [Русский](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/blob/main/README_RU.md)
 
-**[⬇️ Download — all releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases)** · [🎬 Demo](#demo) · [🔐 SHA-256](#installation) · [🐞 Report a bug](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md) · [Changelog](CHANGELOG.md)
+**[⬇️ Download v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/Seestar_AstroLab_Setup_v1.6.0.exe)** · [All releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) · [🎬 Demo](#demo) · [🔐 SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/SHA256SUMS.txt) · [🐞 Report a bug](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md) · [Changelog](CHANGELOG.md)
 
 ## What it is and what it does
 
@@ -36,7 +36,7 @@ Modules: Target Radar, New Observation, PRO FITS, Light Curve Lab, My Observatio
 
 ## Installation and verification
 
-1. Open [all releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) and download the Windows installer for your chosen version. Find its SHA-256 in the corresponding release notes or the release asset `SHA256SUMS.txt`.
+1. Download the [Windows installer v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/Seestar_AstroLab_Setup_v1.6.0.exe) and check its [SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/SHA256SUMS.txt). Other versions are available under [all releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases).
 2. In PowerShell, opened in your downloads folder, run the following command. Substitute the actual installer filename if you selected a different version:
 
    ```powershell
