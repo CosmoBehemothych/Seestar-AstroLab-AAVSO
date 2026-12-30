@@ -1,0 +1,275 @@
+﻿control_id,kind,source,literal_references_NOT_EVIDENCE,UX_V2_RESULT,reason
+aavsoTargetToolCsvInput,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAavsoDonatePrimaryCta,A,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAcceptCsvSiteCoords,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAcceptUniverseLuckTarget,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAckAavsoDonateModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAckCalibGuardModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAckExport3SigmaHelp,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAckGraphGuide,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnAckLcLabHelpModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAckLcMathAuditModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAckLowAltModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAckObsTracker,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnAckUrgentModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAidTokenClear,BUTTON,astrolab_engine_bridge.js,run_api_credentials_autotest.py;run_ux_credentials_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnAidTokenSave,BUTTON,astrolab_engine_bridge.js,run_api_credentials_autotest.py;run_ux_credentials_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnAnalyzeInLabOnly,BUTTON,astrolab_view_template.js,run_converter_edge_cases_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnApiKeyModalOk,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnApplyCustomCity,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnApplyDetectedPhaseFold,BUTTON,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnApplyShootingSite,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnApplySmartSciClean,BUTTON,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnApplyUrgentSections,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAutoDetectBortle,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAutoDetectCityNow,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnAutoDetectFwhm,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnBeginnerNextSlide,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnBeginnerPrevSlide,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnCalibGuardInlineDetails,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCalibGuardInlineOpenLab,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCalibGuardOpenLabModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnChooseDiagLogDir,BUTTON,astrolab_view_template.js,run_converter_edge_cases_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnClearAavsoApiKey,BUTTON,astrolab_view_template.js,run_live_radar_v133_autotest.py;run_api_credentials_autotest.py;run_ux_credentials_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnClearAll,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnClearDiagnosticLog,BUTTON,astrolab_view_template.js,run_converter_edge_cases_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnCloseAavsoDonateModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseApiKeyGuideModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseBeginnerGuideModal,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnCloseCalibGuardModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseDonateModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseExport3SigmaHelp,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseFullPageLc,BUTTON,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py;run_fits_pro_v160_autotest.py;run_fits_graph_link_autotest.py;run_ux_fits_graph_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnCloseGithubUpdate,BUTTON,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseGraphGuide,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseLcAnalysisPanel,BUTTON,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseLcLabHelpModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseLcMathAuditModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseLowAltModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseObsTracker,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseProLightbox,BUTTON,astrolab_view_template.js,run_fits_pro_v160_autotest.py;run_fits_graph_link_autotest.py;run_ux_fits_graph_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnCloseProLightboxBottom,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseShootingSiteModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseSplash,BUTTON,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py;run_conversion_journal_autotest.py;run_fits_graph_link_autotest.py;run_webobs_autotest.py;run_ux_accessibility_autotest.py;run_desktop_user_journeys_autotest.py;run_ux_guidance_independent_autotest.py;run_ux_credentials_route_autotest.py;run_ux_fits_graph_routes_autotest.py;run_ux_webobs_route_autotest.py;run_ux_routes_autotest.py;run_ux_learn_observation_routes_autotest.py;run_ux_journal_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnCloseStarDossierModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseUniverseLuckModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCloseUrgentModal,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnCollapseRadarDock,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnComparisonHelpTip,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnConvert,BUTTON,astrolab_view_template.js,run_plate_astrometry_autotest.py;run_localization_autotest.py;run_private_webobs_preview_autotest.py;run_webobs_autotest.py;run_converter_edge_cases_autotest.py;run_manual_fits_tracking_autotest.py;run_private_test_report_autotest.py;run_desktop_user_journeys_autotest.py;run_ux_webobs_route_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnCopyMathAuditProtocol,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCritModalClose,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnCritModalOpenInputs,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnDeclineCsvSiteCoords,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnDiagnose,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnDonateGoBoosty,A,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnEmptyStateSelectCsv,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnExpandUrgentModalFromDock,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnExport3SigmaHelp,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnExportDiagnosticLog,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnFetchAll,BUTTON,astrolab_view_template.js,run_converter_edge_cases_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnFetchCustomStarToRadar,BUTTON,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnFpBackToObsTracker,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnFpDoublePeriod,BUTTON,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnFpTogglePhaseMode,BUTTON,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnFullResetUserData,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnFwhmHelpTip,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnGraphGuideNext,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnGraphGuidePrev,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnHeaderSkyClarity,BUTTON,astrolab_view_template.js,run_ui_and_guides_v132_autotest.py;run_converter_edge_cases_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnImportTargetToolCsvDock,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnImportTargetToolCsvModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnLabCtaPillMiniChart,BUTTON,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py;run_fits_graph_link_autotest.py;run_ux_fits_graph_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnLabCtaPillUserChart,BUTTON,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnLabReminderDismiss,BUTTON,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnLabReminderPrepare,BUTTON,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnLogoHome,DIV,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnModeExportAavso,BUTTON,astrolab_view_template.js,run_webobs_autotest.py;run_ux_accessibility_autotest.py;run_desktop_user_journeys_autotest.py;run_ux_guidance_independent_autotest.py;run_ux_webobs_route_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnModeLabOnly,BUTTON,astrolab_view_template.js,run_webobs_autotest.py;run_ux_accessibility_autotest.py;run_desktop_user_journeys_autotest.py;run_ux_guidance_independent_autotest.py;run_ux_webobs_route_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnModeProFits,BUTTON,astrolab_view_template.js,run_plate_astrometry_autotest.py;run_fits_pro_v160_autotest.py;run_fits_graph_link_autotest.py;run_private_webobs_preview_autotest.py;run_webobs_autotest.py;run_manual_fits_tracking_autotest.py;run_private_test_report_autotest.py;run_desktop_user_journeys_autotest.py;run_fits_ui_regressions_autotest.py;run_ux_guidance_independent_autotest.py;run_ux_fits_graph_routes_autotest.py;run_ux_webobs_route_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnNextPage,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnObsDeleteAll,BUTTON,astrolab_view_template.js,run_notification_history_autotest.py;run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnObsResetFilters,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnObsTabByStar,BUTTON,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py;run_conversion_journal_autotest.py;run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py;run_ux_journal_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnObsTabSessions,BUTTON,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py;run_conversion_journal_autotest.py;run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py;run_ux_journal_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnOpenAavsoCard,A,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnOpenAavsoDonateHeader,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnOpenAavsoDonateSplash,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnOpenApiKeyGuideModal,BUTTON,astrolab_view_template.js,run_live_radar_v133_autotest.py;run_desktop_user_journeys_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnOpenBeginnerGuideTop,BUTTON,astrolab_view_template.js,run_localization_autotest.py;run_desktop_user_journeys_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnOpenDonateModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnOpenGraphGuideTop,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnOpenLcHelpModal,BUTTON,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnOpenObsTracker,BUTTON,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py;run_conversion_journal_autotest.py;run_perf_and_e2e_v135_autotest.py;run_desktop_user_journeys_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnOpenShootingSiteModal,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnOpenSiteProfilesFromSettings,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnOpenStorageFolderTop,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnOpenUrgentModal,BUTTON,astrolab_view_template.js,run_perf_and_e2e_v135_autotest.py;run_ux_accessibility_autotest.py;run_desktop_user_journeys_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnOutlierKeepAll,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnOutlierRemoveExport,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnPrevPage,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProAnimPlayPause,BUTTON,astrolab_view_template.js,run_fits_pro_v160_autotest.py;run_fits_ui_regressions_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnProApplyCustomStars,BUTTON,astrolab_view_template.js,run_manual_fits_tracking_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnProClearDark,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProClearFlat,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProClearSelections,BUTTON,baseline DOM inventory,run_manual_fits_tracking_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnProDirectConvertAavso,BUTTON,astrolab_view_template.js,run_fits_pro_v160_autotest.py;run_private_webobs_preview_autotest.py;run_webobs_autotest.py;run_private_test_report_autotest.py;run_fits_ui_regressions_autotest.py;run_ux_webobs_route_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnProFullscreenViewer,BUTTON,astrolab_view_template.js,run_fits_pro_v160_autotest.py;run_fits_graph_link_autotest.py;run_ux_fits_graph_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnProLbCometTrack,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProLbNext,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProLbPlayPause,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProLbPrev,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProLbZoomIn,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProLbZoomOut,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProLbZoomReset,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProMiniTrack,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProMiniTrackClear,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProNextFrame,BUTTON,astrolab_view_template.js,run_fits_pro_v160_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnProPickDark,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProPickFlat,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProPrevFrame,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProReanalyzeFits,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProRemoveStar,BUTTON,baseline DOM inventory,run_manual_fits_tracking_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnProResetCustomStars,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProSelectFitsFolder,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnProSendToLabAndAavso,BUTTON,astrolab_view_template.js,run_fits_pro_v160_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnPullStarToConverterModal,BUTTON,astrolab_view_template.js,run_coord_reconciliation_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnRadarFetchTargetToolApi,BUTTON,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py;run_converter_edge_cases_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnRefreshRadarDock,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnRefreshUrgentStars,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnRegisterOldCsvAsSent,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnReloadAavsoCurve,BUTTON,astrolab_view_template.js,run_converter_edge_cases_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnResetZoomAavsoLc,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnResetZoomUserLc,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnRunLightCurveAnalysis,BUTTON,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnSaveAavsoApiKey,BUTTON,astrolab_view_template.js,run_live_radar_v133_autotest.py;run_api_credentials_autotest.py;run_ux_credentials_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnSaveSiteProfile,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnSelectCsvFile,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnSelectPerFrameFolder,BUTTON,astrolab_view_template.js,run_desktop_locale_folder_date_autotest.py;run_webobs_autotest.py;run_private_test_report_autotest.py;run_ux_webobs_route_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnSessionChangeSite,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnSettingsGear,BUTTON,astrolab_view_template.js,run_localization_autotest.py;run_desktop_user_journeys_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnSiteCitySearch,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnSkipGithubUpdate,BUTTON,astrolab_engine_bridge.js,run_update_checker_autotest.py;run_ux_guidance_independent_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnSpinUniverseLuckAgain,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnStarDossierCancel,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnStarDossierOpenVsx,A,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnStop,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnSwitchBandToAll,BUTTON,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnThemeDark,BUTTON,astrolab_view_template.js,run_perf_and_e2e_v135_autotest.py;run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnThemeLight,BUTTON,astrolab_view_template.js,run_perf_and_e2e_v135_autotest.py;run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnToggleApiKeyVis,BUTTON,astrolab_view_template.js,run_desktop_user_journeys_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnToggleLuckSound,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnToggleNetLog,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnTryUniverseLuck,BUTTON,astrolab_view_template.js,run_localization_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnTryUniverseLuckFromModal,BUTTON,astrolab_view_template.js,run_perf_and_e2e_v135_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnUrgentEditLocation,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnUrgentLoadMore,BUTTON,astrolab_engine_bridge.js,run_perf_and_e2e_v135_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnUrgentVisibleTonight,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnV6EditLocation,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnV6RadarLoadMore,BUTTON,astrolab_engine_bridge.js,run_perf_and_e2e_v135_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+btnV6VisibleTonight,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnVerifyConvertedFile,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+btnVisitAavsoPortalLink,A,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chart,INPUT,astrolab_view_template.js,run_plate_astrometry_autotest.py;run_light_curve_lab_v140_autotest.py;run_export_contract_autotest.py;run_fits_pro_v160_autotest.py;run_private_webobs_preview_autotest.py;run_converter_edge_cases_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+chkAavsoWidgetOthers,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkAavsoWidgetUser,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkAutoRemoveConvertedDuplicates,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkCalcAirmass,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkCalibrationGuardInlineConfirm,INPUT,astrolab_view_template.js,run_manual_fits_tracking_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+chkCalibrationGuardModalConfirm,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkEnableDiagnosticLogging,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkExcludeLowAltFrames,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkExcludeLowAltFramesModal,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkExcludeNoisyMerrFrames,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkExportClipOutliers3Sigma,INPUT,astrolab_view_template.js,run_converter_edge_cases_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+chkFpSigmaClip,INPUT,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+chkGlobalToastsEnabled,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkLayerCurrentSession,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkLayerLocalHistory,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkProColorValidated,INPUT,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkProIgnoreCsv,INPUT,astrolab_view_template.js,run_fits_pro_v160_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+chkProLbInvert,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkProLbTrail,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkProMiniInvert,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkProMiniTrail,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkProRejCloud,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkProRejFwhm,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkProRejSat,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkProRejWind,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkProShowApertures,INPUT,astrolab_view_template.js,run_fits_graph_link_autotest.py;run_ux_fits_graph_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+chkProStabilizeAnim,INPUT,astrolab_view_template.js,run_fits_pro_v160_autotest.py;run_fits_graph_link_autotest.py;run_manual_fits_tracking_autotest.py;run_fits_ui_regressions_autotest.py;run_ux_fits_graph_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+chkProUseVspWcs,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+chkUrgentNotifs,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+csvFile,INPUT,astrolab_view_template.js,run_converter_edge_cases_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+csvFolderInput,INPUT,astrolab_view_template.js,run_desktop_locale_folder_date_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+dec,INPUT,astrolab_view_template.js,run_plate_astrometry_autotest.py;run_light_curve_lab_v140_autotest.py;run_export_contract_autotest.py;run_fits_pro_v160_autotest.py;run_private_webobs_preview_autotest.py;run_webobs_autotest.py;run_coord_reconciliation_autotest.py;run_perf_and_e2e_v135_autotest.py;run_live_radar_v133_autotest.py;run_converter_edge_cases_autotest.py;run_manual_fits_tracking_autotest.py;run_private_test_report_autotest.py;run_science_provenance_autotest.py;run_fits_ui_regressions_autotest.py;run_ux_webobs_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+fpBandFilterSelect,SELECT,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py;run_fits_graph_link_autotest.py;run_ux_fits_graph_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+fpBinningSelect,SELECT,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+fpDaysBackSelect,SELECT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+fpXAxisUnitSelect,SELECT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+fullPageHeightSelect,SELECT,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+fullPageZoomSelect,SELECT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+headerCitySelect,SELECT,astrolab_view_template.js,run_coord_reconciliation_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+headerCountrySelect,SELECT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+headerCustomCityInput,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+headerObscodeQuick,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+headerScopeSelect,SELECT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+kmag,INPUT,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py;run_export_contract_autotest.py;run_fits_pro_v160_autotest.py;run_private_webobs_preview_autotest.py;run_coord_reconciliation_autotest.py;run_exposure_consistency_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+kname,INPUT,astrolab_view_template.js,run_export_contract_autotest.py;run_fits_pro_v160_autotest.py;run_private_webobs_preview_autotest.py;run_coord_reconciliation_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+langSelect,SELECT,astrolab_view_template.js,run_localization_autotest.py;run_light_curve_lab_v140_autotest.py;run_notification_history_autotest.py;run_conversion_journal_autotest.py;run_desktop_locale_folder_date_autotest.py;run_private_webobs_preview_autotest.py;run_coord_reconciliation_autotest.py;run_ui_and_guides_v132_autotest.py;run_live_radar_v133_autotest.py;run_ux_accessibility_autotest.py;run_api_credentials_autotest.py;run_desktop_user_journeys_autotest.py;run_ux_guidance_independent_autotest.py;run_ux_credentials_route_autotest.py;run_ux_routes_autotest.py;run_ux_journal_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+lblAidTokenTitle,SUMMARY,astrolab_engine_bridge.js,run_ux_credentials_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+linkBoostyDirect,A,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+linkLuckStarVsx,A,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+obsDatePickerIcon,BUTTON,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+obsDpClearBtn,BUTTON,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+obsDpNextMonth,BUTTON,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+obsDpPrevMonth,BUTTON,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+obsDpTodayBtn,BUTTON,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+obsFilterDate,INPUT,astrolab_view_template.js,run_desktop_locale_folder_date_autotest.py;run_ui_and_guides_v132_autotest.py;run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+obsFilterScope,SELECT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+obsFilterStar,INPUT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_learn_observation_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+obscode,INPUT,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py;run_export_contract_autotest.py;run_fits_pro_v160_autotest.py;run_notification_history_autotest.py;run_windows_installer_language_smoke.ps1;run_conversion_journal_autotest.py;run_fits_graph_link_autotest.py;run_desktop_locale_folder_date_autotest.py;run_private_webobs_preview_autotest.py;run_webobs_autotest.py;run_converter_edge_cases_autotest.py;run_api_credentials_autotest.py;run_manual_fits_tracking_autotest.py;run_private_test_report_autotest.py;run_fits_ui_regressions_autotest.py;run_ux_fits_graph_routes_autotest.py;run_ux_webobs_route_autotest.py;run_ux_routes_autotest.py;run_ux_journal_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+proFitsAduCeiling,SELECT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+proFitsAnimFps,SELECT,astrolab_view_template.js,run_fits_graph_link_autotest.py;run_ux_fits_graph_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+proFitsApertureMult,SELECT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+proFitsBinMinutes,SELECT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+proFitsClickRole,SELECT,astrolab_view_template.js,run_fits_graph_link_autotest.py;run_manual_fits_tracking_autotest.py;run_ux_fits_graph_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+proFitsColorCoeff,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+proFitsFolderInput,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+proFitsFrameSlider,INPUT,astrolab_view_template.js,run_fits_graph_link_autotest.py;run_ux_fits_graph_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+proFitsLbSlider,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+proFitsMeasuredGain,INPUT,astrolab_engine_bridge.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+proFitsTargetBv,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+ra,INPUT,astrolab_view_template.js,run_plate_astrometry_autotest.py;run_light_curve_lab_v140_autotest.py;run_export_contract_autotest.py;run_fits_pro_v160_autotest.py;run_private_webobs_preview_autotest.py;run_webobs_autotest.py;run_coord_reconciliation_autotest.py;run_perf_and_e2e_v135_autotest.py;run_live_radar_v133_autotest.py;run_converter_edge_cases_autotest.py;run_manual_fits_tracking_autotest.py;run_private_test_report_autotest.py;run_science_provenance_autotest.py;run_fits_ui_regressions_autotest.py;run_ux_webobs_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+radarFilterAllBtn,BUTTON,astrolab_view_template.js,run_live_radar_v133_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+registerOldSentCsvInput,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+rowsPerPage,SELECT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+settingsAavsoAidToken,INPUT,astrolab_engine_bridge.js,run_api_credentials_autotest.py;run_ux_credentials_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+settingsAavsoApiKeyInput,INPUT,astrolab_view_template.js,run_live_radar_v133_autotest.py;run_api_credentials_autotest.py;run_desktop_user_journeys_autotest.py;run_ux_credentials_route_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+siteCitySearchInput,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+siteManualLat,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+siteManualLon,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+siteManualName,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+splashLangSelect,SELECT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+splashToggle,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+starid,INPUT,astrolab_view_template.js,run_light_curve_lab_v140_autotest.py;run_export_contract_autotest.py;run_fits_pro_v160_autotest.py;run_fits_graph_link_autotest.py;run_private_webobs_preview_autotest.py;run_webobs_autotest.py;run_coord_reconciliation_autotest.py;run_converter_edge_cases_autotest.py;run_manual_fits_tracking_autotest.py;run_private_test_report_autotest.py;run_fits_ui_regressions_autotest.py;run_ux_fits_graph_routes_autotest.py;run_ux_webobs_route_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+urgentChkVisCity,INPUT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+urgentChkVisNow,INPUT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+urgentFilterDecInput,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+urgentFilterRaInput,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+urgentHemiOnlySelect,SELECT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+urgentHemisphereSelect,SELECT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+urgentSearchField,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+urgentSortSelect,SELECT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+v6BortleSelect,SELECT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+v6ChkVisCity,INPUT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+v6ChkVisNow,INPUT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+v6FilterDecInput,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+v6FilterRaInput,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"
+v6FwhmSelect,SELECT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+v6HemiOnlySelect,SELECT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+v6HemisphereSelect,SELECT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+v6RadarLimitSelect,SELECT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+v6RadarSearch,INPUT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+v6RadarSortSelect,SELECT,astrolab_view_template.js,run_desktop_user_journeys_autotest.py;run_ux_routes_autotest.py,NOT TESTED,literal reference only; execution and assertion evidence required
+verifyConvertedInput,INPUT,astrolab_view_template.js,,NOT TESTED,"no literal reference; may be shared dynamic handler, needs independent evidence"

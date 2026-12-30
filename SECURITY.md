@@ -2,12 +2,7 @@
 
 ## Supported Versions
 
-Only the latest release line receives active security and bug fixes. Starting with `v1.5.0`, the project distributes **only the Windows Installer** (`Seestar_AstroLab_Setup_v*.exe`); portable builds are no longer maintained.
-
-| Version | Supported |
-| :--- | :---: |
-| `1.3.x` | ✅ Yes |
-| `< 1.3.0` | ❌ No |
+Use the current supported release and its matching installer/source checksums from the official GitHub release page. Security fixes are issued through the project's authorized releases.
 
 ## Reporting a Vulnerability
 
@@ -18,25 +13,27 @@ If you discover a security issue, unexpected network behavior, or a data-integri
 
 Please include steps to reproduce and the affected version. You can expect an acknowledgment within **72 hours** and a coordinated fix in the next patch release.
 
-## Verifying Release Integrity (SHA-256 & Reproducible Builds)
+## Verifying source and builds
 
-Every official release binary is built transparently from source on GitHub-hosted Windows runners via [`.github/workflows/build.yml`](.github/workflows/build.yml) and published alongside `SHA256SUMS.txt` and `VERIFY.txt`.
+Follow [BUILD.md](BUILD.md) and [VERIFY.txt](VERIFY.txt). The local build script
+has no GitHub write permissions, release publication or automatic signing.
+Its installer checksum confirms exact-file consistency, not publisher identity.
+An unsigned installer requires independent validation before distribution.
 
-To verify a downloaded installer on Windows:
+## Credential handling
 
-```powershell
-Get-FileHash .\Seestar_AstroLab_Setup_v1.5.0.exe -Algorithm SHA256
-```
-
-Compare the output hash with the value published in `SHA256SUMS.txt` on the [GitHub Releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) page. You may also upload the installer to [VirusTotal](https://www.virustotal.com/) or build the executable yourself from source following [`BUILD.md`](BUILD.md).
-
-## Windows SmartScreen Notice
-
-Because the Windows installer does not carry a commercial Authenticode code-signing certificate, Windows Defender SmartScreen may display an *"Unknown publisher"* warning. This reflects the absence of a commercial Authenticode certificate rather than detected malware. Always verify the `SHA-256` checksum before proceeding.
+Native desktop stores AAVSO credentials using Windows user-scoped DPAPI.
+Where secure persistence is unavailable, the credential is memory-only.
+Credentials are not written into the JavaScript settings mirror or diagnostic
+reports. Loopback RPC is disabled by default and requires explicit opt-in via
+`ASTROLAB_ENABLE_LOOPBACK_RPC=1`, a random token and local endpoint checks.
+Native authenticated requests use HTTPS certificate validation and deny
+cross-host redirects. Review logs before sharing: diagnostic data can include
+observational metadata, local paths and relative timing.
 
 ## Privacy & Network Scope
 
-Seestar AstroLab AAVSO collects **zero telemetry** and never uploads telescope images or personal data. All network requests are strictly read-only queries to public astronomy, weather, and release endpoints:
+Seestar AstroLab AAVSO does not implement analytics telemetry or upload FITS images. Astronomy and weather queries do send target names or coordinates to external services; authenticated read requests also send the corresponding API credential. Export is local and is not a WebObs submission. Typical endpoints include:
 
 - **AAVSO** (`aavso.org`) — VSX, VSP comparison star charts, AID light curves, urgent target alerts
 - **CDS SIMBAD** (`simbad.cds.unistra.fr`) — canonical star names and J2000.0 coordinates

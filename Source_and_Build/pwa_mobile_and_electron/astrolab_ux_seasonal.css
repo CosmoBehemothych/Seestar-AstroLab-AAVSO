@@ -1,0 +1,110 @@
+/* Seasonal visual layer, optional and disabled outside Dec 1–Jan 15. All
+   motion stays in decorative elements, never above scientific plot/control. */
+#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]{
+  min-height:clamp(345px,23vw,430px);background:#102733!important;
+  grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);grid-template-areas:'content art' 'status art';gap:10px 18px;
+  border-color:#547e91;align-items:stretch;isolation:isolate;
+}
+#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]::before{
+  background:linear-gradient(112deg,#142c3c,#102632)!important;
+}
+#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]>.ux-hero-info{
+  position:relative;z-index:2;min-width:0;align-self:start;grid-area:content;
+}
+#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]>#uxSessionStatus{
+  position:relative;z-index:2;grid-area:status;align-self:end;justify-self:start;width:100%;max-width:540px;
+  background:#101f2ef2!important;min-width:0;box-sizing:border-box;padding:10px 13px;
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:3px 10px;
+}
+#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]>#uxSessionStatus>.ux-status-label{margin:0}#appShell.ux-shell #uxCurrentSession[data-seasonal="on"] #uxExportState{margin:0!important;font-size:clamp(15px,1.2vw,20px)!important}#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]>#uxSessionStatus>p{grid-column:1/-1;margin:0!important}
+.ux-seasonal-promo{margin:0 0 15px;position:relative;min-width:0;max-width:100%;color:#eaf5fa}
+.ux-seasonal-season,.ux-seasonal-midnight-label{
+  display:inline-block;max-width:100%;box-sizing:border-box;border:1px solid #649ba9;border-radius:6px;padding:5px 9px;
+  background:#1b3b48;color:#d0eef3;font:700 10px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.065em;text-transform:uppercase;overflow-wrap:anywhere;
+}
+.ux-seasonal-title{display:grid;gap:1px;font:720 clamp(23px,2.1vw,36px)/1.17 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.03em;color:#f2f8fb;margin:8px 0 4px;overflow-wrap:anywhere}
+.ux-seasonal-title-b{color:#f7d894}
+.ux-seasonal-sub{margin:5px 0 8px!important;color:#d0e4eb!important;font:400 12px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+.ux-seasonal-art{position:absolute;inset:0 0 0 auto;height:100%;width:auto;aspect-ratio:1122/941;max-width:49%;z-index:0;pointer-events:none;overflow:hidden;user-select:none;isolation:isolate;mask-image:linear-gradient(90deg,transparent 0%,#000 19%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 19%)}
+.ux-seasonal-art::after{content:none}
+.ux-seasonal-image,.ux-seasonal-effects{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;object-position:right bottom;pointer-events:none;max-width:none!important;max-height:none!important}
+.ux-seasonal-effects{z-index:1;overflow:hidden}
+/* Art-aligned light pulses and snow in window panes; transform/opacity only. */
+.ux-seasonal-windowflake,.ux-seasonal-stepflake{opacity:0;animation:ux-seasonal-fall var(--flake-time,10s) linear infinite;animation-delay:var(--flake-delay,0s);animation-play-state:paused}
+@keyframes ux-seasonal-fall{0%{opacity:0;transform:translate(0,0)}12%{opacity:.82}86%{opacity:.85}100%{opacity:0;transform:translate(var(--flake-dx,0),var(--flake-dy,110px))}}
+.ux-seasonal-light{opacity:.62;animation:ux-seasonal-light 6s ease-in-out infinite;animation-delay:var(--light-delay,0s);animation-play-state:paused}
+@keyframes ux-seasonal-light{0%,100%{opacity:.45}50%{opacity:.98}}
+.ux-seasonal-steam{opacity:0;animation:ux-seasonal-steam 4.6s ease-in-out infinite;animation-delay:var(--steam-delay,0s);animation-play-state:paused}
+@keyframes ux-seasonal-steam{0%{opacity:0;transform:translateY(12px)}30%{opacity:.6}90%{opacity:.1}100%{opacity:0;transform:translateY(-28px)}}
+.ux-seasonal-art[data-running="true"] :is(.ux-seasonal-windowflake,.ux-seasonal-light,.ux-seasonal-steam),.ux-seasonal-step-art[data-running="true"] .ux-seasonal-stepflake{animation-play-state:running}
+/* A background layer behind the same original five accessible controls. No
+   cloning/reordering/focus changes; each button remains above the snow. */
+#appShell.ux-shell #uxSessionSteps[data-seasonal="on"]{
+ position:relative;isolation:isolate;border:1px solid #6baccf;border-radius:14px;
+ background:linear-gradient(180deg,#19394f,#326078);padding:19px 9px!important;gap:8px;min-width:0;box-sizing:border-box;
+}
+.ux-seasonal-step-art{position:absolute;inset:0;z-index:0;border-radius:13px;overflow:hidden;pointer-events:none;user-select:none}
+.ux-seasonal-step-art svg{display:block;width:100%;height:100%;overflow:hidden;pointer-events:none}
+#appShell.ux-shell #uxSessionSteps[data-seasonal="on"]>.ux-step{
+ position:relative;z-index:1;background:#172b3b!important;border-color:#587f96!important;
+ color:#d5e8f4!important;min-height:55px;box-shadow:none!important;
+}
+#appShell.ux-shell #uxSessionSteps[data-seasonal="on"]>.ux-step::before{
+ content:"";position:absolute;inset:-2px 9px auto;height:1px;border-radius:4px;background:linear-gradient(90deg,transparent,#d3eaf8a0 15%,#c0dce8bd 75%,transparent);pointer-events:none;
+}
+#appShell.ux-shell #uxSessionSteps[data-seasonal="on"]>.ux-step .ux-step-number{background:#27485d;color:#e3f2fb;border-color:#7299b3}
+#appShell.ux-shell #uxSessionSteps[data-seasonal="on"]>.ux-step[aria-current="step"]{
+ color:white!important;border-color:#b4e5ff!important;box-shadow:inset 0 0 0 1px #84d9ff!important;background:#1f4057!important;
+}
+#appShell.ux-shell #uxSessionSteps[data-seasonal="on"]>.ux-step[aria-current="step"] .ux-step-number{background:#166a9d;color:white;border-color:#9bd8f6}
+#appShell.ux-shell #uxSessionSteps[data-seasonal="on"]>.ux-step:focus-visible{outline:2px solid #f4d493!important;outline-offset:3px!important}
+/* One shared greeting card in normal document flow, never a modal. Moving
+   it between Home/the wizard does not change focus, session, mode or files. */
+#appShell.ux-shell .ux-seasonal-greeting{
+ position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;
+ display:grid;width:100%;justify-self:stretch;align-self:stretch;max-width:var(--ux-content-max);min-width:0;min-height:clamp(210px,16vw,275px);margin:0 auto 15px;
+ border:1px solid #6a9bb1;border-radius:14px;background:#102733;color:#e9f5fc;padding:17px 48px 17px 22px;
+}
+.ux-seasonal-greeting-copy{z-index:2;position:relative;max-width:62%;min-width:0;align-self:center}
+.ux-seasonal-midnight-label{color:#ffe0a2;background:#27434a;border-color:#a7ad83}
+.ux-seasonal-greeting h2{color:#f1f8fd!important;font:720 clamp(23px,2.1vw,35px)/1.16 system-ui,-apple-system,"Segoe UI",sans-serif!important;margin:9px 0 8px!important;letter-spacing:-.025em;overflow-wrap:anywhere}
+.ux-seasonal-greeting .ux-seasonal-thanks{color:#f9d99d!important;font:700 clamp(14px,1.3vw,18px)/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 6px!important;overflow-wrap:anywhere}
+.ux-seasonal-greeting :is(.ux-seasonal-wishes,.ux-seasonal-signature){color:#d2e8f2!important;font:400 12px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 6px!important;overflow-wrap:anywhere}
+.ux-seasonal-greeting .ux-seasonal-signature{color:#b4d7e4!important;font-weight:650;margin-bottom:0!important}
+.ux-seasonal-greeting .ux-seasonal-art{height:100%;width:auto;aspect-ratio:1672/941;max-width:52%;mask-image:linear-gradient(90deg,transparent 0%,#000 20%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 20%)}
+.ux-seasonal-dismiss{position:absolute;z-index:3;top:10px;right:11px;width:32px;height:32px;border:1px solid #8aabba;border-radius:7px;background:#172e40;color:#f0f9fc;font-size:23px;line-height:1;cursor:pointer;padding:0;display:grid;place-items:center;box-sizing:border-box}
+.ux-seasonal-dismiss:hover{background:#2b5266}.ux-seasonal-dismiss:focus-visible{outline:2px solid #f4d493;outline-offset:2px}
+.ux-seasonal-firework{opacity:0;transform-box:view-box;transform:scale(.06);animation:ux-seasonal-burst 3.2s cubic-bezier(.15,.55,.3,1) var(--burst-delay,0s) 1 both;animation-play-state:paused}
+.ux-seasonal-greeting[data-motion="play"] .ux-seasonal-firework{animation-play-state:running}
+@keyframes ux-seasonal-burst{0%{opacity:0;transform:scale(.06)}28%{opacity:.94;transform:scale(.7)}46%{opacity:.88;transform:scale(.87)}100%{opacity:0;transform:scale(1.13)}}
+.ux-seasonal-greeting[data-motion="static"] .ux-seasonal-firework{animation:none;opacity:0;transform:none}
+.ux-seasonal-greeting[data-motion="static"] .ux-seasonal-sparks{opacity:.75}
+/* For OS reduce-motion or user static mode no compositor motion runs. */
+@media (prefers-reduced-motion:reduce){.ux-seasonal-windowflake,.ux-seasonal-stepflake,.ux-seasonal-light,.ux-seasonal-steam,.ux-seasonal-firework{animation:none!important}.ux-seasonal-light{opacity:.65}.ux-seasonal-windowflake,.ux-seasonal-stepflake,.ux-seasonal-steam,.ux-seasonal-firework{opacity:0!important}}
+@media(max-width:1190px){#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]{min-height:345px;gap:10px 12px;grid-template-columns:minmax(0,1fr) minmax(0,.92fr)}.ux-seasonal-promo{margin-bottom:12px}#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]>#uxSessionStatus{max-width:none;padding:9px 10px;display:block}.ux-seasonal-greeting-copy{max-width:66%}}
+@media(max-width:700px){#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]{grid-template-columns:minmax(0,1fr);grid-template-areas:'content' 'status';min-height:0;padding:16px;gap:12px}.ux-seasonal-art{width:100%;max-width:100%;opacity:.34}#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]>#uxSessionStatus{justify-self:stretch;max-width:none}.ux-seasonal-greeting-copy{max-width:100%}.ux-seasonal-greeting .ux-seasonal-art{width:100%;max-width:100%;opacity:.34}#appShell.ux-shell #uxSessionSteps[data-seasonal="on"]{padding:14px 6px!important;gap:6px}#appShell.ux-shell #uxSessionSteps[data-seasonal="on"]>.ux-step{min-height:44px}}
+
+/* Revised winter composition: broaden the existing approved illustration
+   without stretching it. Object and SVG share the same crop/anchor. */
+#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]{grid-template-columns:minmax(0,1.05fr) minmax(0,1.15fr);min-height:clamp(340px,24vw,430px)}
+#appShell.ux-shell #uxCurrentSession[data-seasonal="on"][data-session-active="false"]{grid-template-areas:'content art';grid-template-rows:minmax(0,1fr);min-height:clamp(300px,23vw,370px);align-items:center}
+#appShell.ux-shell #uxCurrentSession[data-seasonal="on"][data-session-active="false"]>.ux-hero-info{align-self:center}
+#appShell.ux-shell #uxCurrentSession[data-seasonal="on"][data-session-active="false"] .ux-seasonal-promo{margin-bottom:0}
+#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]::before{background:linear-gradient(110deg,#142c3c 0%,#122b39 38%,#102632 78%)!important}
+#uxSeasonalCozyArt{width:65%;max-width:none;aspect-ratio:auto;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 12%,rgba(0,0,0,.60) 27%,#000 46%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 12%,rgba(0,0,0,.60) 27%,#000 46%)}
+#uxSeasonalCozyArt .ux-seasonal-image,#uxSeasonalCozyArt .ux-seasonal-effects{object-fit:cover;object-position:right center}
+/* Gentle flakes behind text, never over text or controls. Each flake is a
+   fixed-size pixel circle, so wide and narrow layouts do not distort it. */
+.ux-seasonal-promo-snow,.ux-seasonal-greeting-snow{position:absolute;inset:0 auto 0 0;width:58%;pointer-events:none;overflow:hidden;z-index:1;mask-image:linear-gradient(90deg,#000 0%,#000 72%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 72%,transparent 100%)}
+.ux-seasonal-background-flake{position:absolute;left:var(--flake-x,50%);top:-8px;width:var(--flake-size,2px);height:var(--flake-size,2px);border-radius:50%;background:#e5f4fc;opacity:0;pointer-events:none;animation:ux-seasonal-background-fall var(--flake-time,13s) linear var(--flake-delay,0s) infinite;animation-play-state:paused}
+@keyframes ux-seasonal-background-fall{0%{top:-8px;opacity:0;transform:translateX(0)}12%{opacity:var(--flake-alpha,.20)}87%{opacity:var(--flake-alpha,.20)}100%{top:100%;opacity:0;transform:translateX(var(--flake-dx,8px))}}
+.ux-seasonal-promo-snow[data-running="true"] .ux-seasonal-promoflake,.ux-seasonal-greeting[data-motion="play"] .ux-seasonal-greetingflake,.ux-seasonal-step-art[data-running="true"] .ux-seasonal-background-flake{animation-name:ux-seasonal-background-fall;animation-play-state:running}
+.ux-seasonal-greeting[data-motion="static"] .ux-seasonal-greetingflake{animation:none;opacity:0}
+/* Fixed-height snowbank sits below every row of wizard controls. No forest
+   triangles can cross a button boundary at desktop, tablet or mobile widths. */
+.ux-seasonal-step-art svg.ux-seasonal-step-ground{position:absolute;inset:auto 0 0;width:100%;height:10px;overflow:hidden}
+.ux-seasonal-step-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ux-seasonal-step-art .ux-seasonal-background-flake{animation-name:ux-seasonal-background-fall}
+@media (prefers-reduced-motion:reduce){.ux-seasonal-background-flake{animation:none!important;opacity:0!important}}
+@media(max-width:1190px){#appShell.ux-shell #uxCurrentSession[data-seasonal="on"]{grid-template-columns:minmax(0,1fr) minmax(0,.92fr)}#uxSeasonalCozyArt{width:63%}}
+@media(max-width:700px){#appShell.ux-shell #uxCurrentSession[data-seasonal="on"],#appShell.ux-shell #uxCurrentSession[data-seasonal="on"][data-session-active="false"]{grid-template-columns:minmax(0,1fr);grid-template-areas:'content' 'status';grid-template-rows:auto;min-height:0}#appShell.ux-shell #uxCurrentSession[data-seasonal="on"][data-session-active="false"]{grid-template-areas:'content';min-height:190px}#uxSeasonalCozyArt{width:100%;opacity:.30;mask-image:linear-gradient(90deg,transparent 0%,#000 85%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 85%)}.ux-seasonal-promo-snow,.ux-seasonal-greeting-snow{width:100%}.ux-seasonal-step-art svg.ux-seasonal-step-ground{height:8px}}

@@ -1,0 +1,142 @@
+[
+  {
+    "asset": "guide_a9_ux_radar_ru.jpg",
+    "actual_entrypoint": "Source_and_Build/pwa_mobile_and_electron/index.html",
+    "edition": "ux",
+    "locale": "ru",
+    "viewport": [
+      1366,
+      900
+    ],
+    "state": "radar",
+    "fixture": "offline built-in SZ Lyn example searched by verified alias HD 67390; checked VSX AUID 000-BBP-158; external services blocked",
+    "sha256": "e82253172d502062df1ce2fe6828981652d7fc82adcfa9d2f616e0893f354195",
+    "capture_source": "pre-release synthetic UI recording; historical build, not a current release screenshot"
+  },
+  {
+    "asset": "guide_a9_ux_source_ru.jpg",
+    "actual_entrypoint": "Source_and_Build/pwa_mobile_and_electron/index.html",
+    "edition": "ux",
+    "locale": "ru",
+    "viewport": [
+      1366,
+      900
+    ],
+    "state": "source",
+    "fixture": "synthetic demo CSV; external services blocked",
+    "sha256": "97737263857bc888da4934e1e705367b23fb04a6e5b4f384c2645d36cff8923d",
+    "capture_source": "pre-release synthetic UI recording; historical build, not a current release screenshot"
+  },
+  {
+    "asset": "guide_a9_ux_quality_ru.jpg",
+    "actual_entrypoint": "Source_and_Build/pwa_mobile_and_electron/index.html",
+    "edition": "ux",
+    "locale": "ru",
+    "viewport": [
+      1366,
+      900
+    ],
+    "state": "quality",
+    "fixture": "synthetic demo CSV; external services blocked",
+    "sha256": "ebb9a1f3c7ef339826bfa6069e463d4b56c2749a3262dea68e7755b64a0b6b0f",
+    "capture_source": "pre-release synthetic UI recording; historical build, not a current release screenshot"
+  },
+  {
+    "asset": "guide_a9_ux_export_ru.jpg",
+    "actual_entrypoint": "Source_and_Build/pwa_mobile_and_electron/index.html",
+    "edition": "ux",
+    "locale": "ru",
+    "viewport": [
+      1366,
+      900
+    ],
+    "state": "export",
+    "fixture": "synthetic demo CSV; external services blocked",
+    "sha256": "9f14acda7e8c5470cebf6ebdacfd3e368bd393dc39bc7b2a785ee2f4849bcdbb",
+    "capture_source": "pre-release synthetic UI recording; historical build, not a current release screenshot"
+  },
+  {
+    "asset": "guide_a9_ux_lab_ru.jpg",
+    "actual_entrypoint": "Source_and_Build/pwa_mobile_and_electron/index.html",
+    "edition": "ux",
+    "locale": "ru",
+    "viewport": [
+      1366,
+      900
+    ],
+    "state": "lab",
+    "fixture": "synthetic demo CSV; external services blocked",
+    "sha256": "c5031476d9e4f5115fa261beadde8774aa1b2efef5e014d1efcb5694d8263c4a",
+    "capture_source": "pre-release synthetic UI recording; historical build, not a current release screenshot"
+  },
+  {
+    "asset": "guide_a9_ux_radar_en.jpg",
+    "actual_entrypoint": "Source_and_Build/pwa_mobile_and_electron/index.html",
+    "edition": "ux",
+    "locale": "en",
+    "viewport": [
+      1366,
+      900
+    ],
+    "state": "radar",
+    "fixture": "offline built-in SZ Lyn example searched by verified alias HD 67390; checked VSX AUID 000-BBP-158; external services blocked",
+    "sha256": "7f8ffdcdaef2fe0a230192536d05cd04627b25f819e6aa4504d7ea807223a9bd",
+    "capture_source": "pre-release synthetic UI recording; historical build, not a current release screenshot"
+  },
+  {
+    "asset": "guide_a9_ux_source_en.jpg",
+    "actual_entrypoint": "Source_and_Build/pwa_mobile_and_electron/index.html",
+    "edition": "ux",
+    "locale": "en",
+    "viewport": [
+      1366,
+      900
+    ],
+    "state": "source",
+    "fixture": "synthetic demo CSV; external services blocked",
+    "sha256": "1253df1f25f346b78fcbb5f34174dc78f3325bf9740e11a27866d54fa12e3c33",
+    "capture_source": "pre-release synthetic UI recording; historical build, not a current release screenshot"
+  },
+  {
+    "asset": "guide_a9_ux_quality_en.jpg",
+    "actual_entrypoint": "Source_and_Build/pwa_mobile_and_electron/index.html",
+    "edition": "ux",
+    "locale": "en",
+    "viewport": [
+      1366,
+      900
+    ],
+    "state": "quality",
+    "fixture": "synthetic demo CSV; external services blocked",
+    "sha256": "4fc93d535662fc3d1cb9b76d7a0600100481a16b259eb8793bc1fbbf062bd9b6",
+    "capture_source": "pre-release synthetic UI recording; historical build, not a current release screenshot"
+  },
+  {
+    "asset": "guide_a9_ux_export_en.jpg",
+    "actual_entrypoint": "Source_and_Build/pwa_mobile_and_electron/index.html",
+    "edition": "ux",
+    "locale": "en",
+    "viewport": [
+      1366,
+      900
+    ],
+    "state": "export",
+    "fixture": "synthetic demo CSV; external services blocked",
+    "sha256": "d1c00150ea40d8ec739bd6d32cc7300cd46c64f2cd1043c8214fd3c38e4a6ed2",
+    "capture_source": "pre-release synthetic UI recording; historical build, not a current release screenshot"
+  },
+  {
+    "asset": "guide_a9_ux_lab_en.jpg",
+    "actual_entrypoint": "Source_and_Build/pwa_mobile_and_electron/index.html",
+    "edition": "ux",
+    "locale": "en",
+    "viewport": [
+      1366,
+      900
+    ],
+    "state": "lab",
+    "fixture": "synthetic demo CSV; external services blocked",
+    "sha256": "ff900268488645592e09fd20c9ea9c61684a7aa0a3669ed9040ef452cb6729df",
+    "capture_source": "pre-release synthetic UI recording; historical build, not a current release screenshot"
+  }
+]

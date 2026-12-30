@@ -1,0 +1,231 @@
+/* Dedicated secondary routes. All scientific controls remain the original DOM
+   instances. These styles are deliberately scoped to the new presentation. */
+#appShell.ux-shell :is(.uxs-card,.uxs-settings-panel,.uxs-radar-tools,.uxs-course-choices){min-width:0;box-sizing:border-box}
+#appShell.ux-shell .uxs-card{padding:18px;border:1px solid var(--ux-line);border-radius:var(--ux-radius);background:var(--ux-panel);color:var(--ux-ink);box-shadow:none}
+#appShell.ux-shell .uxs-section-head{display:flex;align-items:center;gap:9px;margin:0 0 14px;min-width:0;color:var(--ux-ink)}
+#appShell.ux-shell .uxs-section-head h2{font:650 16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:-.15px;margin:0!important;color:var(--ux-ink)!important;overflow-wrap:anywhere;min-width:0}
+#appShell.ux-shell .uxs-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;color:var(--ux-accent)}
+#appShell.ux-shell .uxs-action .uxs-icon,.uxs-tab .uxs-icon{width:17px;height:17px;color:inherit}
+#appShell.ux-shell .uxs-description{color:var(--ux-muted);font:400 13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;margin:12px 0;overflow-wrap:anywhere}
+#appShell.ux-shell :is(.uxs-action,.uxs-tab,.uxs-course-open):focus-visible{outline:2px solid var(--ux-focus);outline-offset:3px}
+#appShell.ux-shell .uxs-card :is(.ios-select,.ios-input,.v6-limit-select){max-width:100%;min-width:0;box-sizing:border-box}
+/* RADAR. Real controls grouped into two task cards; result grid retains all
+   rich engine-provided per-target data instead of a lossy demonstration table. */
+#appShell.ux-shell[data-ux-route="radar"] #v6RadarDock:not(.ux-parked){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}
+#appShell.ux-shell[data-ux-route="radar"] #v6RadarDock .v6-radar-header{padding:0 0 12px!important;margin:0!important;gap:10px;justify-content:space-between;align-items:center}
+#appShell.ux-shell[data-ux-route="radar"] #v6RadarDock .v6-radar-title{font:650 15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif!important;color:var(--ux-muted);gap:8px}
+#appShell.ux-shell[data-ux-route="radar"] #v6RadarDock .v6-radar-actions{gap:7px;flex-wrap:wrap}
+#appShell.ux-shell[data-ux-route="radar"] :is(#v6RadarDock .v6-radar-actions button,#uxsRadarResults .radar-api-fetch-btn){min-height:36px;border-radius:8px!important;font-size:12px!important;padding:6px 12px!important}
+body:not(.radar-dock-collapsed) #appShell.ux-shell[data-ux-route="radar"] #v6RadarBody.uxs-radar-layout{display:grid!important;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);grid-template-areas:"tools conditions";gap:14px;align-items:start;max-height:none!important;margin:0;overflow:visible!important;padding:0!important}
+#appShell.ux-shell[data-ux-route="radar"] .uxs-radar-tools{display:grid!important;grid-area:tools;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;min-width:0}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarConditions{grid-area:conditions}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarFilters,#appShell.ux-shell[data-ux-route="radar"] #uxsRadarConditions{display:grid;gap:10px;align-content:start}
+#appShell.ux-shell[data-ux-route="radar"] .uxs-radar-tools .uxs-section-head{margin:0 0 4px}
+#appShell.ux-shell[data-ux-route="radar"] #v6RadarSearch{min-height:42px;width:100%!important;padding:10px 12px!important;margin:0;font:500 14px/1.2 system-ui,sans-serif!important;border-radius:9px!important;border:1px solid var(--ux-line)!important;background:var(--ux-base)!important;color:var(--ux-ink)!important}
+#appShell.ux-shell[data-ux-route="radar"] :is(.v6-radar-toolbar-row,.v6-vis-checkboxes-row){gap:10px;margin:0;min-width:0;align-items:center}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarFilters .v6-radar-toolbar-row{justify-content:flex-start;display:flex!important;flex-wrap:wrap}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarFilters .v6-radar-toolbar-row label{flex:1 1 190px;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarFilters .v6-vis-checkboxes-row label{flex:1 1 190px;min-height:38px;border:1px solid var(--ux-line)!important;border-radius:8px!important;background:var(--ux-raised)!important;color:var(--ux-ink)!important;justify-content:flex-start;padding:7px 10px!important;box-sizing:border-box;font:500 12px/1.35 system-ui,sans-serif!important}
+#appShell.ux-shell[data-ux-route="radar"] #v6CollapsibleTypes{margin:0!important;border:1px solid var(--ux-line)!important;background:transparent!important;border-radius:10px!important;min-width:0;overflow:clip}
+#appShell.ux-shell[data-ux-route="radar"] #v6CollapsibleTypes summary{min-height:36px;font-size:12px!important;color:var(--ux-ink)!important;padding:9px 10px!important;background:var(--ux-raised)!important;overflow-wrap:anywhere}
+#appShell.ux-shell[data-ux-route="radar"] #v6CollapsibleTypes .radar-collapsible-body{padding:12px!important}
+#appShell.ux-shell[data-ux-route="radar"] #v6ScopeSelectorBox{background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+#appShell.ux-shell[data-ux-route="radar"] .v6-scope-tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;margin:0 0 10px!important}
+#appShell.ux-shell[data-ux-route="radar"] .v6-scope-tab{min-height:37px;white-space:normal!important;overflow-wrap:anywhere;font-size:11.5px!important;border:1px solid var(--ux-line)!important;background:var(--ux-base)!important;color:var(--ux-muted)!important;box-shadow:none!important;border-radius:8px!important}
+#appShell.ux-shell[data-ux-route="radar"] .v6-scope-tab.active{border-color:var(--ux-accent)!important;background:color-mix(in srgb,var(--ux-primary) 55%,var(--ux-panel))!important;color:var(--ux-ink)!important}
+#appShell.ux-shell[data-ux-route="radar"] #v6ScopeSpecsLine{font-size:12px!important;color:var(--ux-muted)!important;line-height:1.45;overflow-wrap:anywhere}
+#appShell.ux-shell[data-ux-route="radar"] #v6SnrEnvBar{display:flex!important;flex-wrap:wrap!important;gap:7px!important;margin:12px 0 0!important;min-width:0;align-items:center}
+#appShell.ux-shell[data-ux-route="radar"] .v6-limit-select,#appShell.ux-shell[data-ux-route="radar"] #v6SnrEnvBar .ios-select{min-height:35px;font-size:12px!important;border-radius:7px!important;border:1px solid var(--ux-line)!important;background:var(--ux-base)!important;color:var(--ux-ink)!important;padding:6px 9px!important;max-width:100%;min-width:0;box-sizing:border-box}
+#appShell.ux-shell[data-ux-route="radar"] #v6SnrEnvBar .ios-btn{min-height:34px}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarConditions #v6ObservabilityBox{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px!important;margin:0!important;padding:11px!important;border-radius:9px!important;border:1px solid var(--ux-line)!important;background:var(--ux-base)!important;box-sizing:border-box;min-width:0}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarConditions #v6NighttimeWindowText{font-size:12px!important;color:var(--ux-muted)!important;line-height:1.55;overflow-wrap:anywhere;white-space:normal!important}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarConditions .aavso-obs-dock-btns{display:flex!important;gap:7px!important;flex-wrap:wrap!important}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarConditions .aavso-obs-btn{min-height:34px!important;padding:6px 9px!important;white-space:normal!important;font:600 12px/1.35 system-ui,sans-serif!important;border-radius:8px!important;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box;background:var(--ux-raised)!important;color:var(--ux-ink)!important;border:1px solid var(--ux-line)!important;cursor:pointer}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarConditions .aavso-obs-btn.active{border-color:var(--ux-accent)!important;color:var(--ux-ink)!important;background:color-mix(in srgb,var(--ux-raised) 85%,var(--ux-accent))!important}
+#appShell.ux-shell[data-ux-route="radar"] #v6UniverseLuckWrap{margin:0;padding:0}
+#appShell.ux-shell[data-ux-route="radar"] #btnTryUniverseLuck{min-height:44px;border-radius:9px!important;font:650 13px/1.45 system-ui,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere;padding:10px 12px!important}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarConditions .uxs-description{margin:0}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarResults{padding:18px;min-width:0}
+#appShell.ux-shell[data-ux-route="radar"] #uxsRadarResults .v6-radar-toolbar-row{display:flex!important;gap:10px!important;align-items:center;justify-content:flex-start;flex-wrap:wrap;margin:0 0 14px!important}
+#appShell.ux-shell[data-ux-route="radar"] #v6RadarCountText{flex:1 0 200px;min-width:0;font-size:13px!important;font-weight:650;color:var(--ux-ink)!important;overflow-wrap:anywhere}
+#appShell.ux-shell[data-ux-route="radar"] #v6RadarListContainer{grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr))!important;display:grid!important;gap:12px!important;background:transparent!important;border:0!important;margin:0!important;padding:0!important;overflow:visible!important;min-height:0!important;max-height:none!important;align-items:stretch}
+#appShell.ux-shell[data-ux-route="radar"] #v6RadarListContainer .v6-target-card{border:1px solid var(--ux-line)!important;border-radius:12px!important;padding:14px!important;background:var(--ux-base)!important;box-shadow:none!important;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:flex-start;gap:7px}
+#appShell.ux-shell[data-ux-route="radar"] #v6RadarListContainer .v6-target-card:is(:hover,.active-target,.is-selected){border-color:var(--ux-accent)!important;background:color-mix(in srgb,var(--ux-panel) 92%,var(--ux-accent))!important}
+#appShell.ux-shell[data-ux-route="radar"] .v6-target-top{align-items:flex-start!important;flex-wrap:wrap!important;gap:6px!important;margin:0!important}
+#appShell.ux-shell[data-ux-route="radar"] .v6-target-name{font:700 15px/1.35 system-ui,sans-serif!important;color:var(--ux-ink)!important}
+#appShell.ux-shell[data-ux-route="radar"] .v6-target-meta{font-size:12px!important;color:var(--ux-muted)!important;line-height:1.5;margin:0}
+#appShell.ux-shell[data-ux-route="radar"] .v6-target-bottom{margin-top:auto!important;gap:8px!important}
+#appShell.ux-shell[data-ux-route="radar"] .v6-target-btns{flex-wrap:wrap;gap:6px!important}
+#appShell.ux-shell[data-ux-route="radar"] :is(.v6-target-pick-btn,.v6-target-aavso-link){min-height:34px;padding:7px 11px!important;box-sizing:border-box;font-size:12px!important;border-radius:8px!important}
+#appShell.ux-shell[data-ux-route="radar"] #v6RadarDock a{color:var(--ux-accent)!important}
+#appShell.ux-shell[data-ux-route="radar"] .v6-target-scope-fit{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;font-size:12px!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important;display:grid!important;grid-template-columns:minmax(0,1fr);gap:5px!important;color:var(--ux-muted)!important;box-shadow:none!important}
+#appShell.ux-shell[data-ux-route="radar"] .exp-highlight-pill{font:600 12px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:0!important;background:color-mix(in srgb,var(--ux-base) 90%,#16a34a)!important;border:1px solid #228354!important;border-left-width:3px!important;color:var(--ux-ink)!important;padding:8px 10px!important;border-radius:8px!important;box-shadow:none!important;align-items:flex-start!important;text-align:left!important}
+#appShell.ux-shell[data-ux-route="radar"] :is(.scope-warn .exp-highlight-pill,.exp-highlight-pill.warn){background:color-mix(in srgb,var(--ux-base) 88%,#d97706)!important;border-color:#c4872b!important;color:var(--ux-ink)!important;box-shadow:none!important}
+#appShell.ux-shell[data-ux-route="radar"] .radar-load-more-wrap{grid-column:1/-1}
+#appShell.ux-shell[data-ux-route="radar"] .v6-filter-chip{min-height:30px;font-size:12px!important}
+body.radar-dock-collapsed #appShell.ux-shell[data-ux-route="radar"] #v6RadarDock .v6-radar-header{flex-direction:row!important;justify-content:flex-start!important}
+body.radar-dock-collapsed #appShell.ux-shell[data-ux-route="radar"] #v6RadarDock .v6-radar-actions{flex-direction:row!important;width:auto!important}
+body.radar-dock-collapsed #appShell.ux-shell[data-ux-route="radar"] #v6RadarDock .v6-collapsed-pill{writing-mode:horizontal-tb;margin:8px 0;padding:9px 14px}
+/* LAB. Large comparison graph is its own first-class surface, with user and
+   catalogue comparison cards beneath it. The original fullscreen tool remains
+   a separate real lab with its full controls. */
+#appShell.ux-shell[data-ux-route="lab"] #uxLabActions.uxs-lab-intro{padding:0 0 14px;gap:10px;border-bottom:1px solid var(--ux-line);margin-bottom:14px}
+#appShell.ux-shell[data-ux-route="lab"] .right-col{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px!important;align-items:start!important}
+#appShell.ux-shell[data-ux-route="lab"] #uxsCombinedCurve{grid-column:1/-1;min-width:0;padding:18px}
+#appShell.ux-shell[data-ux-route="lab"] #uxsCombinedCurve #starImageBox{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;width:100%!important;max-width:none!important;margin:0!important;min-width:0!important}
+#appShell.ux-shell[data-ux-route="lab"] #uxsCombinedCurve .lightcurve-card-header{padding:0 0 9px;margin:0;gap:9px;min-width:0;flex-wrap:wrap}
+#appShell.ux-shell[data-ux-route="lab"] #uxsCombinedCurve .lightcurve-card-header>span:first-child{color:var(--ux-muted)!important;font-size:13px!important;line-height:1.45;overflow-wrap:anywhere}
+#appShell.ux-shell[data-ux-route="lab"] #uxsCombinedCurve #aavsoLayersControlBar{display:flex!important;flex-wrap:wrap;align-items:center;gap:12px!important;border:1px solid var(--ux-line)!important;padding:10px 12px!important;border-radius:9px!important;background:var(--ux-base)!important}
+#appShell.ux-shell[data-ux-route="lab"] #uxsCombinedCurve #aavsoLayersControlBar .lc-layer-label{min-height:28px!important;font-size:13px!important;white-space:normal;line-height:1.35}
+#appShell.ux-shell[data-ux-route="lab"] #uxsCombinedCurve #dssViewportWrap{min-width:0;max-width:100%;height:auto;overflow:auto;box-sizing:border-box}
+#appShell.ux-shell[data-ux-route="lab"] #uxsCombinedCurve #aavsoPlotArea{min-height:200px}
+#appShell.ux-shell[data-ux-route="lab"] #uxsCombinedCurve .preview-empty-state{padding:40px 18px!important;min-height:186px;background:var(--ux-base)!important;border-color:var(--ux-line)!important}
+#appShell.ux-shell[data-ux-route="lab"] .uxs-lab-own-card,#appShell.ux-shell[data-ux-route="lab"] .uxs-lab-preview-card{margin:0!important;width:100%!important;padding:17px!important;min-width:0!important;box-sizing:border-box;overflow-wrap:anywhere}
+#appShell.ux-shell[data-ux-route="lab"] .uxs-lab-preview-card .bento-bottom-grid:empty{display:none!important}
+#appShell.ux-shell[data-ux-route="lab"] .uxs-lab-preview-card #previewTable{max-width:100%;overflow-wrap:anywhere}
+/* HISTORY. One real tracker, page-style tabs, useful archive actions. */
+#appShell.ux-shell[data-ux-route="observations"] #uxObsActions.uxs-observation-actions{justify-content:flex-end;gap:8px}
+#appShell.ux-shell[data-ux-route="observations"] #uxObsActions #uxObsOpen{margin-right:auto}
+#appShell.ux-shell[data-ux-route="observations"] #uxRoute-observations:has(#obsTrackerModal.open) #uxObsOpen{display:none!important}
+#appShell.ux-shell[data-ux-route="observations"] #obsTrackerModal.ux-inline-dialog.open>.obs-tracker-dialog{display:block!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;position:relative!important}
+#appShell.ux-shell[data-ux-route="observations"] #obsTrackerModal.ux-inline-dialog .ios-modal-header{border:0!important;padding:0!important;justify-content:flex-end;position:absolute!important;right:13px;top:11px;z-index:2}
+#appShell.ux-shell[data-ux-route="observations"] #obsTrackerModal.ux-inline-dialog .ios-modal-header .ios-modal-title{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;margin:0!important;padding:0!important}
+#appShell.ux-shell[data-ux-route="observations"] #obsDaysSinceBanner{border:1px solid var(--ux-line)!important;background:var(--ux-panel)!important;border-radius:var(--ux-radius)!important;padding:15px 54px 15px 17px!important;margin:0 0 16px!important;gap:12px;flex-wrap:wrap}
+#appShell.ux-shell[data-ux-route="observations"] #obsDaysSinceText{font-size:15px!important;color:var(--ux-ink)!important}
+#appShell.ux-shell[data-ux-route="observations"] #obsSummaryStatsText{font:650 13px/1.45 system-ui,sans-serif!important;color:var(--ux-muted)!important;overflow-wrap:anywhere}
+#appShell.ux-shell[data-ux-route="observations"] #obsTabsBar{display:flex!important;gap:8px;flex-wrap:wrap;margin-bottom:16px!important;padding-bottom:8px!important;border-color:var(--ux-line)!important}
+#appShell.ux-shell[data-ux-route="observations"] #obsTabsBar .obs-tab-btn{min-height:40px;padding:9px 16px!important;border-radius:9px!important;white-space:normal!important;font-size:13px!important;color:var(--ux-muted)!important;border-color:var(--ux-line)!important}
+#appShell.ux-shell[data-ux-route="observations"] #obsTabsBar .obs-tab-btn.active{background:var(--ux-raised)!important;color:var(--ux-ink)!important;border-color:var(--ux-accent)!important;box-shadow:inset 0 -2px var(--ux-accent)}
+#appShell.ux-shell[data-ux-route="observations"] :is(#obsFilterBar,.journal-filters){background:var(--ux-panel)!important;border:1px solid var(--ux-line)!important;border-radius:12px;padding:13px!important;gap:9px!important;margin-bottom:15px!important;box-sizing:border-box}
+#appShell.ux-shell[data-ux-route="observations"] :is(#obsFilterBar,.journal-filters) :is(input,select,button){min-height:38px;max-width:100%;min-width:0;box-sizing:border-box;border-radius:8px!important;white-space:normal!important}
+#appShell.ux-shell[data-ux-route="observations"] :is(.obs-chart-card,.journal-detail){padding:15px!important;border-radius:12px!important;background:var(--ux-panel)!important;border:1px solid var(--ux-line)!important;box-shadow:none!important;min-width:0;box-sizing:border-box}
+#appShell.ux-shell[data-ux-route="observations"] .obs-section-subtitle{font:650 14px/1.5 system-ui,sans-serif!important;color:var(--ux-ink)!important;margin:0 0 10px!important}
+#appShell.ux-shell[data-ux-route="observations"] .obs-table-wrap{background:var(--ux-panel)!important;border-color:var(--ux-line)!important;border-radius:12px!important;overflow:auto!important;box-sizing:border-box;max-width:100%;min-width:0;position:relative}
+#appShell.ux-shell[data-ux-route="observations"] .obs-table-wrap :is(th,td){padding:10px 13px!important;line-height:1.45!important;vertical-align:middle;overflow-wrap:anywhere}
+#appShell.ux-shell[data-ux-route="observations"] .obs-table-wrap th{color:var(--ux-muted)!important;background:var(--ux-raised)!important;font-size:12px!important;text-transform:none!important;font-weight:650!important;letter-spacing:0!important}
+#appShell.ux-shell[data-ux-route="observations"] .obs-table-wrap td{font-size:12.5px!important;border-color:var(--ux-line)!important}
+#appShell.ux-shell[data-ux-route="observations"] .obs-table-wrap tr:is(:hover,:focus-within) td{background:var(--ux-raised)!important}
+#appShell.ux-shell[data-ux-route="observations"] .obs-table-wrap button{min-height:32px!important;padding:5px 8px!important}
+#appShell.ux-shell[data-ux-route="observations"] .journal-grid{grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);gap:14px;min-width:0}
+#appShell.ux-shell[data-ux-route="observations"] .journal-grid .preview-table{min-width:620px}
+#appShell.ux-shell[data-ux-route="observations"] .journal-detail h3{font-size:16px!important;color:var(--ux-ink)!important}
+#appShell.ux-shell[data-ux-route="observations"] .journal-detail button{min-height:35px;border-radius:8px!important;white-space:normal;max-width:100%}
+/* LEARNING. Course overview transitions to compact course switcher; actual
+   step content, media and controls are the original engine-owned lessons. */
+#appShell.ux-shell[data-ux-route="learn"] #uxsCourseHeading{margin:4px 0 12px}
+#appShell.ux-shell[data-ux-route="learn"] #uxGuideChoices.uxs-course-choices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxGuideChoices .ux-guide-card{padding:0!important;overflow:hidden;gap:10px;align-items:stretch;background:var(--ux-panel);box-shadow:none}
+#appShell.ux-shell[data-ux-route="learn"] #uxGuideChoices .ux-guide-image{width:100%;max-height:225px;aspect-ratio:16/8;object-fit:cover;border:0;border-bottom:1px solid var(--ux-line);border-radius:0}
+#appShell.ux-shell[data-ux-route="learn"] #uxGuideChoices .ux-guide-card :is(h2,p,button){margin-left:18px!important;margin-right:18px!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxGuideChoices .ux-guide-card h2{font-size:19px!important;margin-top:3px!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxGuideChoices .ux-guide-card .ux-muted{margin-bottom:4px!important;line-height:1.5}
+#appShell.ux-shell[data-ux-route="learn"] #uxGuideChoices .ux-guide-card button{margin-bottom:17px!important;margin-top:auto!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxRoute-learn:has(.ux-inline-dialog.open) #uxGuideChoices .ux-guide-image{display:none!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxRoute-learn:has(.ux-inline-dialog.open) #uxGuideChoices .ux-guide-card{padding-top:12px!important;gap:6px}
+#appShell.ux-shell[data-ux-route="learn"] #uxRoute-learn:has(.ux-inline-dialog.open) #uxGuideChoices .ux-guide-card h2{font-size:15px!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxRoute-learn:has(.ux-inline-dialog.open) #uxGuideChoices .ux-guide-card .ux-muted{font-size:12px;line-height:1.4}
+#appShell.ux-shell[data-ux-route="learn"] #uxRoute-learn:has(.ux-inline-dialog.open) #uxGuideChoices .ux-guide-card button{min-height:32px;margin-bottom:12px!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount :is(#beginnerGuidePresentationModal,#graphGuideModal).ux-inline-dialog.open>.ios-modal-dialog{display:grid!important;grid-template-columns:minmax(190px,255px) minmax(0,1fr);grid-template-areas:"head head" "outline lesson" "footer footer";padding:0!important;background:var(--ux-panel)!important;border:1px solid var(--ux-line)!important;overflow:hidden!important;align-items:start}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-guide-header{grid-area:head;min-width:0;padding:16px 18px!important;border-bottom:1px solid var(--ux-line)!important;gap:10px!important;flex-wrap:wrap}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-slide-tabs{grid-area:outline;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;max-height: min(72vh,720px)!important;overflow:auto!important;scrollbar-width:thin;padding:12px 10px!important;border:0!important;border-right:1px solid var(--ux-line)!important;background:var(--ux-base)!important;align-content:start;min-width:0;box-sizing:border-box}
+#appShell.ux-shell[data-ux-route="learn"] .uxs-outline-title{font:650 13px/1.35 system-ui,sans-serif;color:var(--ux-muted);padding:4px 6px 8px}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-slide-tab{font:550 12px/1.35 system-ui,sans-serif!important;text-align:left!important;padding:10px 9px!important;min-height:36px;white-space:normal!important;overflow-wrap:anywhere;color:var(--ux-muted)!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:8px!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-slide-tab.active{color:var(--ux-ink)!important;background:var(--ux-raised)!important;border-color:var(--ux-accent)!important;box-shadow:inset 3px 0 var(--ux-accent)!important;font-weight:700!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-slide-tab:hover{background:var(--ux-raised)!important;color:var(--ux-ink)!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-guide-body{grid-area:lesson;display:block!important;min-width:0;min-height:0;padding:18px!important;max-height:min(67vh,720px)!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto;scrollbar-width:thin;touch-action:pan-y}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-slide-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:15px!important;align-items:start!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-slide-left{justify-content:flex-start!important;min-width:0;gap:13px!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-slide-headline{font:700 22px/1.35 system-ui,sans-serif!important;overflow-wrap:anywhere;color:var(--ux-ink)!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-slide-BannerCallout{font-size:14px!important;line-height:1.55;overflow-wrap:anywhere}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-step-card{background:var(--ux-base)!important;border-color:var(--ux-line)!important;padding:13px!important;line-height:1.5;overflow-wrap:anywhere}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-slide-mockup-box{background:var(--ux-base)!important;border:1px solid var(--ux-line)!important;border-radius:12px!important;padding:11px!important;min-width:0;overflow:hidden;box-shadow:none!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-slide-mockup-box img{width:100%!important;max-width:100%!important;height:auto!important;object-fit:contain!important;border-radius:7px!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-guide-footer,#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .ios-modal-footer{grid-area:footer;display:flex!important;min-width:0;padding:14px 18px!important;gap:10px!important;border-top:1px solid var(--ux-line)!important;flex-wrap:wrap}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-guide-footer button{min-height:38px;border-radius:8px!important}
+/* SETTINGS. A native page, not a narrow flyout; tabs have accessible focus and
+   the engine's persisted controls, actions and secret input behavior. */
+#appShell.ux-shell[data-ux-route="settings"] #uxSettingsMount{margin-top:0}
+#appShell.ux-shell[data-ux-route="settings"] #settingsGearWrap{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px}
+#appShell.ux-shell[data-ux-route="settings"] #uxSettingsMount #btnSettingsGear{display:none!important}
+#appShell.ux-shell[data-ux-route="settings"] #settingsPopoverMenu.uxs-settings-menu{max-height:none!important;height:auto!important;overflow:visible!important;padding:0!important;gap:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#appShell.ux-shell[data-ux-route="settings"] #settingsPopoverMenu.uxs-settings-menu>.settings-popover-title,#appShell.ux-shell[data-ux-route="settings"] #settingsPopoverMenu.uxs-settings-menu>.settings-menu-divider{display:none!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingsDock{min-width:0;width:100%;box-sizing:border-box}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingsTabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--ux-line);padding:0 0 10px;margin:0 0 15px}
+#appShell.ux-shell[data-ux-route="settings"] .uxs-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 15px;max-width:100%;min-width:0;white-space:normal;text-align:center;border:1px solid var(--ux-line);border-radius:9px;background:transparent;color:var(--ux-muted);font:650 13px/1.4 system-ui,sans-serif;cursor:pointer;box-sizing:border-box;transition:background .16s ease,color .16s ease,border-color .16s ease}
+#appShell.ux-shell[data-ux-route="settings"] .uxs-tab[aria-selected="true"]{background:var(--ux-raised);color:var(--ux-ink);border-color:var(--ux-accent);box-shadow:inset 0 -2px var(--ux-accent)}
+#appShell.ux-shell[data-ux-route="settings"] .uxs-tab:hover{background:var(--ux-raised);color:var(--ux-ink)}
+#appShell.ux-shell[data-ux-route="settings"] .uxs-settings-panel:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+#appShell.ux-shell[data-ux-route="settings"] .uxs-settings-panel[hidden]{display:none!important}
+#appShell.ux-shell[data-ux-route="settings"] .uxs-settings-panel .uxs-card{display:flex;flex-direction:column;gap:12px;align-items:stretch;min-width:0}
+#appShell.ux-shell[data-ux-route="settings"] .uxs-settings-panel .uxs-section-head{margin:0 0 4px}
+#appShell.ux-shell[data-ux-route="settings"] .uxs-settings-panel .settings-menu-item{padding:0!important;margin:0!important;border:0!important;min-width:0;max-width:100%!important;background:transparent!important;box-shadow:none!important;gap:10px!important;font-size:13px!important;line-height:1.5!important}
+#appShell.ux-shell[data-ux-route="settings"] .uxs-settings-panel :is(.ios-select,.ios-input,.header-scope-select,.header-obs-input){min-height:40px;padding:8px 11px!important;width:100%!important;max-width:100%!important;min-width:0!important;font-size:13px!important;background:var(--ux-base)!important;color:var(--ux-ink)!important;border:1px solid var(--ux-line)!important;border-radius:9px!important;box-shadow:none!important;box-sizing:border-box}
+#appShell.ux-shell[data-ux-route="settings"] .uxs-settings-panel :is(label,summary,p,small){overflow-wrap:anywhere;color:var(--ux-muted);line-height:1.5}
+#appShell.ux-shell[data-ux-route="settings"] .uxs-settings-panel :is(.ios-btn,.ui-theme-btn){min-height:38px;border-radius:8px!important;max-width:100%;white-space:normal!important;font-size:12px!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingObserver #uiThemeToggleBar{margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingObserver #uiThemeTopRow{display:grid!important;grid-template-columns:minmax(0,1fr);gap:12px!important;min-width:0;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingObserver .header-obs-chip{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px!important;width:100%!important;max-width:100%!important;min-width:0!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important;color:var(--ux-muted)!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingObserver #headerLiveClock{justify-self:start;margin:0!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingAppearance .ui-theme-toggle-group{display:flex!important;flex-wrap:wrap!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;gap:8px!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingAppearance .ui-theme-label{width:100%;font-size:13px!important;margin-bottom:4px;line-height:1.45;color:var(--ux-muted)!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingSite .country-city-selector-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;min-width:0}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingSiteConditions #headerSkyMoonExpandedRow{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px!important;max-width:100%!important;margin:0!important;padding:0!important;min-width:0;box-sizing:border-box}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingSiteConditions #headerSkyMoonExpandedRow>*{min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box}
+#appShell.ux-shell[data-ux-route="settings"] :is(#uxsSettingApi,#uxsSettingAid){width:100%;max-width:860px}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingAid details{border:1px solid var(--ux-line)!important;background:var(--ux-base)!important;border-radius:10px!important;padding:12px!important;margin:0!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingAid details summary{font-weight:650;color:var(--ux-ink)!important;min-height:25px}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingAid details p{margin:8px 0!important;font-size:13px!important}
+#appShell.ux-shell[data-ux-route="settings"] #settingsAavsoApiKeyWrap{display:flex!important;flex-direction:column;align-items:stretch;gap:12px!important}
+#appShell.ux-shell[data-ux-route="settings"] #settingsAavsoApiKeyWrap input{flex:1 1 180px;width:auto!important;min-width:0!important}
+#appShell.ux-shell[data-ux-route="settings"] #settingsAavsoApiKeyWrap details{background:var(--ux-base)!important;border-color:var(--ux-line)!important;border-radius:10px!important;padding:12px!important}
+#appShell.ux-shell[data-ux-route="settings"] #settingsAavsoApiKeyWrap details summary{font-weight:650;color:var(--ux-ink)!important;min-height:25px}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingNetwork #settingsTechCollapsible{width:100%!important;min-width:0;margin:0!important;padding:0!important;box-sizing:border-box;background:transparent!important;border:0!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingNetwork #settingsTechCollapsible>summary{border:1px solid var(--ux-line)!important;border-radius:8px!important;min-height:38px;padding:9px 10px!important;background:var(--ux-raised)!important;color:var(--ux-ink)!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingNetwork #bentoCatalogStatusCard{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;max-width:100%!important;min-width:0!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingLog>div{max-width:100%;min-width:0}
+@media (max-width:1450px){#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-slide-grid{grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:1140px){
+ body:not(.radar-dock-collapsed) #appShell.ux-shell[data-ux-route="radar"] #v6RadarBody.uxs-radar-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"filters" "conditions" "results"}
+ #appShell.ux-shell[data-ux-route="radar"] .uxs-radar-tools{display:contents!important}
+ #appShell.ux-shell[data-ux-route="radar"] #uxsRadarFilters{grid-area:filters}
+ #appShell.ux-shell[data-ux-route="radar"] #uxsRadarResults{grid-area:results}
+ #appShell.ux-shell[data-ux-route="lab"] .right-col,#appShell.ux-shell[data-ux-route="observations"] .journal-grid{grid-template-columns:minmax(0,1fr)!important}
+ #appShell.ux-shell[data-ux-route="learn"] #uxLearningMount :is(#beginnerGuidePresentationModal,#graphGuideModal).ux-inline-dialog.open>.ios-modal-dialog{grid-template-columns:minmax(168px,200px) minmax(0,1fr)}
+}
+@media (max-width:700px){
+ #appShell.ux-shell :is(.uxs-card,#uxsRadarResults,#uxsCombinedCurve){padding:12px!important}
+ #appShell.ux-shell[data-ux-route="settings"] .uxs-settings-panel:not([hidden]),#appShell.ux-shell[data-ux-route="learn"] #uxGuideChoices.uxs-course-choices{grid-template-columns:minmax(0,1fr)!important}
+ #appShell.ux-shell[data-ux-route="settings"] #uxsSettingsTabs .uxs-tab{flex:1 1 140px;padding:8px;font-size:12px}
+ #appShell.ux-shell[data-ux-route="learn"] #uxLearningMount :is(#beginnerGuidePresentationModal,#graphGuideModal).ux-inline-dialog.open>.ios-modal-dialog{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"head" "outline" "lesson" "footer"}
+ #appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-slide-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-height:230px!important;border-right:0!important;border-bottom:1px solid var(--ux-line)!important}
+ #appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .uxs-outline-title{grid-column:1/-1}
+ #appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .beginner-guide-body{padding:12px!important}
+ #appShell.ux-shell[data-ux-route="observations"] #obsTrackerModal.ux-inline-dialog.open>.obs-tracker-dialog{padding:0!important}
+ #appShell.ux-shell[data-ux-route="observations"] #uxObsActions.uxs-observation-actions{justify-content:stretch}
+ #appShell.ux-shell[data-ux-route="observations"] #uxObsActions.uxs-observation-actions button{flex:1 1 135px;margin:0!important}
+}
+@media (prefers-reduced-motion:reduce){#appShell.ux-shell :is(.uxs-tab,.uxs-action,.uxs-course-open,.v6-target-card){transition:none!important}}
+/* Visual acceptance pass: avoid a duplicate floating CTA over chart labels,
+   keep the distinct user-only graph action below its plot, and make all
+   history fields belong to the same theme. */
+#appShell.ux-shell[data-ux-route="lab"] #uxsCombinedCurve #btnLabCtaPillMiniChart{display:none!important}
+#appShell.ux-shell[data-ux-route="lab"] .uxs-lab-own-card #btnLabCtaPillUserChart{position:relative!important;inset:auto!important;transform:none!important;margin:8px 0 0 auto!important;max-width:100%;box-shadow:none!important;border-radius:8px!important;align-self:flex-end}
+#appShell.ux-shell[data-ux-route="observations"] #obsDatePickerWrap{display:flex!important;position:relative!important;align-items:center!important;flex:0 1 190px!important;max-width:100%;min-width:0!important;gap:6px!important}
+#appShell.ux-shell[data-ux-route="observations"] #obsFilterBar #obsFilterDate{width:100%!important;min-width:0!important;flex:1 1 130px!important}
+#appShell.ux-shell[data-ux-route="observations"] #obsDatePickerIcon{position:relative!important;inset:auto!important;transform:none!important;align-self:center!important;flex:none!important;min-width:33px!important;height:38px!important;background:var(--ux-raised)!important;color:var(--ux-ink)!important;border:1px solid var(--ux-line)!important;border-radius:8px!important}
+#appShell.ux-shell[data-ux-route="observations"] #obsFilterBar :is(#obsFilterDate,#obsFilterStar,#obsFilterScope),#appShell.ux-shell[data-ux-route="observations"] .journal-filters :is(input,select){background:var(--ux-base)!important;color:var(--ux-ink)!important;border:1px solid var(--ux-line)!important;box-shadow:none!important;padding:8px 10px!important;font:500 13px/1.35 system-ui,sans-serif!important}
+#appShell.ux-shell[data-ux-route="observations"] :is(#obsFilterDate,#obsFilterStar,.journal-filters input)::placeholder{color:var(--ux-muted);opacity:.85}
+#appShell.ux-shell[data-ux-route="observations"] #obsFilterStar{flex:1 1 220px!important}
+#appShell.ux-shell[data-ux-route="observations"] #obsFilterScope{flex:1 1 180px!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxRoute-learn:has(#beginnerGuidePresentationModal.open) #uxGuideChoices .ux-guide-card:has(#uxGuideStart),#appShell.ux-shell[data-ux-route="learn"] #uxRoute-learn:has(#graphGuideModal.open) #uxGuideChoices .ux-guide-card:has(#uxGuideGraphs){border-color:var(--ux-accent)!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .mockup-window-bar .mockup-dots{display:none!important}
+#appShell.ux-shell[data-ux-route="learn"] #uxLearningMount .mockup-window-bar{justify-content:flex-start!important;color:var(--ux-muted)!important;padding:6px 2px!important;letter-spacing:.3px}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingAppearance .ui-theme-toggle-group{box-shadow:none!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingAppearance .ui-theme-btn{background:var(--ux-base)!important;border:1px solid var(--ux-line)!important;color:var(--ux-muted)!important;box-shadow:none!important;padding:8px 12px!important;font:600 13px/1.35 system-ui,sans-serif!important}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingAppearance .ui-theme-btn.active{background:var(--ux-primary)!important;border-color:var(--ux-accent)!important;color:white!important;box-shadow:none!important}
+
+/* Settings observer fields use the full dedicated page at narrower widths. */
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingObserver{scroll-margin-top:16px;}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingObserver #uiThemeToggleBar{width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important;box-sizing:border-box}
+#appShell.ux-shell[data-ux-route="settings"] #uxsSettingObserver #uiThemeTopRow>*{max-width:100%!important;min-width:0!important;box-sizing:border-box!important;white-space:normal!important}
+@media (max-width:1150px){#appShell.ux-shell[data-ux-route="settings"] .uxs-settings-panel:not([hidden]){grid-template-columns:minmax(0,1fr)!important}}

@@ -12,11 +12,13 @@ import json
 import re
 import secrets
 import threading
+import socket
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, Optional
 
 RPC_AUTH_TOKEN: str = secrets.token_hex(32)
-MAX_RPC_BODY_BYTES: int = 25 * 1024 * 1024  # 25 MB safety cap
+MAX_RPC_BODY_BYTES: int = 32 * 1024 * 1024  # includes JSON overhead for a 25 MB source dataset
 
 
 def get_rpc_auth_token() -> str:
@@ -42,8 +44,17 @@ def build_rpc_handler_class(
     """[RU] Фабрика HTTP-обработчика локального RPC-сервера с привязкой к ядру."""
 
     class _AstroLabBackendRequestHandler(BaseHTTPRequestHandler):
+        timeout = 15
+
         def log_message(self, format: str, *args: Any) -> None:
             return
+
+        def _valid_host(self) -> bool:
+            try:
+                h = urllib.parse.urlsplit("//" + self.headers.get("Host", ""))
+                return h.hostname in {"127.0.0.1", "localhost"} and h.port == self.server.server_port and h.username is None and h.password is None
+            except ValueError:
+                return False
 
         def _send_json(self, payload: Dict[str, Any], status: int = 200) -> None:
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -60,6 +71,9 @@ def build_rpc_handler_class(
             self.wfile.write(raw)
 
         def do_OPTIONS(self) -> None:
+            if not self._valid_host():
+                self._send_json({"ok":False,"error":"Invalid RPC host"}, 403)
+                return
             origin = self.headers.get("Origin", "")
             if origin and not is_allowed_rpc_origin(origin):
                 self._send_json({"ok": False, "error": "Forbidden origin"}, 403)
@@ -67,22 +81,34 @@ def build_rpc_handler_class(
             self._send_json({"ok": True})
 
         def do_GET(self) -> None:
+            if not self._valid_host():
+                self._send_json({"ok":False,"error":"Invalid RPC host"}, 403)
+                return
             origin = self.headers.get("Origin", "")
             if origin and not is_allowed_rpc_origin(origin):
                 self._send_json({"ok": False, "error": "Forbidden origin"}, 403)
                 return
-            if self.path.startswith("/api/health"):
+            if urllib.parse.urlsplit(self.path).path == "/api/health":
                 # Strictly public health metadata only — never expose auth token or filesystem paths
                 self._send_json({"ok": True, "version": app_version, "engine": "PhotometryBackendEngine"})
             else:
                 self._send_json({"ok": False, "error": "Not found"}, 404)
 
         def do_POST(self) -> None:
+            if not self._valid_host():
+                self._send_json({"ok":False,"error":"Invalid RPC host"}, 403)
+                return
             origin = self.headers.get("Origin", "")
             if origin and not is_allowed_rpc_origin(origin):
                 self._send_json({"ok": False, "error": "Forbidden origin"}, 403)
                 return
 
+            if urllib.parse.urlsplit(self.path).path != "/api/rpc":
+                self._send_json({"ok":False,"error":"Not found"}, 404)
+                return
+            if self.headers.get_content_type() != "application/json":
+                self._send_json({"ok":False,"error":"JSON content type required"}, 415)
+                return
             require_token = getattr(self.server, "require_token", True)
             if require_token:
                 supplied = (self.headers.get("X-AstroLab-Token") or "").strip()
@@ -109,6 +135,9 @@ def build_rpc_handler_class(
                 self._send_json({"ok": False, "error": str(e)}, 400)
                 return
 
+            if not isinstance(body, dict) or not isinstance(body.get("action"), str):
+                self._send_json({"ok":False,"error":"RPC expects a JSON object with string action"}, 400)
+                return
             action = body.get("action", "")
             try:
                 self._dispatch_post_action(action, body)
@@ -117,7 +146,7 @@ def build_rpc_handler_class(
                     diagnostic_logger_cls.log_exception("RPC_DISPATCH_ERR", f"RPC action '{action}' failed", exc)
                 except Exception:
                     pass
-                self._send_json({"ok": False, "error": f"Internal RPC error: {exc}"}, 500)
+                self._send_json({"ok": False, "error": "Internal RPC error; see optional local diagnostics"}, 500)
 
         def _dispatch_post_action(self, action: str, body: Dict[str, Any]) -> None:
             if action == "get_scope_profile":
@@ -134,27 +163,7 @@ def build_rpc_handler_class(
                 )
                 self._send_json({"ok": True, "result": res})
             elif action == "convert_csv":
-                res = photometry_engine_cls.convert_seestar_csv_to_aavso_extended(
-                    csv_text=body.get("csvText", ""),
-                    obscode=body.get("obscode", ""),
-                    starid_ui=body.get("starid", ""),
-                    chart=body.get("chart", "na"),
-                    kname="na",  # Strictly na for Seestar ensemble photometry
-                    kmag="na",   # Strictly na for Seestar ensemble photometry
-                    ra_ui=body.get("ra", ""),
-                    dec_ui=body.get("dec", ""),
-                    scope_model=body.get("scopeModel", "S50"),
-                    simbad_loaded=bool(body.get("simbadLoaded", False)),
-                    catalog_star=body.get("catalogStar", ""),
-                    catalog_ra=body.get("catalogRa"),
-                    catalog_dec=body.get("catalogDec"),
-                    calc_amass=bool(body.get("calcAmass", False)),
-                    site_lat=body.get("siteLat"),
-                    site_lon=body.get("siteLon"),
-                    clip_outliers_3sigma=bool(body.get("clipOutliers3Sigma", False)),
-                    selected_sessions=body.get("selectedSessions"),
-                )
-                self._send_json(res)
+                self._send_json(photometry_engine_cls.convert_export_payload(body))
             elif action == "verify_file":
                 res = photometry_engine_cls.verify_converted_aavso_file(body.get("content", ""))
                 self._send_json({"ok": True, "result": res})
@@ -184,6 +193,8 @@ def build_rpc_handler_class(
             elif action == "fetch_live_star_dossier":
                 res = storage_service_cls.fetch_live_star_dossier(body.get("star", ""))
                 self._send_json(res)
+            elif action == "diagnose_public_catalogues":
+                self._send_json(storage_service_cls.diagnose_public_catalogues())
             elif action == "query_aavso_star":
                 res = storage_service_cls.query_aavso_star(
                     star_name=body.get("star", ""),
@@ -230,7 +241,7 @@ def start_rpc_server(
 ) -> Optional[ThreadingHTTPServer]:
     try:
         srv = ThreadingHTTPServer(("127.0.0.1", port), handler_cls)
-        srv.require_token = bool(require_token)
+        srv.require_token = True  # Never expose write-capable RPC without authentication.
         t = threading.Thread(target=srv.serve_forever, daemon=True)
         t.start()
         return srv

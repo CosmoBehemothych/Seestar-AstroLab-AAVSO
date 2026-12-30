@@ -1,0 +1,132 @@
+/* A dedicated observation workbench, scoped to the Session route.
+ * Scientific source nodes always remain the original nodes. */
+#appShell.ux-shell[data-ux-route="session"] #uxSessionWorkspace {display:grid;gap:14px;min-width:0;margin:0 auto 15px;max-width:var(--ux-content-max,1240px);width:100%}
+#appShell.ux-shell[data-ux-route="session"] #uxSessionWorkspace #uxSessionSteps {
+  margin:0;padding:7px;gap:5px;border:1px solid var(--ux-line,#31445d);border-radius:16px;background:var(--ux-panel,#121d2b);
+  grid-template-columns:repeat(5,minmax(0,1fr));
+}
+#appShell.ux-shell[data-ux-route="session"] #uxSessionSteps .ux-step {min-height:54px;padding:8px 10px;border-radius:11px;border-color:transparent;background:transparent;color:var(--ux-muted,#9aadc6);font-size:13px;font-weight:650;line-height:1.35;gap:9px}
+#appShell.ux-shell[data-ux-route="session"] #uxSessionSteps .ux-step-number {width:27px;height:27px;flex-basis:27px;font-size:12px}
+#appShell.ux-shell[data-ux-route="session"] #uxSessionSteps .ux-step[aria-current="step"] {background:var(--ux-raised,#203148);border-color:var(--ux-accent,#36b6e8);color:var(--ux-ink,#edf4ff)}
+#appShell.ux-shell[data-ux-route="session"] #uxSessionStageHeader {
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,300px);gap:20px;align-items:center;
+ padding:22px;border:1px solid var(--ux-line,#31445d);border-radius:15px;
+ background:var(--ux-panel,#121d2b);min-width:0;
+}
+.uxsw-counter {display:inline-flex;font-size:12px;font-weight:700;color:var(--ux-accent,#60c9ef);letter-spacing:.025em;margin-bottom:7px}
+.uxsw-heading {font-size:clamp(20px,2.1vw,27px);font-weight:750;line-height:1.24;margin:0 0 8px;color:var(--ux-ink,#edf4ff);outline:none}
+.uxsw-description {font-size:14px;line-height:1.6;color:var(--ux-muted,#a8b7cc);margin:0;max-width:72ch;overflow-wrap:anywhere}
+.uxsw-context {display:grid;gap:9px;margin:0;padding:12px 14px;border:1px solid var(--ux-line,#31445d);border-radius:12px;background:var(--ux-raised,#1c2b40)}
+.uxsw-context-row {display:grid;grid-template-columns:minmax(75px,1fr) minmax(0,1.3fr);gap:8px;font-size:12px;line-height:1.3;align-items:start}
+.uxsw-context-row dt {margin:0;color:var(--ux-muted,#a8b7cc)}
+.uxsw-context-row dd {margin:0;color:var(--ux-ink,#eef5ff);font-weight:650;text-align:right;overflow-wrap:anywhere}
+.uxsw-tools {display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.uxsw-button {border:1px solid var(--ux-line,#31445d);border-radius:9px;padding:9px 13px;min-height:40px;font:650 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;background:var(--ux-panel,#121d2b);color:var(--ux-ink,#e8f2fd);white-space:normal;overflow-wrap:anywhere;text-align:center}
+.uxsw-button[hidden]{display:none!important}
+.uxsw-button:hover:not(:disabled) {border-color:var(--ux-accent,#38bdf8);background:var(--ux-raised,#22354a)}
+.uxsw-button:focus-visible {outline:2px solid var(--ux-focus,#52c6ff);outline-offset:3px}
+.uxsw-button:disabled {opacity:.45;cursor:default}
+#uxSessionClear.uxsw-danger {margin-inline-start:auto;border-color:#b85460;background:rgba(184,84,96,.18);color:#ffc1c8}
+#uxSessionClear.uxsw-danger:hover:not(:disabled) {border-color:#e07683;background:rgba(184,84,96,.29)}
+:is(html,body)[data-theme="light"] #uxSessionClear.uxsw-danger {color:#852d38;background:rgba(184,84,96,.10)}
+.uxsw-primary {background:var(--ux-primary,#1774cc);border-color:var(--ux-primary,#1774cc);color:white;min-width:136px}
+.uxsw-primary:hover:not(:disabled) {background:#1767bd;color:#fff}
+.uxsw-safety {border-left:3px solid #d6a64f;background:var(--ux-panel,#172537);padding:10px 12px;border-radius:8px;color:var(--ux-muted,#a8b7cc);font-size:13px;line-height:1.5}
+.uxsw-safety summary {cursor:pointer;font-weight:650;color:var(--ux-ink,#e8f2fd)}
+.uxsw-safety p {margin:8px 0 0}
+#appShell.ux-shell #uxSessionNavigation {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:var(--ux-content-max,1240px);margin:16px auto 24px;padding:13px 15px;border:1px solid var(--ux-line,#31445d);border-radius:13px;background:var(--ux-panel,#121d2b)}
+#appShell.ux-shell #uxSessionNavigation[hidden]{display:none!important}
+#appShell.ux-shell #uxSessionProgress{color:var(--ux-muted,#a8b7cc);font-size:13px}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .layout{grid-template-columns:minmax(0,1fr)!important;gap:15px!important;align-items:start!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step="2"] .layout{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .layout>.left-col>.card {background:transparent!important;box-shadow:none!important;border:none!important;padding:0!important;display:grid;gap:14px;overflow:visible!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .layout .step-accordion {
+ display:block;padding:0!important;border:1px solid var(--ux-line,#31445d)!important;border-radius:15px!important;background:var(--ux-panel,#121d2b)!important;margin:0!important;min-width:0!important;box-shadow:none!important;overflow:visible!important
+}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .layout .step-accordion>.step-accordion-summary {
+ padding:13px 16px!important;border:none!important;border-bottom:1px solid var(--ux-line,#31445d)!important;border-radius:15px 15px 0 0!important;background:transparent!important;
+ color:var(--ux-ink,#e8f2fd)!important;cursor:pointer;align-items:center;flex-wrap:wrap;min-width:0;
+}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .step-accordion>.step-accordion-summary .step-pipeline-badge{display:none!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .step-accordion>.step-accordion-body{padding:18px!important;display:block;min-width:0;animation:none!important;overflow:visible!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .step-accordion [class*="field-group"]{min-width:0!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .step-accordion .grid{gap:14px!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .step-accordion :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select){min-height:40px;font-size:14px;border-radius:8px}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .step-accordion .attr-micro-tip{font-size:12px!important;line-height:1.5!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #astrolabModeSwitch {
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px;border:1px solid var(--ux-line,#31445d);border-radius:12px;background:var(--ux-panel,#121d2b);margin:0!important
+}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #astrolabModeSwitch .astrolab-mode-btn {
+ min-height:50px;text-align:center;justify-content:center;line-height:1.35;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:650;white-space:normal
+}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #proFitsStudioPanel{border:1px solid var(--ux-line,#31445d);border-radius:15px;padding:17px;background:var(--ux-panel,#121d2b);margin:0!important;gap:12px!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .pro-fits-hero-bar{border:0!important;border-radius:9px;padding:10px 12px!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #uxSessionFitsParams{border:1px solid var(--ux-line,#324764);border-radius:10px;background:var(--ux-raised,#172638);padding:10px 12px;min-width:0}
+#uxSessionFitsParams>summary {cursor:pointer;color:var(--ux-ink,#e8f2fd);font-size:13px;font-weight:700;margin-bottom:0}
+#uxSessionFitsParams[open]>summary {margin-bottom:7px}
+#uxSessionFitsParams .uxsw-description{margin:0 0 9px;font-size:12px}
+#uxSessionFitsParams[hidden]{display:none!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .pro-fits-controls-row{display:flex!important;flex-wrap:wrap;gap:9px;min-width:0}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .pro-fits-controls-row button{white-space:normal;min-height:40px;line-height:1.35}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .layout>.right-col>.card{background:var(--ux-panel,#121d2b)!important;border:1px solid var(--ux-line,#31445d)!important;border-radius:15px!important;padding:17px!important;box-shadow:none!important;min-width:0!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step="3"] .layout>.right-col{display:grid;gap:15px}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step="3"] .layout #previewCard>.bento-bottom-grid{margin-top:0!important;grid-template-columns:minmax(0,1fr)!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step="2"] #previewCard{overflow-x:auto!important;max-width:100%;overscroll-behavior-x:contain}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #previewTable{min-width:560px!important;table-layout:auto!important;width:100%!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #previewTable :is(th,td):first-child{min-width:108px;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #previewTable td,
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #previewTable th{overflow-wrap:anywhere;font-size:12px!important}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #calibrationGuardInlineBanner{font-size:13px;line-height:1.5}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #btnConvert,
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #btnProDirectConvertAavso{min-height:44px;font-weight:700}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #accDiffLogSection #logTableContainer{overflow-x:auto;max-width:100%}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step]:not([data-uxsw-step="4"]) :is(#btnPrivateTestCsv,#btnPrivateTestCsvNote,#btnProPrivateTestCsv,#btnProPrivateTestCsvNote,#btnProPrivateWebObsPreview,#btnProPrivateWebObsPreviewNote){display:none!important}
+ /* The stage prevents inactive UI visibility and pointer/keyboard access while
+    leaving elements in the DOM and preserving their widths for legacy charts.
+    Put last with higher specificity so active scientific styles are unchanged. */
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .layout .uxsw-parked {
+ position:absolute!important;inset:0 auto auto 0!important;max-width:100%!important;width:100%!important;min-width:0!important;
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;clip-path:inset(100%)!important;
+ overflow:hidden!important;margin:0!important;max-height:1px!important;
+}
+#appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .layout .uxsw-parked *{visibility:hidden!important;pointer-events:none!important}
+@media(max-width:1050px){
+ #appShell.ux-shell[data-ux-route="session"][data-uxsw-step="2"] .layout{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:720px){
+ #appShell.ux-shell[data-ux-route="session"] #uxSessionStageHeader{grid-template-columns:minmax(0,1fr);padding:15px;gap:13px}
+ #appShell.ux-shell[data-ux-route="session"] #uxSessionWorkspace #uxSessionSteps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #appShell.ux-shell[data-ux-route="session"] #uxSessionWorkspace #uxSessionSteps .ux-step{min-height:44px;font-size:12px}
+ #appShell.ux-shell[data-ux-route="session"][data-uxsw-step] #astrolabModeSwitch{grid-template-columns:minmax(0,1fr)!important}
+ #appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .step-accordion>.step-accordion-body{padding:13px!important}
+ #appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .step-accordion .grid,
+ #appShell.ux-shell[data-ux-route="session"][data-uxsw-step] .step-accordion .grid-3{grid-template-columns:minmax(0,1fr)!important}
+ #appShell.ux-shell[data-ux-route="session"] #uxSessionNavigation {padding:8px;gap:6px;flex-wrap:wrap}
+ #appShell.ux-shell[data-ux-route="session"] .uxsw-primary{min-width:0}
+ #appShell.ux-shell[data-ux-route="session"] .uxsw-progress{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.uxsw-button,#uxSessionStageHeader,.uxsw-workspace{transition:none!important;animation:none!important}}
+
+
+/* Standalone PRO route before actual scientific PRO activation: preserve
+   the current CSV/Lab inputs, cached data and graph sizes without presenting
+   irrelevant science controls. The original, explicit uxFitsActivate and
+   uxFitsSession actions stay outside this parked layout. */
+#appShell.ux-shell[data-ux-route="fits"][data-uxsw-fits-inactive="true"] .layout {
+ position:absolute!important;inset:auto 0 auto 0!important;visibility:hidden!important;
+ opacity:0!important;pointer-events:none!important;clip-path:inset(100%)!important;
+ max-height:1px!important;overflow:hidden!important;margin:0!important;
+}
+#appShell.ux-shell[data-ux-route="fits"][data-uxsw-fits-inactive="true"] .layout * {
+ visibility:hidden!important;pointer-events:none!important;
+}
+#appShell.ux-shell[data-ux-route="fits"][data-uxsw-fits-inactive="true"] #uxRoute-fits {
+ min-height:140px;padding:0;display:grid;align-content:start;gap:12px;
+}
+#appShell.ux-shell[data-ux-route="fits"][data-uxsw-fits-inactive="true"] #uxFitsModeCard {
+ border-radius:15px;padding:18px;border:1px solid var(--ux-line,#31445d);
+ background:var(--ux-panel,#121d2b);color:var(--ux-ink,#edf4ff);box-shadow:none;
+ display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+#appShell.ux-shell[data-ux-route="fits"][data-uxsw-fits-inactive="true"] #uxFitsModeCard p {margin:0;flex:1 1 270px;line-height:1.55}

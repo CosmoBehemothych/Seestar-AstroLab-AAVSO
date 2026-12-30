@@ -1,0 +1,12 @@
+# Explicit direct dependency pins for Python 3.11 x64 Windows.
+# Full wheel resolution/installer must be validated on Windows; transitive
+# dependencies are recorded in the build manifest, not yet hash-locked.
+pyinstaller==6.11.1
+pywebview==5.4
+pythonnet==3.0.5
+clr-loader==0.2.7.post0
+numpy==2.2.6
+pillow==11.2.1
+certifi==2026.1.4
+playwright==1.51.0
+pyyaml==6.0.2

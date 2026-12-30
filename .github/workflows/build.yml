@@ -1,235 +1,512 @@
-name: Build Seestar AstroLab AAVSO (Windows)
+name: Seestar AstroLab AAVSO v1.6.0 validation and Windows Inno installer
 
 on:
   push:
-    branches: [ main ]
-    tags: [ 'v*' ]
-  pull_request:
-    branches: [ main ]
+    branches: [main, stable-v160-release-candidate]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: build-seestar-${{ github.ref }}
-  cancel-in-progress: false
+  group: build-seestar-v160-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   regression-tests:
-    name: "Mandatory Pre-Build Autotests (8-Lang, Coords, Updater, UI, Live Radar)"
-    runs-on: ubuntu-latest
-
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11'
-
-      - name: Install Playwright Chromium & test dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install certifi playwright pyyaml
-          python -m playwright install chromium
-
-      - name: Run all 8 mandatory pre-build regression autotests
+      - run: |
+          python -m pip install numpy==2.2.6 pillow==11.2.1 certifi==2026.1.4 playwright==1.51.0 pyyaml==6.0.2
+          python -m playwright install --with-deps chromium
+      - name: Mandatory original regression tests
         env:
           PYTHONUTF8: '1'
+          ASTROLAB_STORAGE_DIR: ${{ runner.temp }}/astrolab-test-storage
+          ASTROLAB_LOG_DIR: ${{ runner.temp }}/astrolab-test-logs
         run: |
-          python tests/run_localization_autotest.py
-          python tests/run_coord_reconciliation_autotest.py
-          python tests/run_update_checker_autotest.py
-          python tests/run_ui_and_guides_v132_autotest.py
-          python tests/run_live_radar_v133_autotest.py
-          python tests/run_perf_and_e2e_v135_autotest.py
-          python tests/run_light_curve_lab_v140_autotest.py
-          python tests/run_converter_edge_cases_autotest.py
+          set +e
+          failed=0
+          echo "=== python tests/run_converter_edge_cases_autotest.py ==="
+          python tests/run_converter_edge_cases_autotest.py || failed=1
+          echo "=== python tests/run_vsx_schema_autotest.py ==="
+          python tests/run_vsx_schema_autotest.py || failed=1
+          python tests/run_catalog_provenance_autotest.py || failed=1
+          node tests/run_seestar_wifi_inline_node.cjs || failed=1
+          python tests/run_seestar_wifi_native_autotest.py || failed=1
+          mkdir -p catalog-evidence
+          ASTROLAB_CATALOG_SCREENSHOT=catalog-evidence/partial-catalog.png python tests/run_catalog_status_autotest.py || failed=1
+          python tests/run_active_campaign_schema_autotest.py || failed=1
+          python tests/run_campaign_cooldown_autotest.py || failed=1
+          node tests/run_radar_network_cache_node.cjs || failed=1
+          python tests/run_radar_network_cache_autotest.py || failed=1
+          echo "=== python tests/run_historical_weather_autotest.py ==="
+          python tests/run_historical_weather_autotest.py || failed=1
+          echo "=== python tests/run_aid_observer_code_autotest.py ==="
+          python tests/run_aid_observer_code_autotest.py || failed=1
+          echo "=== python tests/run_aid_upper_limit_autotest.py ==="
+          python tests/run_aid_upper_limit_autotest.py || failed=1
+          echo "=== node tests/run_aavso_upper_limits_frontend_node.cjs ==="
+          node tests/run_aavso_upper_limits_frontend_node.cjs || failed=1
+          echo "=== python tests/run_aavso_upper_limits_frontend_autotest.py ==="
+          python tests/run_aavso_upper_limits_frontend_autotest.py || failed=1
+          echo "=== python tests/run_coord_reconciliation_autotest.py ==="
+          python tests/run_coord_reconciliation_autotest.py || failed=1
+          echo "=== python tests/run_desktop_locale_folder_date_autotest.py ==="
+          python tests/run_desktop_locale_folder_date_autotest.py || failed=1
+          echo "=== python tests/run_desktop_user_journeys_autotest.py ==="
+          python tests/run_desktop_user_journeys_autotest.py || failed=1
+          echo "=== python tests/run_export_contract_autotest.py ==="
+          python tests/run_export_contract_autotest.py || failed=1
+          echo "=== python tests/run_exposure_consistency_autotest.py ==="
+          python tests/run_exposure_consistency_autotest.py || failed=1
+          python tests/run_scope_geometry_autotest.py || failed=1
+          echo "=== python tests/run_fits_pro_v160_autotest.py ==="
+          python tests/run_fits_pro_v160_autotest.py || failed=1
+          echo "=== python tests/run_light_curve_lab_v140_autotest.py ==="
+          python tests/run_light_curve_lab_v140_autotest.py || failed=1
+          python tests/run_selected_layer_scope_autotest.py || failed=1
+          node tests/run_csv_site_metadata_node.cjs || failed=1
+          python tests/run_csv_site_metadata_autotest.py || failed=1
+          echo "=== python tests/run_live_radar_v133_autotest.py ==="
+          python tests/run_live_radar_v133_autotest.py || failed=1
+          echo "=== python tests/run_localization_autotest.py ==="
+          python tests/run_localization_autotest.py || failed=1
+          echo "=== python tests/run_manual_fits_tracking_autotest.py ==="
+          python tests/run_manual_fits_tracking_autotest.py || failed=1
+          echo "=== python tests/run_private_test_report_autotest.py ==="
+          python tests/run_private_test_report_autotest.py || failed=1
+          echo "=== python tests/run_private_webobs_preview_autotest.py ==="
+          python tests/run_private_webobs_preview_autotest.py || failed=1
+          echo "=== python tests/run_notification_history_autotest.py ==="
+          python tests/run_notification_history_autotest.py || failed=1
+          echo "=== python tests/run_conversion_journal_autotest.py ==="
+          python tests/run_conversion_journal_autotest.py || failed=1
+          echo "=== python tests/run_fits_graph_link_autotest.py ==="
+          python tests/run_fits_graph_link_autotest.py || failed=1
+          echo "=== python tests/run_fits_viewer_stability_autotest.py ==="
+          python tests/run_fits_viewer_stability_autotest.py || failed=1
+          echo "=== python tests/run_plate_astrometry_autotest.py ==="
+          python tests/run_plate_astrometry_autotest.py || failed=1
+          echo "=== python tests/run_fits_ui_regressions_autotest.py ==="
+          python tests/run_fits_ui_regressions_autotest.py || failed=1
+          python tests/run_alpha9_graph_band_autotest.py || failed=1
+          python tests/run_native_legacy_import_autotest.py || failed=1
+          python tests/run_fits_empty_preview_autotest.py || failed=1
+          echo "=== python tests/run_webobs_autotest.py ==="
+          python tests/run_webobs_autotest.py || failed=1
+          echo "=== python tests/run_api_credentials_autotest.py ==="
+          python tests/run_api_credentials_autotest.py || failed=1
+          echo "=== python tests/run_perf_and_e2e_v135_autotest.py ==="
+          python tests/run_perf_and_e2e_v135_autotest.py || failed=1
+          echo "=== python tests/run_public_seestar_fixture_autotest.py ==="
+          python tests/run_public_seestar_fixture_autotest.py || failed=1
+          echo "=== python tests/run_science_provenance_autotest.py ==="
+          python tests/run_science_provenance_autotest.py || failed=1
+          echo "=== python tests/run_ui_and_guides_v132_autotest.py ==="
+          python tests/run_ui_and_guides_v132_autotest.py || failed=1
+          echo "=== python tests/run_update_checker_autotest.py ==="
+          python tests/run_update_checker_autotest.py || failed=1
+          echo "=== python tests/run_ux_accessibility_autotest.py ==="
+          python tests/run_ux_accessibility_autotest.py || failed=1
+          # Owner-approved result, advanced UI, network and home-weather regressions.
+          python tests/run_csv_result_review_autotest.py || failed=1
+          python tests/run_fits_result_review_autotest.py || failed=1
+          python tests/run_fits_unverified_curve_autotest.py || failed=1
+          python tests/run_ux_always_pro_autotest.py || failed=1
+          python tests/run_pro_auto_route_autotest.py || failed=1
+          python tests/run_ux_frame_scroll_autotest.py || failed=1
+          python tests/run_ux_splash_support_autotest.py || failed=1
+          python tests/run_ux_session_clear_autotest.py || failed=1
+          python tests/run_ux_authorship_autotest.py || failed=1
+          python tests/run_ux_webobs_route_autotest.py || failed=1
+          python tests/run_network_diagnostics_backend_autotest.py || failed=1
+          python tests/run_network_diagnostics_autotest.py || failed=1
+          python tests/run_radar_dossier_backend_autotest.py || failed=1
+          python tests/run_radar_dossier_autotest.py || failed=1
+          python tests/run_home_weather_autotest.py || failed=1
+          exit "$failed"
+      - name: Preserve visible catalogue status evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: V160-catalog-status-ux
+          path: catalog-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Supplementary read-only chart-layer diagnostic
+        if: always()
+        continue-on-error: true
+        run: python tests/run_ux_layer_scope_diagnostic.py
+      - name: Supplementary read-only imported-site diagnostic
+        if: always()
+        continue-on-error: true
+        run: python tests/run_ux_site_metadata_diagnostic.py
+
+  ux-integrated-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install numpy==2.2.6 pillow==11.2.1 certifi==2026.1.4 playwright==1.51.0 pyyaml==6.0.2
+          python -m playwright install --with-deps chromium
+      - name: Guidance controller unit test
+        if: always()
+        run: |
+          node tests/run_ux_guidance_logic_node.cjs
+          python tests/run_ux_shell_contract_autotest.py
+      - name: Guidance actual entrypoint regression
+        if: always()
+        env:
+          ASTROLAB_GUIDANCE_SCREENSHOTS: ux-qa-results/guidance
+        run: python tests/run_ux_guidance_autotest.py
+      - name: Owner onboarding anchors, always-visible PRO tools and guide wheel scrolling
+        if: always()
+        run: python tests/run_a12_owner_onboarding_scroll.py
+      - name: Actual home visual states, not prototype
+        if: always()
+        run: python tests/capture_home_states.py --source . --output ux-qa-results/home
+      - name: True five-stage observation workflow and public raw Seestar FITS
+        if: always()
+        run: python tests/run_ux_observation_workflow_autotest.py --download-public-fits --screenshots ux-qa-results/session
+      - name: Truthful catalogue and FITS operation progress
+        if: always()
+        run: python tests/run_ux_operation_progress_autotest.py --screenshots ux-qa-results/operation-progress
+      - name: Resizable fullscreen FITS light-curve overlay
+        if: always()
+        run: python tests/run_fits_widget_resize_autotest.py --screenshots ux-qa-results/fits-widget-resize
+      - name: Responsive FITS check-star stability chart, DPR and unchanged values
+        if: always()
+        run: python tests/run_fits_ck_chart_aspect_autotest.py --screenshots ux-qa-results/fits-ck-chart
+      - name: Separate standard, differential and unknown magnitude scales
+        if: always()
+        run: python tests/run_magnitude_scale_autotest.py --screenshots ux-qa-results/magnitude-scale
+      - name: Actual inline Seestar Wi-Fi source, native mock transport and eight locales
+        if: always()
+        run: python tests/run_ux_seestar_wifi_autotest.py --screenshots ux-qa-results/seestar-wifi
+      - name: Actual secondary pages and eight locale controls
+        if: always()
+        env:
+          ASTROLAB_SECONDARY_QA_OUT: ux-qa-results/secondary
+        run: python tests/run_ux_secondary_pages_autotest.py
+      - name: Application observer settings and support dialog
+        if: always()
+        env:
+          ASTROLAB_A9_OBSERVER_QA: ux-qa-results/observer-feedback
+        run: python tests/run_a9_observer_navigation_autotest.py
+      - name: Integration routes with mocked network and native bridge
+        if: always()
+        run: python tests/run_ux_integration_routes_autotest.py
+      - name: D18 original brand and responsive inline panels
+        if: always()
+        run: python tests/run_ux_visual_inline_autotest.py
+      - name: Independent alpha.7 acceptance against rejected UI and prototype
+        if: always()
+        run: python tests/run_alpha7_visual_acceptance.py --output ux-qa-results/acceptance
+      - name: Independent actual-entrypoint route suite and observed action ledger
+        if: always()
+        env:
+          PYTHONUTF8: '1'
+          ASTROLAB_STORAGE_DIR: ${{ runner.temp }}/astrolab-ux-test-storage
+          ASTROLAB_LOG_DIR: ${{ runner.temp }}/astrolab-ux-test-logs
+        shell: bash
+        run: |
+          set +e
+          mkdir -p ux-qa-results
+          python tests/run_ux_qa_record.py --output ux-qa-results --all --legacy --integrations
+          status=$?
+          python tests/build_control_inventory.py . ux-qa-results/controls.csv
+          python tests/merge_ux_qa_ledger.py ux-qa-results/controls.csv ux-qa-results --runtime ux-qa-results
+          exit "$status"
+      - name: Preserve independent UX QA evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: UX-v2-route-qa-results
+          path: ux-qa-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  ux-content-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install playwright==1.51.0 pillow==11.2.1
+          python -m playwright install --with-deps chromium
+      - name: Original controls, text and assets comparison
+        run: python tests/ux_content_audit/inventory.py . --compare tests/ux_content_audit/baseline.json --require-approved-new-locales --approved-a9-mode-order --approved-geometry-fixture tests/ux_content_audit/approved_geometry_inventory.json --out ux-content-inventory.json
+      - name: Actual eight-language content and 29 lesson comparison
+        if: always()
+        run: python tests/ux_content_audit/runtime_content_audit.py tests/ux_content_audit/runtime_baseline . --frozen-baseline --require-v-transform-gate --require-upper-limit-labels --approved-guide-revision --out ux-content-runtime-report.json
+      - name: Preserve original-content audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: UX-v2-content-audit
+          path: |
+            ux-content-inventory.json
+            ux-content-runtime-report.json
+            a9-guide-qa.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  independent-application-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install numpy==2.2.6 pillow==11.2.1 certifi==2026.1.4 playwright==1.51.0 pyyaml==6.0.2
+          python -m playwright install --with-deps chromium
+      - name: Independent direct user feedback scenarios
+        run: python tests/run_a9_user_feedback_qa.py --out a9-qa-results
+      - name: Independent native conversion and next observation
+        if: always()
+        run: python tests/run_a9_next_observation_independent.py
+      - name: All 29 revised lessons, eight language settings
+        if: always()
+        env:
+          ASTROLAB_GUIDE_QA_OUT: a9-qa-results/a9-guide-qa.json
+        run: python tests/run_a9_guide_revision_autotest.py
+      - name: Alpha10 catalogue identity and random Radar scientific guards
+        if: always()
+        run: |
+          python tests/run_p0_catalog_identity_native.py
+          python tests/run_p0_catalog_identity_browser.py
+          node tests/run_p0_random_radar_node.cjs
+      - name: Alpha10 independent archive, native persistence and axis journeys
+        if: always()
+        run: |
+          mkdir -p a9-qa-results
+          python tests/run_a10_independent_regression.py --out a9-qa-results/a10-independent-all.json
+          python tests/run_a10_independent_regression.py --group native --out a9-qa-results/a10-independent-native.json
+      - name: Alpha10 automatic comparison and control star science and UI
+        if: always()
+        run: |
+          mkdir -p a9-qa-results
+          python tests/run_auto_ck_selection_autotest.py --out a9-qa-results/a10-auto-ck.json
+          python tests/run_a10_ck_engine_independent.py --engine-dir Source_and_Build/backend --out a9-qa-results/a10-ck-engine-independent.json
+          python tests/run_a10_catalog_selection_autotest.py --screenshots a9-qa-results/ck-interface
+          python tests/run_a10_ck_ui_independent.py --out a9-qa-results/a10-ck-ui-independent.json
+      - name: PRO frame review, differential magnitude and catalogue controls
+        if: always()
+        run: python tests/run_a12_pro_review_autotest.py
+      - name: Shared result and frame review UX regression
+        if: always()
+        run: python tests/run_ux_result_review_autotest.py
+      - name: V1.6.0 seasonal clock, actual UI and two approved PRO labels
+        if: always()
+        run: |
+          set +e
+          failed=0
+          for z in Europe/Moscow America/Los_Angeles Asia/Tokyo; do TZ="$z" node tests/run_seasonal_clock_autotest.cjs || failed=1; done
+          python tests/run_seasonal_ux_autotest.py --screenshots a9-qa-results/seasonal-ui || failed=1
+          python tests/run_pro_two_labels_locale_autotest.py || failed=1
+          exit "$failed"
+      - name: Preserve application QA evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: V160-independent-application-ux
+          path: a9-qa-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  build-windows-package:
+    name: Build Windows Inno Setup installer (no publication)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Get the official Inno Setup 6 compiler if absent
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
+          if (-not (Test-Path $iscc -PathType Leaf)) {
+            $setup = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.4.exe'
+            $target = Join-Path $env:RUNNER_TEMP 'InnoSetup6'
+            Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe' -OutFile $setup
+            $sha = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($sha -ne 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c') {
+              throw 'Official Inno Setup download hash mismatch'
+            }
+            $signature = Get-AuthenticodeSignature $setup
+            if ($signature.Status -ne 'Valid') { throw ('Inno Setup signature verification failed: ' + $signature.Status) }
+            $args = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /CURRENTUSER /DIR="' + $target + '"'
+            $p = Start-Process -FilePath $setup -ArgumentList $args -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw ('Inno Setup install failed: ' + $p.ExitCode) }
+            $iscc = Join-Path $target 'ISCC.exe'
+          }
+          if (-not (Test-Path $iscc -PathType Leaf)) { throw 'Inno Setup compiler not found' }
+          "ASTROLAB_INNO=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Build with local-only script
+        shell: pwsh
+        run: |
+          python Source_and_Build/tools/verify_source_tree.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\Build_Local_Windows.ps1 -InnoSetup $env:ASTROLAB_INNO
+      - name: Test actual Inno Setup language selection and upgrade on Windows
+        shell: pwsh
+        run: .\tests\run_windows_installer_language_smoke.ps1 -Installer 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.0.exe'
+      - name: Attempt actual installed EXE launch and Windows WebView2 capture
+        shell: pwsh
+        run: .\tests\run_windows_installed_visual_smoke.ps1 -Installer 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.0.exe'
+      - name: Preserve actual installed Windows visual evidence (including limitations)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: V160-installed-Windows-visual
+          path: ${{ runner.temp }}/astrolab-windows-visual/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Verify and preserve the exact output
+        shell: pwsh
+        run: |
+          $p = 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.0.exe'
+          if (-not (Test-Path $p -PathType Leaf)) { throw 'Expected installer is absent' }
+          $hash=(Get-FileHash $p -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Installer SHA-256: $hash"
+      - name: Upload verified build installer only (no GitHub Release)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Seestar-AstroLab-AAVSO-1.6.0-UX-V2-Inno-Windows
+          path: |
+            Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.0.exe
+            Source_and_Build/dist_installer/SHA256SUMS.txt
+            Source_and_Build/dist_installer/BUILD_DEPENDENCIES.txt
+            Source_and_Build/dist_installer/SOURCE_MANIFEST.sha256.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
 
   build-windows:
-    name: Build & Publish Windows Installer
-    needs: regression-tests
-    runs-on: windows-latest
-
+    name: Mandatory Linux acceptance before delivery
+    needs: [regression-tests, ux-integrated-regression, ux-content-audit, independent-application-acceptance]
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Confirm every original mandatory acceptance job succeeded
+        run: echo "All four Linux acceptance jobs succeeded."
 
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+  delivery-gate:
+    name: Installer delivery gate (no publication)
+    if: always()
+    needs: [build-windows, build-windows-package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 10
+    steps:
+      - name: Reject failed, skipped or cancelled prerequisites
+        env:
+          ACCEPTANCE_RESULT: ${{ needs.build-windows.result }}
+          PACKAGE_RESULT: ${{ needs.build-windows-package.result }}
+        run: |
+          test "$ACCEPTANCE_RESULT" = success
+          test "$PACKAGE_RESULT" = success
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          python-version: '3.11'
-
-      - name: Install build dependencies & verify installer assets
-        working-directory: Source_and_Build
-        run: |
-          python -m pip install --upgrade pip
-          pip install pyinstaller pywebview pythonnet clr-loader pillow certifi
-          python -c "import os; from PIL import Image, ImageDraw; os.makedirs('assets', exist_ok=True); ico='assets/Seestar_AstroLab.ico'; bmp='assets/installer_header_fullwidth.bmp'; (lambda: (img:=Image.new('RGBA',(256,256),(11,18,32,255)), d:=ImageDraw.Draw(img), d.ellipse((16,16,240,240),outline=(56,189,248,255),width=10), d.ellipse((44,44,212,212),outline=(129,140,248,230),width=6), d.ellipse((86,86,170,170),fill=(15,23,42,255),outline=(186,230,253,255),width=5), d.ellipse((114,114,142,142),fill=(56,189,248,255)), img.save(ico,format='ICO',sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])))() if not os.path.isfile(ico) else None; (lambda: (b:=Image.new('RGB',(500,160),(11,18,32)), bd:=ImageDraw.Draw(b), [bd.line([(x,0),(x,160)],fill=(int(11+(x/500)*18),int(18+(x/500)*28),int(32+(x/500)*48))) for x in range(500)], bd.ellipse((370,20,490,140),outline=(56,189,248),width=4), b.save(bmp,format='BMP')))() if not os.path.isfile(bmp) else None"
-
-      - name: Run Windows backend converter & RPC autotests
+          persist-credentials: false
+      - name: Verify the exact build artifact and source manifest, never publish
         env:
-          PYTHONUTF8: '1'
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python tests/run_converter_edge_cases_autotest.py
-          python tests/run_update_checker_autotest.py
+          ARTIFACT="$RUNNER_TEMP/verified-build-installer"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Seestar-AstroLab-AAVSO-1.6.0-UX-V2-Inno-Windows --dir "$ARTIFACT"
+          python - "$ARTIFACT" <<'PY'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          installer = 'Seestar_AstroLab_Setup_v1.6.0.exe'
+          expected = {installer, 'SHA256SUMS.txt', 'SOURCE_MANIFEST.sha256.json', 'BUILD_DEPENDENCIES.txt'}
+          assert {p.name for p in root.iterdir()} == expected, 'Unexpected artifact inventory'
+          assert all((root / p).is_file() and (root / p).stat().st_size > 0 for p in expected), 'Missing or empty artifact file'
+          expected_digest, expected_name = (root / 'SHA256SUMS.txt').read_text(encoding='ascii').strip().split()
+          assert expected_name == installer, 'Checksum file names another installer'
+          actual_digest = hashlib.sha256((root / installer).read_bytes()).hexdigest()
+          assert expected_digest == actual_digest, 'Installer checksum mismatch'
+          assert json.loads((root / 'SOURCE_MANIFEST.sha256.json').read_text(encoding='utf-8-sig')) == json.loads(pathlib.Path('SOURCE_MANIFEST.sha256.json').read_text(encoding='utf-8-sig')), 'Artifact source manifest differs from exact checked-out commit'
+          print('DELIVERY_GATE_PASS installer SHA-256:', actual_digest)
+          PY
 
-      - name: Build standalone application binary with PyInstaller
-        working-directory: Source_and_Build
-        shell: pwsh
-        run: |
-          # Uses --console instead of --windowed to prevent pythonw.exe launcher failures
-          $argsList = @(
-            "--noconfirm", "--clean", "--onefile", "--console", "--noupx",
-            "--name", "Seestar AstroLab",
-            "--version-file", "version_info.txt",
-            "--collect-all", "webview",
-            "--collect-all", "pythonnet",
-            "--collect-all", "clr_loader",
-            "--collect-all", "certifi",
-            "--hidden-import", "webview.platforms.edgechromium"
-          )
-          if (Test-Path "pwa_mobile_and_electron") { $argsList += @("--add-data", "pwa_mobile_and_electron;pwa_mobile_and_electron") }
-          if (Test-Path "backend") { $argsList += @("--add-data", "backend;backend") }
-          if (Test-Path "Converted_Photometry_Storage") { $argsList += @("--add-data", "Converted_Photometry_Storage;Converted_Photometry_Storage") }
-          if (Test-Path "../Converted_Photometry_Storage") { $argsList += @("--add-data", "../Converted_Photometry_Storage;Converted_Photometry_Storage") }
-          if (Test-Path "assets/Seestar_AstroLab.ico") { $argsList += @("--icon", "assets/Seestar_AstroLab.ico") }
-          $argsList += "--exclude-module"
-          $argsList += "tkinter"
-          $argsList += "desktop_launcher.py"
-          pyinstaller @argsList
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Prepare Authenticode Code Signing Certificate (optional)
-        working-directory: Source_and_Build
-        shell: pwsh
+  publish-v160:
+    name: Publish explicitly approved v1.6.0 release
+    needs: [delivery-gate]
+    if: github.repository == 'CosmoBehemothych/Seestar-AstroLab-AAVSO' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Seestar AstroLab v1.6.0 (owner approved)'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download verified installer and publish once to the exact commit
         env:
-          CODESIGN_PFX_BASE64: ${{ secrets.CODESIGN_PFX_BASE64 }}
-          CODESIGN_PFX_PASSWORD: ${{ secrets.CODESIGN_PFX_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          New-Item -ItemType Directory -Force -Path "dist_installer" | Out-Null
-          if ($env:CODESIGN_PFX_BASE64) {
-            $pfxPath = "$PWD\dist_installer\CosmoBehemothych_CodeSign.pfx"
-            $pwdPlain = if ($env:CODESIGN_PFX_PASSWORD) { $env:CODESIGN_PFX_PASSWORD } else { "" }
-            $secPwd = ConvertTo-SecureString -String $pwdPlain -Force -AsPlainText
-            [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:CODESIGN_PFX_BASE64))
-            $cert = Import-PfxCertificate -FilePath $pfxPath -CertStoreLocation "Cert:\CurrentUser\My" -Password $secPwd -Exportable
-            "CERT_THUMBPRINT=$($cert.Thumbprint)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          } else {
-            Write-Host "No code signing certificate provided. Skipping signing."
-          }
+          set -euo pipefail
+          ARTIFACT="$RUNNER_TEMP/verified-release-installer"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Seestar-AstroLab-AAVSO-1.6.0-UX-V2-Inno-Windows --dir "$ARTIFACT"
+          (cd "$ARTIFACT" && sha256sum --check SHA256SUMS.txt)
+          if gh release view v1.6.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.6.0 already exists; refusing to overwrite an existing release."
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.6.0" >/dev/null 2>&1; then
+            echo "v1.6.0 tag already exists; refusing to overwrite an existing tag."
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
+          ## Seestar AstroLab AAVSO 1.6.0
 
-      - name: Sign Application Binary (if certificate available)
-        working-directory: Source_and_Build
-        shell: pwsh
-        run: |
-          if (-not $env:CERT_THUMBPRINT) { Write-Host "Skipping: no certificate."; exit 0 }
-          $signtool = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter "signtool.exe" -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match "x64" } | Select-Object -First 1 -ExpandProperty FullName
-          $appExe = "$PWD\dist\Seestar AstroLab.exe"
-          if ($signtool -and (Test-Path $appExe)) {
-            & $signtool sign /fd SHA256 /sha1 $env:CERT_THUMBPRINT /tr "http://timestamp.digicert.com" /td SHA256 /d "Seestar AstroLab AAVSO" $appExe
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
+          - Guided observation workflow and always-available PRO FITS tools.
+          - Direct catalogue connection diagnostics, radar dossier improvements and observing conditions.
+          - CSV/FITS source folder selection, improved frame review, exact frame selection and linked chart scrubbing.
+          - Stabilization and control-star chart presentation refinements.
+          - Clear the current session from the Target step while preserving the observer profile and history.
+          - Eight interface languages, updated illustrated training and desktop installer.
 
-      - name: Build Standalone Windows Installer (Inno Setup 6)
-        working-directory: Source_and_Build
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path "assets" | Out-Null
-          if (-not (Test-Path "assets\installer_header_fullwidth.bmp")) {
-            python -c "from PIL import Image, ImageDraw; b = Image.new('RGB', (500,160), (11,18,32)); bd = ImageDraw.Draw(b); [bd.line([(x,0),(x,160)], fill=(int(11+(x/500)*18), int(18+(x/500)*28), int(32+(x/500)*48))) for x in range(500)]; bd.ellipse((370,20,490,140), outline=(56,189,248), width=4); b.save('assets/installer_header_fullwidth.bmp', format='BMP')"
-          }
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { choco install innosetup -y }
-          & $iscc ".\Seestar_AstroLab_Installer.iss"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          **Windows:** download `Seestar_AstroLab_Setup_v1.6.0.exe`. The installer is unsigned; verify its SHA-256 against `SHA256SUMS.txt`. Source manifest and build dependency list are included. Scientific export quality gates remain in force. See the project README for workflow and limitations.
 
-      - name: Sign Standalone Installer (if certificate available)
-        working-directory: Source_and_Build
-        shell: pwsh
-        run: |
-          if (-not $env:CERT_THUMBPRINT) { Write-Host "Skipping: no certificate."; exit 0 }
-          $signtool = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter "signtool.exe" -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match "x64" } | Select-Object -First 1 -ExpandProperty FullName
-          $setupExe = "$PWD\dist_installer\Seestar_AstroLab_Setup_v1.5.0.exe"
-          if ($signtool -and (Test-Path $setupExe)) {
-            & $signtool sign /fd SHA256 /sha1 $env:CERT_THUMBPRINT /tr "http://timestamp.digicert.com" /td SHA256 /d "Seestar AstroLab AAVSO Setup" $setupExe
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-          Remove-Item -Path "$PWD\dist_installer\CosmoBehemothych_CodeSign.pfx" -Force -ErrorAction SilentlyContinue
+          ## Что нового
 
-      - name: Generate SHA-256 Checksums & Bundle VERIFY.txt
-        working-directory: Source_and_Build
-        shell: pwsh
-        run: |
-          $setupFile = "dist_installer/Seestar_AstroLab_Setup_v1.5.0.exe"
-          $hash = (Get-FileHash -Path $setupFile -Algorithm SHA256).Hash.ToLower()
-          "$hash  Seestar_AstroLab_Setup_v1.5.0.exe" | Out-File -FilePath "dist_installer/SHA256SUMS.txt" -Encoding ascii -NoNewline
-          "`n" | Out-File -FilePath "dist_installer/SHA256SUMS.txt" -Encoding ascii -Append -NoNewline
-          if (Test-Path "../VERIFY.txt") {
-            Copy-Item "../VERIFY.txt" "dist_installer/VERIFY.txt" -Force
-          }
-          "SETUP_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          Write-Host "SHA256(Seestar_AstroLab_Setup_v1.5.0.exe) = $hash"
+          - Новый пошаговый интерфейс, доступные без активации инструменты PRO FITS.
+          - Обновлённые радар, диагностика каталогов, условия наблюдений.
+          - Выбор исходных CSV/FITS, разбор кадров, прокрутка таблицы, выбор FITS-кадра движением мыши по графику.
+          - Визуальная стабилизация, график контрольной звезды, очистка текущей сессии из вкладки «Цель».
+          - Восемь языков, обновлённое обучение и установщик для Windows.
 
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: Seestar_AstroLab_Windows_Installer
-          path: Source_and_Build/dist_installer/*
-          if-no-files-found: error
-
-      - name: Verify SHA256SUMS.txt integrity
-        shell: pwsh
-        run: |
-          if (Test-Path "SHA256SUMS.txt") {
-            Get-Content "SHA256SUMS.txt" | ForEach-Object {
-              if ($_ -match '^([0-9a-fA-F]{64})\s+\*?(.+)$') {
-                $expected = $matches[1].ToLower()
-                $file = $matches[2].Trim()
-                if (Test-Path $file) {
-                  $actual = (Get-FileHash -Path $file -Algorithm SHA256).Hash.ToLower()
-                  if ($actual -ne $expected) { throw "SHA-256 mismatch for $file" }
-                  Write-Host "[OK] SHA-256 verified: $file"
-                }
-              }
-            }
-          }
-
-      - name: Publish Release Assets on Tag Push
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: pwsh
-        run: |
-          $tag = "${{ github.ref_name }}"
-          if (-not ($tag -match "^v\d")) { $tag = "v1.5.0" }
-
-          $files = @(
-            "Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.5.0.exe",
-            "Source_and_Build/dist_installer/SHA256SUMS.txt",
-            "Source_and_Build/dist_installer/VERIFY.txt"
-          )
-
-          $notes = @"
-          ### Windows Installer Only
-          Starting with ``$tag``, Seestar AstroLab AAVSO is distributed exclusively as a standalone Windows Installer (``Seestar_AstroLab_Setup_v1.5.0.exe``). Portable builds are discontinued.
-
-          ### Release Integrity (SHA-256)
-          ``````text
-          $($env:SETUP_SHA256)  Seestar_AstroLab_Setup_v1.5.0.exe
-          ``````
-
-          Verify on Windows PowerShell before running:
-          ``````powershell
-          Get-FileHash .\Seestar_AstroLab_Setup_v1.5.0.exe -Algorithm SHA256
-          ``````
-          See ``VERIFY.txt``, [SECURITY.md](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/blob/main/SECURITY.md), and [BUILD.md](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/blob/main/BUILD.md) for independent verification and reproducible build steps.
-          "@
-
-          gh release delete $tag --yes 2>$null
-          $preArgs = @()
-          if ($tag -match "-(alpha|beta|rc)") { $preArgs += "--prerelease" }
-          gh release create $tag $files --draft @preArgs --title "Seestar AstroLab AAVSO $tag" --notes $notes --generate-notes
-          gh release edit $tag --draft=false @preArgs
+          Установщик не подписан. Контрольная сумма SHA-256 и сведения для воспроизводимости прилагаются. Научные ограничения экспорта сохранены.
+          NOTES
+          gh release create v1.6.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Seestar AstroLab AAVSO v1.6.0" --notes-file "$RUNNER_TEMP/release-notes.md" --latest "$ARTIFACT/Seestar_AstroLab_Setup_v1.6.0.exe" "$ARTIFACT/SHA256SUMS.txt" "$ARTIFACT/SOURCE_MANIFEST.sha256.json" "$ARTIFACT/BUILD_DEPENDENCIES.txt"
+          gh release view v1.6.0 --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets

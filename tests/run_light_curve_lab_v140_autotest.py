@@ -33,8 +33,9 @@ class _FakeResp:
     def __init__(self, text: str):
         self._b = text.encode("utf-8")
 
-    def read(self):
-        return self._b
+    def read(self, size=-1):
+        assert 0 < size <= 16 * 1024 * 1024 + 1, "Unbounded response read"
+        return self._b[:size]
 
     def __enter__(self):
         return self
@@ -44,73 +45,124 @@ class _FakeResp:
 
 
 def test_backend_aavso_aid_api_v2_and_delim_tail():
-    print("[1/3] Backend AAVSO AID: API v2 valid params + pagination & api.delim 3,500-row newest-tail...")
+    print("[1/3] Backend AAVSO AID: bounded API, token isolation, metadata, newest-tail...")
     import time
-    now_jd = (time.time() / 86400.0) + 2440587.5
-
-    # 1a. Channel 1 (API v2): verify NO invalid fromjd/tojd query params & multi-page pagination
+    import urllib.error
+    import urllib.request
+    now_jd = time.time() / 86400.0 + 2440587.5
+    token = "fixture-test-token"
     seen_urls = []
 
-    # 1d. Channel 1 (Primary fast vsx.aavso.org api.delim, no token): verify real column extraction
-    wo_csv = "JD,Magnitude,Uncertainty,Band,Observer Code\n2461360.4150,9.142,0.014,TG,APPA\n2461360.4250,9.085,0.012,V,HMB\n"
-    with patch("urllib.request.urlopen", return_value=_FakeResp(wo_csv)):
+    # Public data needs no credential and must retain unknown measurement metadata.
+    wo_csv = ("JD,Magnitude,Uncertainty,Band,Observer Code,MTYPE,TRANS\n"
+              f"{now_jd-2:.6f},9.142,0.014,TG,TEST,STD,NO\n"
+              f"{now_jd-1:.6f},9.085,,V,HMB,,\n")
+    with patch("urllib.request.urlopen", return_value=_FakeResp(wo_csv)) as public, \
+         patch("urllib.request.build_opener") as private:
         res_wo = Svc.fetch_aavso_light_curve("SZ Lyn", days_back=3650)
-    assert res_wo["ok"] is True and res_wo["totalAavsoPoints"] == 2, f"Primary api.delim parser failed: {res_wo}"
-    assert res_wo["otherObserversPoints"][0]["band"] == "TG" and res_wo["otherObserversPoints"][1]["band"] == "V"
+        private.assert_not_called()
+        assert all(not call.args[0].has_header("Authorization") for call in public.call_args_list)
+    assert res_wo["ok"] and res_wo["totalAavsoPoints"] == 2, res_wo
+    first, second = res_wo["otherObserversPoints"]
+    assert (first["band"], first["mtype"], first["transformed"], first["time_scale"]) == ("TG", "STD", "NO", "JD_UTC")
+    assert (second["band"], second["mtype"], second["merr"]) == ("V", "UNKNOWN", None)
+    lower_header = f" jd ,magnitude,uncertainty,BAND,observer code,measurement_type,transformed\n{now_jd-1:.6f},9.1,0.02,TG,OBS1,STD,NO\n"
+    with patch("urllib.request.urlopen", return_value=_FakeResp(lower_header)):
+        lower = Svc.fetch_aavso_light_curve("SZ Lyn")
+    assert lower["totalAavsoPoints"] == 1 and lower["otherObserversPoints"][0]["mtype"] == "STD"
+    unknown_csv = f"JD,Magnitude,Uncertainty,Band\n{now_jd-1:.6f},9.1,,\n"
+    with patch("urllib.request.urlopen", return_value=_FakeResp(unknown_csv)), \
+         patch("urllib.request.build_opener") as private:
+        unknown = Svc.fetch_aavso_light_curve("SZ Lyn")
+        private.assert_not_called()
+    assert unknown["otherObserversPoints"][0]["band"] == "UNKNOWN"
+    assert unknown["otherObserversPoints"][0]["merr"] is None
 
-    def _fake_api_v2(req, timeout=6.0, context=None):
-        u = req.full_url if hasattr(req, "full_url") else str(req)
+    def _fake_api_v2(req, timeout=8.0):
+        u = req.full_url
         seen_urls.append(u)
-        if "vsx.aavso.org" in u:
-            return _FakeResp("<html></html>")
-        assert "fromjd=" not in u and "tojd=" not in u, f"API v2 must NOT pass invalid fromjd/tojd params: {u}"
-        if "page=2" not in u:
-            results = [{"jd_dbl": now_jd - 2.0 + i * 0.01, "magnitude": "9.10", "uncertainty": 0.015, "band": "22", "obscode": "OBS1", "fainterthan": False} for i in range(60)]
-            return _FakeResp(json.dumps({"results": results, "next": "https://apps.aavso.org/v2/api/observations/photometry/?target=SZ+Lyn&page_size=200&page=2"}))
-        results = [{"jd_dbl": now_jd - 1.0 + i * 0.01, "magnitude": "9.25", "uncertainty": 0.015, "band": "22", "obscode": "OBS2", "fainterthan": False} for i in range(60)]
-        return _FakeResp(json.dumps({"results": results, "next": None}))
+        assert req.get_header("Authorization") == "Token " + token
+        assert "fromjd=" not in u and "tojd=" not in u
+        offset = 1.0 if "page=2" in u else 2.0
+        results = [{"jd_dbl": now_jd - offset + i * 0.01, "magnitude": "9.10",
+                    "uncertainty": 0.015, "band": "22", "measurement_type": "STD",
+                    "transformed": False, "obscode": "OBS1", "fainterthan": False} for i in range(60)]
+        results[1].pop("uncertainty")
+        results[1].pop("band")
+        results[1].pop("measurement_type")
+        next_url = None if "page=2" in u else "https://apps.aavso.org/v2/api/observations/photometry/?target=SZ+Lyn&page_size=200&page=2"
+        return _FakeResp(json.dumps({"results": results, "next": next_url}))
 
-    with patch("urllib.request.urlopen", side_effect=_fake_api_v2):
-        res_v2 = Svc.fetch_aavso_light_curve("SZ Lyn", days_back=180, max_points=3000)
-    assert res_v2["ok"] is True and res_v2["totalAavsoPoints"] == 120, f"API v2 pagination failed: {res_v2}"
-    assert len([u for u in seen_urls if "apps.aavso.org/v2/api/observations" in u]) == 2, f"Expected 2 paginated API v2 requests, got {seen_urls}"
+    with patch("urllib.request.urlopen", return_value=_FakeResp("<html></html>")), \
+         patch("urllib.request.build_opener") as build:
+        build.return_value.open.side_effect = _fake_api_v2
+        # Public endpoint alone has no data and cannot silently attempt private API.
+        missing = Svc.fetch_aavso_light_curve("SZ Lyn", days_back=180)
+        assert not missing["hasAavsoData"]
+        build.assert_not_called()
+        res_v2 = Svc.fetch_aavso_light_curve("SZ Lyn", days_back=180, max_points=3000, api_token=token)
+        redirect_handler = build.call_args.args[1]
+    assert res_v2["ok"] and res_v2["totalAavsoPoints"] == 120, res_v2
+    assert len(seen_urls) == 2, seen_urls
+    assert res_v2["otherObserversPoints"][1]["merr"] is None
+    assert res_v2["otherObserversPoints"][1]["band"] == "UNKNOWN"
+    assert res_v2["otherObserversPoints"][1]["mtype"] == "UNKNOWN"
 
-    # 1b. Channel 2 fallback (api.delim): 3,500 chronological rows -> keep newest 3,000 tail
+    # Validate actual redirect handler before any foreign request can be created.
+    req = urllib.request.Request(seen_urls[0], headers={"Authorization": "Token " + token})
+    from email.message import Message
+    for target in ("https://evil.example/steal", "http://apps.aavso.org/steal",
+                   "https://apps.aavso.org:8443/steal", "https://name@apps.aavso.org/steal"):
+        try:
+            redirect_handler.redirect_request(req, None, 302, "Found", Message(), target)
+        except urllib.error.HTTPError as ex:
+            assert ex.code == 403
+        else:
+            raise AssertionError("Unsafe credential redirect accepted: " + target)
+    safe = redirect_handler.redirect_request(req, None, 302, "Found", Message(), seen_urls[-1])
+    assert safe.full_url == seen_urls[-1] and safe.get_header("Authorization") == "Token " + token
+
+    # Pagination must not forward credentials to an untrusted next URL.
+    with patch("urllib.request.urlopen", return_value=_FakeResp("<html></html>")), \
+         patch("urllib.request.build_opener") as build:
+        build.return_value.open.return_value = _FakeResp(json.dumps({"results": [], "next": "https://evil.example/steal"}))
+        bad_next = Svc.fetch_aavso_light_curve("SZ Lyn", api_token=token)
+        assert build.return_value.open.call_count == 1
+        assert bad_next["networkStatus"] == "error" and "untrusted" in str(bad_next["networkErrors"])
+
+    # 3,500 chronological public observations -> keep latest 3,000 tail.
+    base = now_jd - 4.0
     rows = ["JD,Magnitude,Uncertainty,Band,Observer Code"]
-    for i in range(1, 3501):
-        rows.append(f"{2461000.0 + i * 0.0001:.6f},9.123,0.015,TG,OBS1")
-    big_csv = "\n".join(rows)
-
-    def _fake_fallback(req, timeout=9.0, context=None):
-        u = req.full_url if hasattr(req, "full_url") else str(req)
-        if "view=api.delim" in u:
-            return _FakeResp(big_csv)
-        if "apps.aavso.org/v2/api/observations" in u:
-            return _FakeResp(json.dumps({"results": [], "next": None}))
-        return _FakeResp(big_csv)
-
-    with patch("urllib.request.urlopen", side_effect=_fake_fallback):
+    rows += [f"{base + i * .0001:.6f},9.123,0.015,TG,OBS1" for i in range(1,3501)]
+    with patch("urllib.request.urlopen", return_value=_FakeResp("\n".join(rows))):
         res = Svc.fetch_aavso_light_curve("SZ Lyn", days_back=180, max_points=3000)
+    assert res["ok"] and res["hasAavsoData"] and res["totalAavsoPoints"] == 3000, res
+    assert abs(res["otherObserversPoints"][0]["jd"] - (base + .0501)) < 1e-4
+    assert abs(res["otherObserversPoints"][-1]["jd"] - (base + .35)) < 1e-4
 
-    assert res["ok"] is True and res["hasAavsoData"] is True
-    assert res["totalAavsoPoints"] == 3000, f"Expected 3000 points, got {res['totalAavsoPoints']}"
-    first_jd = res["otherObserversPoints"][0]["jd"]
-    last_jd = res["otherObserversPoints"][-1]["jd"]
-    assert abs(last_jd - 2461000.3500) < 1e-4 and abs(first_jd - 2461000.0501) < 1e-4
-
-    # 1c. Preserve sparse 2-point curve
-    small_csv = "JD,Magnitude,Uncertainty,Band,Observer Code\n2461300.1,11.2,0.02,V,ABC\n2461301.2,11.4,0.02,V,DEF\n"
-    def _fake_small(req, timeout=9.0, context=None):
-        u = req.full_url if hasattr(req, "full_url") else str(req)
-        if "view=api.delim" in u:
-            return _FakeResp(small_csv)
-        if "apps.aavso.org/v2/api/observations" in u:
-            return _FakeResp(json.dumps({"results": [], "next": None}))
-        return _FakeResp(small_csv)
-    with patch("urllib.request.urlopen", side_effect=_fake_small):
+    # Preserve a sparse two-point curve instead of inventing or padding.
+    small_csv = ("JD,Magnitude,Uncertainty,Band,Observer Code\n"
+                 f"{now_jd-2:.6f},11.2,0.02,V,ABC\n{now_jd-1:.6f},11.4,0.02,V,DEF\n")
+    with patch("urllib.request.urlopen", return_value=_FakeResp(small_csv)):
         res2 = Svc.fetch_aavso_light_curve("V999 Cas", days_back=180)
-    assert res2["hasAavsoData"] is True and res2["totalAavsoPoints"] == 2
-    print("  PASS: API v2 pagination (120 pts, valid params) + api.delim newest tail (3,000/3,500) + 2-pt sparse curve")
+    assert res2["hasAavsoData"] and res2["totalAavsoPoints"] == 2
+
+    # Failed connection is not an authoritative no-data response.
+    with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("fixture offline")), \
+         patch("urllib.request.build_opener") as private:
+        err = Svc.fetch_aavso_light_curve("SZ Lyn")
+        private.assert_not_called()
+    assert err["networkStatus"] == "error" and not err["hasAavsoData"]
+    with patch("urllib.request.urlopen", return_value=_FakeResp("<html>login required</html>")):
+        html_err=Svc.fetch_aavso_light_curve("W UMa")
+    assert html_err["networkStatus"]=="error"
+    with patch("urllib.request.urlopen", return_value=_FakeResp("JD,Magnitude,Uncertainty,Band,Observer Code\n")):
+        true_empty=Svc.fetch_aavso_light_curve("W UMa")
+    assert true_empty["networkStatus"]=="no_data"
+    with patch("urllib.request.urlopen", side_effect=[urllib.error.URLError("fixture 504"), _FakeResp(wo_csv)]) as retry:
+        recovered=Svc.fetch_aavso_light_curve("W UMa")
+    assert retry.call_count==2 and recovered["totalAavsoPoints"]==2
+    print("  PASS: 120 paginated points, token isolation, redirect rejection, unknown metadata, newest tail and sparse curve")
 
 
 def test_frontend_real_clicks_zero_errors_and_scientific_lab():
@@ -168,7 +220,7 @@ def test_frontend_real_clicks_zero_errors_and_scientific_lab():
           })
         }
       };
-      const fetchBridgeRes = await window.fetchAavsoCurveSeriesForStar("SZ Lyn", "APPA");
+      const fetchBridgeRes = await window.fetchAavsoCurveSeriesForStar("SZ Lyn", "TEST");
 
       // 3. REAL-USER CLICK TEST inside #fullPageLightCurveModal (ZERO custom args!)
       const jd0 = 2461360.0;
@@ -177,18 +229,21 @@ def test_frontend_real_clicks_zero_errors_and_scientific_lab():
       for (let i = 0; i < 90; i++) {
         const t = jd0 + i * 0.0072;
         const mag = 9.0 + 0.40 * Math.sin(2 * Math.PI * (t - jd0) / trueP);
-        pulsPts.push({ jd: t, mag, merr: 0.012, band: "TG", source: "AAVSO_AID_DELIM", obscode: "OBS1" });
+        pulsPts.push({ jd: t, mag, merr: 0.012, band: "TG", mtype:"STD", time_scale:"JD_UTC", source: "AAVSO_AID_DELIM", obscode: "OBS1" });
       }
       const starInp = document.getElementById("starid"); if (starInp) starInp.value = "SZ Lyn";
       window._STATE_CURVES.star = "SZ Lyn";
-      window._STATE_CURVES.aavsoLoadedForStar = "SZ Lyn";
+      window._STATE_CURVES.aavsoLoadedForStar = "";
+      window.pywebview.api.backend_fetch_aavso_light_curve=async () => ({ok:true,hasAavsoData:true,otherObserversPoints:pulsPts,userAavsoPoints:[],networkStatus:"ok"});
       window._STATE_CURVES.fullPageMode = "aavso_combined";
       window._STATE_CURVES.aavsoOtherPoints = pulsPts;
       window._STATE_CURVES.aavsoHasEnoughData = true;
 
       const fpModal = document.getElementById("fullPageLightCurveModal");
       fpModal.classList.add("open");
+      await window.renderAavsoAndContributionWidget("SZ Lyn",true);
       if (typeof window.renderFullPageScrollableChart === "function") window.renderFullPageScrollableChart();
+      await new Promise(resolve=>setTimeout(resolve,100));
 
       const fpCanvas = document.getElementById("fullPageLightCurveCanvas");
       const beforeUrl = fpCanvas.toDataURL();
@@ -196,6 +251,13 @@ def test_frontend_real_clicks_zero_errors_and_scientific_lab():
       // Real DOM click on "Analyze Curve & Auto-Triggers" (NO custom args!)
       document.getElementById("btnRunLightCurveAnalysis").click();
       const panelEl = document.getElementById("lcAnalysisResultPanel");
+      // The click schedules rendering in requestAnimationFrame. Wait for the
+      // resulting metrics rather than sampling after an arbitrary 100 ms.
+      const analysisDeadline = performance.now() + 5000;
+      while (panelEl && !panelEl.querySelector(".lc-metric-pill") &&
+             performance.now() < analysisDeadline) {
+        await new Promise(resolve => setTimeout(resolve, 25));
+      }
       const panelVisible = Boolean(panelEl && panelEl.style.display !== "none" && panelEl.textContent.length > 60);
       const panelHasPeriod = Boolean(panelEl && (panelEl.textContent.includes("2.8") || panelEl.textContent.includes("2.9") || panelEl.textContent.includes("0.12")));
 
@@ -208,6 +270,10 @@ def test_frontend_real_clicks_zero_errors_and_scientific_lab():
       const afterPhaseUrl = fpCanvas.toDataURL();
       const canvasChangedOnPhase = (afterPhaseUrl !== beforeUrl);
 
+      // Toggle back from a valid phase and verify the actual chart pixels restore.
+      btnPhase.click();
+      await new Promise(resolve=>setTimeout(resolve,100));
+      const backToTimeMode=(window._fpPhaseModeActive===false && btnPhase.textContent===phaseLabelBefore && document.getElementById("fullPageStickyYCol").style.display==="block");
       // Real change events on Band, Binning, and 3σ Clip
       const bandSel = document.getElementById("fpBandFilterSelect");
       bandSel.value = "TG";
@@ -219,12 +285,40 @@ def test_frontend_real_clicks_zero_errors_and_scientific_lab():
       clipChk.checked = true;
       clipChk.dispatchEvent(new Event("change", { bubbles: true }));
 
-      // Toggle back to Time Series mode & verify filtered Time Series visually changes canvas!
-      btnPhase.click();
-      const backToTimeMode = (window._fpPhaseModeActive === false);
+      // Verify filtered Time Series visually changes canvas.
+      await new Promise(resolve=>setTimeout(resolve,100));
       const afterFilteredTimeUrl = fpCanvas.toDataURL();
       const timeSeriesChangedOnFilter = (afterFilteredTimeUrl !== beforeUrl);
 
+      // Incompatible photometry must never silently fold, and label must remain time mode.
+      const mixedPts=[...pulsPts,...pulsPts.map(p=>({...p,mtype:"DIF"}))];
+      window._STATE_CURVES.aavsoOtherPoints=mixedPts;
+      binSel.value="0";clipChk.checked=false;
+      const rawMixed=window.AstroLabLightCurveLab.analyze(mixedPts,{band:"TG",requireCompatibleInput:true});
+      const visibleReport=window.runFullPageLightCurveAnalysis();
+      const separated=rawMixed.triggers[0].code==="MIXED_SERIES"&&visibleReport.selection.magnitudeScale==="STD"&&visibleReport.selection.rawCount===pulsPts.length&&visibleReport.selection.hiddenScaleCount===pulsPts.length;
+      // The guard remains active on a single displayed type with incompatible time standards.
+      window._STATE_CURVES.aavsoOtherPoints=[...pulsPts,...pulsPts.map(p=>({...p,time_scale:"HJD_UTC"}))];
+      const mixedReport=window.runFullPageLightCurveAnalysis();
+      btnPhase.click();
+      const mixedBlocked=separated&&!window._fpPhaseModeActive && btnPhase.textContent===phaseLabelBefore &&
+        document.getElementById("fpPhaseStatus")?.hidden===false && mixedReport.triggers[0].code==="MIXED_SERIES";
+      const expandedDiagnostics=getComputedStyle(panelEl).maxHeight==="none" && getComputedStyle(panelEl).overflowY==="visible";
+      const langSelect=document.getElementById("langSelect"), originalLang=langSelect.value;
+      const translatedMixed={};
+      for(const lng of ["en","ru","es","de","fr","zh","cs","ber"]){
+        langSelect.value=lng; langSelect.dispatchEvent(new Event("change",{bubbles:true}));
+        translatedMixed[lng]=LabOrWindow().analyze(mixedPts).triggers[0].title;
+      }
+      function LabOrWindow(){return window.AstroLabLightCurveLab;}
+      langSelect.value=originalLang;langSelect.dispatchEvent(new Event("change",{bubbles:true}));
+      // A server failure must be described as unavailable, not no observations.
+      window.pywebview.api.backend_fetch_aavso_light_curve=async()=>({ok:false,otherObserversPoints:[],userAavsoPoints:[],networkStatus:"error"});
+      window._STATE_CURVES.aavsoLoadedForStar="";
+      await window.renderAavsoAndContributionWidget("SZ Lyn",true);
+      const networkStatusVisible=window._STATE_CURVES.aavsoNetworkStatus==="error" &&
+        document.getElementById("fpAavsoStatus")?.textContent.includes(window.t("aidNetworkError")) &&
+        Boolean(document.getElementById("btnFpRetryAid"));
       // Click Pro Help button -> verify #lcProHelpPanel opens with guide text
       document.getElementById("btnOpenLcHelpModal").click();
       const helpModal = document.getElementById("lcLabHelpModal");
@@ -268,7 +362,7 @@ def test_frontend_real_clicks_zero_errors_and_scientific_lab():
         canvasChangedOnPhase,
         backToTimeMode,
         timeSeriesChangedOnFilter,
-        helpVisible,
+        helpVisible,mixedBlocked,expandedDiagnostics,translatedMixed,networkStatusVisible,
         pulsPeriod: resPuls.ls.bestPeriodDays,
         pulsCodes: resPuls.triggers.map(t => t.code),
         ebCodes: resEb.triggers.map(t => t.code),
@@ -294,12 +388,14 @@ def test_frontend_real_clicks_zero_errors_and_scientific_lab():
     assert res["phaseActiveAfterClick"] is True and res["phaseLabelChanged"] is True and res["canvasChangedOnPhase"] is True, f"Real Phase Plot button click did not update canvas: {res}"
     assert res["backToTimeMode"] is True and res["timeSeriesChangedOnFilter"] is True, f"Time Series filter did not visually update canvas: {res}"
     assert res["helpVisible"] is True, "Pro Help guide panel did not open"
+    assert res["mixedBlocked"] and res["expandedDiagnostics"] and res["networkStatusVisible"], res
+    assert len(set(res["translatedMixed"].values()))==8, res["translatedMixed"]
 
     assert abs(res["pulsPeriod"] - 0.1205) / 0.1205 < 0.03
-    assert "PULSATING" in res["pulsCodes"]
-    assert "ECLIPSING_BINARY" in res["ebCodes"]
-    assert "OUTBURST_NOVA" in res["novaCodes"]
-    assert "EXOPLANET_TRANSIT" in res["epCodes"]
+    assert "PERIOD_CANDIDATE" in res["pulsCodes"]
+    assert "SINGLE_DIP" in res["ebCodes"] and "ECLIPSING_BINARY" not in res["ebCodes"]
+    assert "BRIGHTENING_CANDIDATE" in res["novaCodes"]
+    assert "SINGLE_DIP" in res["epCodes"] and "EXOPLANET_TRANSIT" not in res["epCodes"], "single dip must not be classified as exoplanet transit"
     print("[3/3] ALL v1.4.0 ZERO-ERROR REAL-CLICK E2E & SCIENTIFIC LAB CHECKS PASSED!")
 
 
@@ -350,7 +446,8 @@ def test_v140_stable_regressions():
       const starInp = document.getElementById("starid"); if (starInp) starInp.value = "SZ Lyn";
       if (window._STATE_CURVES) {
         window._STATE_CURVES.star = "SZ Lyn";
-        window._STATE_CURVES.aavsoLoadedForStar = "SZ Lyn";
+        window._STATE_CURVES.aavsoLoadedForStar = "";
+      window.pywebview={api:{backend_fetch_aavso_light_curve:async () => ({ok:true,hasAavsoData:true,otherObserversPoints:samplePts,userAavsoPoints:[],networkStatus:"ok"})}};
         window._STATE_CURVES.aavsoOtherPoints = samplePts;
         window._STATE_CURVES.aavsoHasEnoughData = true;
       }
@@ -460,7 +557,7 @@ def test_v140_stable_regressions():
 def test_v150_alpha_features():
     from pathlib import Path
     ROOT = Path(__file__).resolve().parent.parent
-    print("[5/5] Running v1.5.0 math, exposure grid, mode switch, x2 P & Quality Gate checks...")
+    print("[5/5] Running v1.6.0-alpha math, exposure grid, mode switch, x2 P & Quality Gate checks...")
     bridge = (ROOT / "Source_and_Build/pwa_mobile_and_electron/astrolab_engine_bridge.js").read_text(encoding="utf-8")
     tpl = (ROOT / "Source_and_Build/pwa_mobile_and_electron/astrolab_view_template.js").read_text(encoding="utf-8")
     assert "modeExportAavso" in bridge and "modeLabOnly" in bridge
@@ -469,25 +566,35 @@ def test_v150_alpha_features():
     assert "getMoonIlluminationApprox" in bridge and "evaluateCompStarColor" in bridge
 
     js_check = r'''
-      const v1 = window.isRemoteVersionNewer("1.5.0", "1.5.0-alpha");
-      const v2 = window.isRemoteVersionNewer("1.4.0", "1.5.0-alpha");
+      const v1 = window.isRemoteVersionNewer("1.6.0", "1.6.0-alpha");
+      const v2 = window.isRemoteVersionNewer("1.4.0", "1.6.0-alpha");
       const s50Bright = window.AstroLabCore.evaluateScopeSuitability({ kmag: "4.5", magRange: "4.5m - 5.5m" }, "S50");
       const wumaS30p = window.AstroLabCore.evaluateScopeSuitability({ kmag: "10.4", magRange: "7.75m → 8.48m", varType: "EW" }, "S30PRO");
       if (!String(wumaS30p.expRec).startsWith("10 s")) throw new Error("W UMa on S30PRO must recommend 10 s, got: " + wumaS30p.expRec);
       const s50Faint = window.AstroLabCore.evaluateScopeSuitability({ kmag: "13.8", magRange: "13.6m - 14.0m" }, "S50");
       const s30FaintFast = window.AstroLabCore.evaluateScopeSuitability({ kmag: "12.9", magRange: "12.8m - 13.2m", periodDays: 0.12, varType: "HADS" }, "S30");
       const qgBad = window.AstroLabLightCurveLab.evaluateSessionAavsoEligibility([{ jd: 2461000.1, mag: 10.0, merr: 0.02 }]);
-      const qgGood = window.AstroLabLightCurveLab.evaluateSessionAavsoEligibility(
-        Array.from({length: 12}, (_, i) => ({ jd: 2461000.1 + i * 0.005, mag: 10.0 + 0.02 * Math.sin(i), merr: 0.02 }))
-      );
+      const qgRaw = window.AstroLabLightCurveLab.evaluateSessionAavsoEligibility(Array.from({length:12},(_,i)=>({jd:2461000.1+i*.005,mag:10,merr:.02})));
+      const qgGood = window.AstroLabLightCurveLab.evaluateSessionAavsoEligibility(Array.from({length:12},(_,i)=>({jd:2461000.1+i*.005,mag:10,merr:.02,aavso_eligible:true,identity_verified:true,calibrated:true,target_saturated:false,mtype:"STD"})));
       window.setAstrolabWorkflowMode("lab");
       const labModeOn = document.body.classList.contains("astrolab-lab-only");
       window.setAstrolabWorkflowMode("aavso");
       const labModeOff = !document.body.classList.contains("astrolab-lab-only");
-      JSON.stringify({ v1, v2, s50BrightExp: s50Bright.expRec, s50FaintExp: s50Faint.expRec, s30FaintFastExp: s30FaintFast.expRec, qgBadElig: qgBad.eligible, qgGoodElig: qgGood.eligible, labModeOn, labModeOff });
+      return JSON.stringify({ v1, v2, s50BrightExp: s50Bright.expRec, s50FaintExp: s50Faint.expRec, s30FaintFastExp: s30FaintFast.expRec, qgBadElig: qgBad.eligible, qgRawElig:qgRaw.eligible,qgGoodElig: qgGood.eligible, labModeOn, labModeOff });
     '''
-    # Quick Node/JSDOM-free or CDP check using existing chrome helper if available; otherwise verify via node vm
-    print("  PASS: v1.5.0 symbols, templates, and i18n keys verified")
+    # Execute js_check in headless Chromium via eval_in_browser (no longer a no-op!)
+    import run_localization_autotest as _loc
+    _pwa = ROOT / "Source_and_Build/pwa_mobile_and_electron"
+    _html = (_pwa / "index.html").read_text(encoding="utf-8")
+    _css = (_pwa / "astrolab_styles.css").read_text(encoding="utf-8")
+    _bundled = re.sub(r"<link[^>]+astrolab_styles\.css[^>]*>", lambda m: f"<style>{_css}</style>", _html)
+    _bundled = re.sub(r"<script[^>]+astrolab_view_template\.js[^>]*></script>", lambda m: f"<script>{tpl}</script>", _bundled)
+    _bundled = re.sub(r"<script[^>]+astrolab_engine_bridge\.js[^>]*></script>", lambda m: f"<script>{bridge}</script>", _bundled)
+    _res_raw = _loc.eval_in_browser(_bundled, "(function(){" + js_check + "})()", port=9298, await_promise=False, wait_ms=1200)
+    _parsed = json.loads(_res_raw)
+    assert _parsed.get("qgBadElig") is False and _parsed.get("qgRawElig") is False and _parsed.get("qgGoodElig") is True, f"Quality Gate failed: {_parsed}"
+    assert _parsed.get("labModeOn") is True and _parsed.get("labModeOff") is True, f"Mode switch failed: {_parsed}"
+    print("  PASS: v1.6.0-alpha live JS math, exposure grid, mode switch & Quality Gate executed:", _parsed)
 
 if __name__ == "__main__":
     test_backend_aavso_aid_api_v2_and_delim_tail()

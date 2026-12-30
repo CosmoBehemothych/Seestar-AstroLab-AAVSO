@@ -21,20 +21,14 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-APP_MONITOR_VERSION = "1.5.0"
+APP_MONITOR_VERSION = "1.6.0"
 
-SECRET_PATTERNS = [
-    (re.compile(r"(ghp_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{20,})"), "***GITHUB_TOKEN_REDACTED***"),
-    (re.compile(r"(?i)(authorization\s*[:=]\s*(?:bearer|token|basic)\s+)([^\s,;\"'<>]+)"), r"\1***REDACTED***"),
-    (re.compile(r"(?i)((?:api[_-]?key|api[_-]?token|apikey|apitoken|access[_-]?token|secret|password)\s*[:=]\s*[\"']?)([A-Za-z0-9_\-\.]{6,})([\"']?)"), r"\1***REDACTED***\3"),
-]
-
+# Share the backend redaction implementation while retaining stdlib-only operation.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "backend"))
+from astrolab_backend_core import AstroLabDiagnosticLogger
 
 def sanitize_text(text: str) -> str:
-    s = "" if text is None else str(text)
-    for pat, repl in SECRET_PATTERNS:
-        s = pat.sub(repl, s)
-    return s
+    return AstroLabDiagnosticLogger.sanitize_text(text)
 
 
 def get_log_dir() -> str:
@@ -202,7 +196,7 @@ def export_full_error_report(probe_results=None, captured_lines=None, out_dir=No
         except Exception as e:
             log_lines = [f"[Ошибка чтения лога: {e}]\n"]
     else:
-        log_lines = [f"[Файл лога пока не создан: {log_path} — запустите конвертор v1.5.0 Hotfix3+]\n"]
+        log_lines = [f"[Файл лога пока не создан: {log_path} — запустите AstroLab v1.6.0]\n"]
 
     certifi_info = "not-installed"
     try:

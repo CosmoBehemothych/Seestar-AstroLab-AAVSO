@@ -1,0 +1,55 @@
+/* Task discovery, progressive disclosure and contextual teaching. Uses shell palette only. */
+.uxg-toolbar,.uxg-controls {display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-width:0;}
+.uxg-toolbar {padding:0;justify-content:flex-end;}
+.uxg-button {display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:6px 10px;border:1px solid var(--ux-line,#687c95);border-radius:7px;background:var(--ux-panel,#172231);color:var(--ux-ink,#f1f5fb);font:600 12px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;text-decoration:none;transition:background-color .15s ease,border-color .15s ease;white-space:normal;overflow-wrap:anywhere;}
+.uxg-button:hover {background:var(--ux-raised,#213044);border-color:var(--ux-accent,#8ad6ff);}
+.uxg-primary {background:var(--ux-primary,#176da7);color:white;border-color:var(--ux-primary,#176da7);}
+.uxg-button:disabled {opacity:.65;cursor:not-allowed;}
+.uxg-button:focus-visible,.uxg-link:focus-visible,.uxg-dialog input:focus-visible {outline:3px solid var(--ux-focus,#55bbff);outline-offset:3px;}
+.uxg-quiet {background:transparent;}
+.uxg-links {display:grid;gap:3px;padding:7px 0;}
+.uxg-link {color:var(--ux-accent,#8ad6ff);font:600 12px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;overflow-wrap:anywhere;}
+.uxg-links .uxg-link {padding:4px 7px;border-radius:5px;color:var(--ux-muted,#b3c2d3);}
+.uxg-link:hover {text-decoration:underline;color:var(--ux-accent,#8ad6ff);}
+.uxg-updates {display:grid;gap:6px;padding:8px 7px;border-top:1px solid var(--ux-line,#36475b);font:12px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;}
+#uxgUpdateStatus,#uxgUpdateManual {color:var(--ux-muted,#b3c2d3);font-size:11px;overflow-wrap:anywhere;}
+#astrolabUxUpdateBanner:empty {display:none;}
+#astrolabUxUpdateBanner .github-update-banner {margin:0 0 12px;position:static;box-shadow:none;border-radius:9px;min-height:0;}
+.uxg-welcome {display:grid;gap:9px;padding:18px 22px;margin:0 0 18px;border:1px solid var(--ux-line,#36475b);border-left:3px solid var(--ux-accent,#8ad6ff);border-radius:var(--ux-radius,13px);background:var(--ux-panel,#172231);color:var(--ux-ink,#f1f5fb);}
+.uxg-welcome h2,.uxg-tour h2 {margin:0;font:700 clamp(17px,2.1vw,22px)/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.25px;}
+.uxg-welcome p,.uxg-tour p {margin:0;color:var(--ux-muted,#b3c2d3);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.uxg-welcome-steps {display:flex;flex-wrap:wrap;gap:8px 24px;padding:0 0 0 20px;margin:4px 0;font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ux-ink,#f1f5fb);}
+.uxg-step {font:700 11px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.035em;color:var(--ux-accent,#8ad6ff);}
+.uxg-tour {position:fixed;z-index:2147482000;width:min(410px,calc(100vw - 28px));max-height:calc(100dvh - 28px);box-sizing:border-box;overflow:auto;display:grid;gap:10px;padding:17px;border:1px solid var(--ux-accent,#8ad6ff);border-radius:var(--ux-radius,13px);background:var(--ux-panel,#172231);color:var(--ux-ink,#f1f5fb);box-shadow:0 8px 30px rgba(0,0,0,.32);}
+.uxg-tour h2 {font-size:19px;}
+.uxg-tour-title:focus,.uxg-tour h2:focus {outline:none;}
+.uxg-progress {height:4px;border-radius:6px;background:var(--ux-line,#36475b);overflow:hidden;}
+.uxg-progress::before {content:"";display:block;width:var(--uxg-progress,20%);height:100%;background:var(--ux-accent,#8ad6ff);transition:width .18s ease;}
+.uxg-anchor-text {color:var(--ux-muted,#b3c2d3);font:12px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere;}
+.uxg-tour .uxg-controls {justify-content:flex-end;}
+.uxg-tour[data-paused=true] {visibility:hidden;pointer-events:none;}
+[data-uxg-tour-anchor=true] {outline:3px solid var(--ux-accent,#8ad6ff)!important;outline-offset:4px!important;}
+[data-uxg-collapsed=true] {display:none!important;}
+.uxg-disclose {border-color:var(--ux-line,#36475b);font-size:11px;min-height:28px;padding:5px 8px;}
+.uxg-filter-active {font:700 10px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ux-accent,#8ad6ff);margin-inline-start:6px;}
+.uxg-dialog {width:min(580px,calc(100% - 32px));max-height:85dvh;margin:auto;padding:20px;border:1px solid var(--ux-line,#728399);border-radius:16px;background:var(--ux-panel,#151e30);color:var(--ux-ink,#f0f5ff);overflow:auto;box-shadow:0 12px 48px rgba(0,0,0,.4);}
+.uxg-dialog::backdrop {background:rgba(0,0,0,.55);}
+.uxg-dialog h2 {margin:0 0 14px;font-size:1.2rem;}
+.uxg-dialog input {box-sizing:border-box;width:100%;font:inherit;padding:12px;border:1px solid var(--ux-line,#8797aa);border-radius:8px;background:inherit;color:inherit;}
+.uxg-results {display:grid;gap:6px;margin:12px 0;}
+.uxg-results .uxg-button {display:grid;gap:3px;justify-content:start;text-align:start;width:100%;}
+.uxg-results small {font-weight:400;line-height:1.4;}
+.uxg-button[hidden],.uxg-tour[hidden],.uxg-tour [hidden],.uxg-welcome[hidden],.uxg-updates [hidden],.uxg-disclose[hidden],.uxg-filter-active[hidden] {display:none!important;}
+@media (max-width:620px) {.uxg-toolbar {justify-content:flex-start}.uxg-welcome{padding:14px}.uxg-welcome-steps{display:grid;gap:4px}.uxg-tour{padding:13px}.uxg-tour p{font-size:13px}}
+@media (prefers-reduced-motion:reduce) {.uxg-button,.uxg-link,.uxg-dialog,.uxg-progress::before {animation:none!important;transition:none!important;}}
+
+
+/* Allow the existing partner badges to wrap without clipping the language
+   selector or title on narrow first-run screens. */
+#uxgLink-supportSplash{cursor:pointer;max-width:100%;white-space:normal;}
+@media (max-width:620px){
+  #splashModal .splash-hero:has(#uxgLink-supportSplash){height:190px!important;max-height:190px!important;}
+}
+@media (max-width:430px){
+  #splashModal .splash-hero:has(#uxgLink-supportSplash){height:225px!important;max-height:225px!important;}
+}

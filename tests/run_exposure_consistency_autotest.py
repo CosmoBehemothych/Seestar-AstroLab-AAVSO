@@ -22,7 +22,9 @@ def main():
     assert ".replace(\"{exp}\", prof.maxExpSec)" not in bridge_txt, "Found legacy prof.maxExpSec in badgeText!"
     assert ".replace(\"{exp}\", prof.minExpSec)" not in bridge_txt, "Found legacy prof.minExpSec in badgeText!"
     assert "const expHint =" not in bridge_txt, "Found legacy hardcoded expHint in SIMBAD catalog generator!"
-    assert "if (window._astroLabSummaryCsvLoaded)" in bridge_txt, "Summary CSV must be blocked in processFile() for AAVSO!"
+    # All research-only sources must be blocked by the provenance gate, not a mutable legacy boolean.
+    assert 'd.source === "demo" || d.source === "summary" || d.source === "existing_extended"' in bridge_txt
+    assert "if (block) return stop(block)" in bridge_txt, "processFile must enforce the provenance gate"
     assert "max-width: 100%;" in css_txt and "box-sizing: border-box;" in css_txt and ".exp-highlight-pill" in css_txt, \
         "Missing overflow-safe rules on .exp-highlight-pill!"
 
@@ -145,6 +147,44 @@ const snrS50 = CoreRu.computeCcdSnrExposure(faintStar, 'S50', { bortle: 5, fwhm:
 const snrS30 = CoreRu.computeCcdSnrExposure(faintStar, 'S30', { bortle: 5, fwhm: 3.5, altDeg: 60, moonFrac: 0.0 });
 if (!(snrS50.snr > snrS30.snr)) throw new Error(`Physics fail: S50 SNR (${snrS50.snr}) must exceed S30 (${snrS30.snr})`);
 
+// Independent catalogue input cases: preserve signs/actual bounds; depth and
+// comparison-star magnitude must never become target brightness.
+const env={bortle:7,fwhm:3.5,altDeg:60,moonFrac:0};
+const cases=[
+ [{magRange:"7.0–12.0 mag"},7,12,"range"],
+ [{magRange:"7.0m → 12.0m"},7,12,"range"],
+ [{magRange:"9.24 - 9.72"},9.24,9.72,"range"],
+ [{magRange:"12–7 mag"},7,12,"range"],
+ [{magRange:"−1.46 mag"},-1.46,-1.46,"single"],
+ [{magRange:"-1.46–+0.20 mag"},-1.46,.2,"range"],
+ [{magRange:"7.67m (Δm = 0.028m / 28 mmag)"},7.67,7.67,"single"],
+ [{magRange:"9.08m → 9.72m (P = 0.12053 d)"},9.08,9.72,"range"],
+ [{magRange:"~12.0m (V, SIMBAD)"},12,12,"single"],
+ [{magRange:"10.5 V"},10.5,10.5,"single"],
+ [{magRange:"irrelevant",brightMag:7,faintMag:12},7,12,"range"],
+ [{magRange:"12,0–7,0 mag"},7,12,"range"],
+ [{magRange:"Target Tool Live",kmag:"9.2"},null,null,"unknown"],
+ [{magRange:"Δm = 0.028m",kmag:"10.0"},null,null,"unknown"],
+ [{magRange:"",brightMag:7},7,null,"partial"],
+ [{magRange:"12 mmag"},null,null,"unknown"]
+];
+for(const [input,bright,faint,kind] of cases){
+ const p=CoreRu.parseTargetMagnitudeRange(input);
+ if(p.brightMag!==bright||p.faintMag!==faint||p.kind!==kind)throw new Error(JSON.stringify({input,p,bright,faint,kind}));
+}
+const ranged=CoreRu.evaluateScopeSuitability({magRange:"7.0–12.0 mag"},"S30PRO",env);
+if(ranged.expRec!=="10 s"||!ranged.brightRisk||ranged.faintSaturationRisk||!ranged.faintRisk||ranged.status!=="warn")throw new Error("7–12 saturation and faint-end risk "+JSON.stringify(ranged));
+// Owner-approved correction: true S30PRO 3.739 arcsec/raw pixel; CCD assumptions unchanged.
+const exact=CoreRu.computeCcdSnrExposure({magRange:"12 mag"},"S30PRO",env);
+if(Math.abs(exact.steps[0].faint.snr-17.65)>.03||Math.abs(exact.steps[3].faint.snr-43.74)>.03||exact.steps[0].bright.isSaturated)throw new Error("Physical SNR model changed: "+JSON.stringify(exact));
+if(Math.abs(ranged.ccd.chosen.bright.snr-213.35)>.03||!ranged.ccd.chosen.bright.isSaturated)throw new Error("Bright-end calculation changed");
+const allSat=CoreRu.evaluateScopeSuitability({magRange:"2–3 mag"},"S30PRO",env);
+if(!allSat.brightRisk||!allSat.faintSaturationRisk)throw new Error("Both ends saturated");
+const unknown=CoreRu.evaluateScopeSuitability({magRange:"Target Tool Live",kmag:10},"S30PRO",env);
+if(unknown.ccd.expSec!==null||unknown.snr!==null||unknown.sigmaMag!==null||unknown.expRec!=="—"||unknown.status!=="warn")throw new Error("Unknown fabricated estimate");
+const langs8=["ru","en","es","de","fr","cs","zh","ber"];
+if(new Set(langs8.map(l=>CoreRu.radarPlanningText("unknown",{},l))).size!==8)throw new Error("Planning translations missing");
+console.log("RADAR_RANGE_ENDPOINTS_PASS",cases.length,"cases, known S30PRO model, unknown no fake estimate, eight languages");
 console.log(`CCD SNR PHYSICS OK: B2=${snrB2.snr} > B8=${snrB8.snr} | alt75=${snrHigh.snr}(X=${snrHigh.airmass}) > alt20=${snrLow.snr}(X=${snrLow.airmass}) | S50=${snrS50.snr} > S30=${snrS30.snr}`);
 console.log(`PASS: Verified ${checked} (star x model x lang) exposure consistency checks with 0 discrepancies!`);
 

@@ -13,6 +13,7 @@ import json, pathlib, re, shutil, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
 import run_localization_autotest as loc
+from catalog_identity_fixture import with_catalog_fixture
 
 
 def main():
@@ -21,15 +22,17 @@ def main():
     tpl = (ROOT / "Source_and_Build/pwa_mobile_and_electron/astrolab_view_template.js").read_text(encoding="utf-8")
     eng = (ROOT / "Source_and_Build/pwa_mobile_and_electron/astrolab_engine_bridge.js").read_text(encoding="utf-8")
 
-    # Verify processFile strictly exports KNAME="na", KMAG="na"
-    assert 'const kname   = "na";' in eng and 'const kmag    = "na";' in eng, "processFile must strictly export KNAME=na, KMAG=na"
+    # Seestar CSV has no independent check-star instrument measurement, so K remains na.
+    # FITS PRO may report measured K; the separate export contract test covers that legitimate case.
+    assert 'out.push([target.id,j,m,e,"TG","NO","STD","ENSEMBLE","na","na","na"' in eng
+    assert 'observationMetadata:' in eng, "Native FITS export must pass actual per-row provenance"
 
     bundled = re.sub(r'<link[^>]+astrolab_styles\.css[^>]*>', lambda m: f'<style>{css}</style>', html)
     bundled = re.sub(r'<script[^>]+astrolab_view_template\.js[^>]*></script>', lambda m: f'<script>{tpl}</script>', bundled)
     bundled = re.sub(r'<script[^>]+astrolab_engine_bridge\.js[^>]*></script>', lambda m: f'<script>{eng}</script>', bundled)
 
     test_js = r"""
-    (() => {
+    (async() => {
       const selLang = document.getElementById("langSelect");
       if (selLang) { selLang.value = "ru"; selLang.dispatchEvent(new Event("change")); }
 
@@ -40,6 +43,8 @@ def main():
         const pullBtn = document.getElementById("btnPullStarToConverterModal");
         if (pullBtn) pullBtn.click();
       }
+      const planningBlank=!document.getElementById("kname").value&&!document.getElementById("kmag").value;
+      await window.qaVerifyCatalogue("SZ Lyn",122.39896,44.47156,"000-BBP-158","QA-CHART");
       const uiKname = (document.getElementById("kname")?.value || "").trim();
       const uiKmag = (document.getElementById("kmag")?.value || "").trim();
 
@@ -67,6 +72,7 @@ def main():
       );
 
       return JSON.stringify({
+        planningBlank,
         uiKname,
         uiKmag,
         modalOpenedOnCityMismatch: modalDisplay === "flex",
@@ -75,7 +81,7 @@ def main():
       }, null, 2);
     })()
     """
-    raw_val = loc.eval_in_browser(bundled, test_js, port=9281, await_promise=False, wait_ms=1600)
+    raw_val = loc.eval_in_browser(with_catalog_fixture(bundled), test_js, port=9281, await_promise=True, wait_ms=1600)
     data = json.loads(raw_val)
 
     m = re.search(r"function checkCoordDiff\(uiVal, fileVal\)\s*\{[\s\S]*?\n  \}", eng)
@@ -98,10 +104,11 @@ def main():
     assert nres.returncode == 0, nres.stderr
     print(nres.stdout.strip())
 
+    assert data["planningBlank"], "Radar must not invent a comparison star"
     assert data["uiKname"] and data["uiKname"].lower() != "na", f"UI KNAME should be real VSP AUID, got: {data['uiKname']!r}"
     assert data["uiKmag"] and data["uiKmag"].lower() != "na", f"UI KMAG should be real VSP mag, got: {data['uiKmag']!r}"
     assert data["modalOpenedOnCityMismatch"] is True, "Centered #lowAltWarningModal did not open on city mismatch!"
-    print(f"UI_KNAME_KMAG_PASS: kname={data['uiKname']}, kmag={data['uiKmag']} (export strictly 'na')")
+    print(f"UI_KNAME_KMAG_PASS: kname={data['uiKname']}, kmag={data['uiKmag']} (per-frame CSV export 'na' unless separately measured FITS check-star)")
     print("LOW_ALT_CENTERED_MODAL_PASS: opened centered modal on CSV load")
     print("=== COORD RECONCILIATION & V1.3.1 REGRESSION AUTOTEST: ALL PASS ===")
 

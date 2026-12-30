@@ -282,7 +282,7 @@ def test_10_rpc_security():
 
 def test_11_raw_seestar_tg_band_and_lab_only_obstracker():
     """
-    [RU] Обязательный регрессионный автотест (v1.5.0 Hotfix):
+    [RU] Обязательный регрессионный автотест (v1.6.0-alpha Hotfix):
          1) Сырые (неконвертированные) точки Seestar CSV, где колонка 5 = Reference magnitude ("/"),
             должны всегда получать band="TG" и полностью отображаться в полосе TG на графике AID + Ваш вклад
             (кол-во точек в TG === кол-во точек в ALL, никогда не теряются из-за "/").
@@ -309,9 +309,8 @@ def test_11_raw_seestar_tg_band_and_lab_only_obstracker():
     assert "window.refreshLabUnsubmittedReminderBar(starName)" in js_src, (
         "btnAnalyzeInLabOnly must refresh #labUnsubmittedReminderBar after saving labRec!"
     )
-    assert 'band: "TG"' in js_src and 'rawBand: "TG"' in js_src, (
-        "parseCurrentCsvPoints must assign band='TG' for raw Seestar CSV rows (col 5 is Reference magnitude='/')!"
-    )
+    # Passband semantics are tested against the actual parser below, not its former object-literal syntax.
+    # run_alpha9_graph_band_autotest.py additionally exercises real browser filtering in both designs.
 
     # 2. Live Node.js execution against the actual functions in astrolab_engine_bridge.js
     node_bin = shutil.which("node")
@@ -339,8 +338,14 @@ function extractFn(source, signature) {
 
 const fnSplit = extractFn(src, 'function splitSeestarCsvRow(');
 const fnSchema = extractFn(src, 'window.resolveSeestarCsvSchema = function(');
+const fnBandValue = extractFn(src, 'function chartBandValue(');
 const fnParse = extractFn(src, 'function parseCurrentCsvPoints(');
+const fnMid = extractFn(src, 'function midExposureJd(');
 const fnPreprocess = extractFn(src, 'function preprocessPoints(');
+// The converter's actual measurement-only predicate is now a dependency of the lab functions.
+const upperStart=src.indexOf('  function isAavsoUpperLimit('), upperEnd=src.indexOf('  function upperLimitLabel(',upperStart);
+if(upperStart<0||upperEnd<=upperStart)throw new Error('Upper-limit guard not found');
+const fnMeasured=src.slice(upperStart,upperEnd)+'\nwindow.AstroLabUpperLimits={measured:measuredAavsoPoints};';
 const fnMetrics = extractFn(src, 'function computePhotometryMetrics(');
 const fnElig = extractFn(src, 'function evaluateSessionAavsoEligibility(');
 
@@ -376,9 +381,11 @@ const sandbox = {
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(
-  [fnSplit, fnSchema + ';', fnParse, fnPreprocess, fnMetrics, fnElig].join('\n'),
+  [fnSplit, fnSchema + ';', fnMid, fnBandValue, fnParse, fnMeasured, fnPreprocess, fnMetrics, fnElig].join('\n'),
   sandbox
 );
+sandbox.astroLabMidExposureJd=sandbox.midExposureJd;
+sandbox.astroLabObservationForJd=()=>({source:'seestar_per_frame',meta:null});
 
 const header = 'Name,Type,RA,DEC,Valid Reference Stars,Reference magnitude,Mag(obs),Mag(err),X Axis,Y Axis,EXP,EXP start,EXP start(JD),EXP start(MJD),EXP end,EXP end(JD),EXP end(MJD),Is Variable,SNR';
 
@@ -402,21 +409,57 @@ if (inTg.length !== 12 || inTg.length !== inAll.length) {
   throw new Error(`TG band dropped unconverted Seestar points! TG=${inTg.length}, ALL=${inAll.length}`);
 }
 
-// Legacy/malformed "/" or "IR-CUT" band normalization in preprocessPoints
+// Reuse the same RAW rows through actual FITS metadata and unknown-source routes.
+let provenanceGeneration = 0;
+sandbox.getAstroLabScientificDatasetState = () => ({generation: provenanceGeneration});
+function setObservation(source, meta) {
+  ++provenanceGeneration; // Invalidate actual parser cache, as a new data source would.
+  sandbox.astroLabObservationForJd = () => ({source,meta});
+}
+setObservation('fits_pro', {filter:'V',mtype:'STD'});
+const transformed = sandbox.parseCurrentCsvPoints(goodLines);
+if (transformed.length !== 12 || transformed.some(p=>p.band!=='V'||p.rawBand!=='V') ||
+    sandbox.preprocessPoints(transformed,{band:'V'}).length !== 12 ||
+    sandbox.preprocessPoints(transformed,{band:'TG'}).length !== 0 ||
+    sandbox.preprocessPoints(transformed,{band:'ALL'}).length !== 12) {
+  throw new Error('Transformed FITS must retain V, never be mislabeled TG');
+}
+setObservation('fits_pro', null);
+const unknownFits = sandbox.parseCurrentCsvPoints(goodLines);
+if (unknownFits.length !== 12 || unknownFits.some(p=>p.band!=='UNKNOWN'||p.rawBand!=='UNKNOWN') ||
+    sandbox.preprocessPoints(unknownFits,{band:'TG'}).length !== 0 ||
+    sandbox.preprocessPoints(unknownFits,{band:'V'}).length !== 0 ||
+    sandbox.preprocessPoints(unknownFits,{band:'ALL'}).length !== 12) {
+  throw new Error('FITS with absent passband must remain UNKNOWN/ALL only');
+}
+setObservation('unknown', null);
+const unknownGeneric = sandbox.parseCurrentCsvPoints(goodLines);
+if (unknownGeneric.length !== 12 || unknownGeneric.some(p=>p.band!=='UNKNOWN')) {
+  throw new Error('Unknown source cannot prove a TG passband');
+}
+setObservation('seestar_per_frame', null);
+
+// Legacy/malformed band labels cannot prove a TG passband outside an actual raw Seestar CSV.
 const legacyPts = [
   { jd: 2461360.5, mag: 9.1, merr: 0.04, band: '/' },
   { jd: 2461360.51, mag: 9.12, merr: 0.04, band: 'IR-CUT' },
   { jd: 2461360.52, mag: 9.11, merr: 0.04, band: '' }
 ];
 const normTg = sandbox.preprocessPoints(legacyPts, { band: 'TG' });
-if (normTg.length !== 3 || normTg.some(p => p.band !== 'TG')) {
-  throw new Error('preprocessPoints failed to normalize legacy "/" or "IR-CUT" to TG: ' + JSON.stringify(normTg));
+if (normTg.length !== 0 || sandbox.preprocessPoints(legacyPts,{band:'ALL'}).length !== 3) {
+  throw new Error('Unknown/legacy passbands must remain inspectable but never be mislabeled TG');
 }
 
-// Quality Gate for high-SNR good session -> aavsoEligible = true
-const qgGood = sandbox.evaluateSessionAavsoEligibility(parsedGood, { calibrationBlocked: false });
-if (!qgGood.eligible) {
-  throw new Error('Good high-SNR session should be aavsoEligible=true, got: ' + JSON.stringify(qgGood));
+// High SNR alone is not evidence of physical calibration and identity.
+const qgUnverified = sandbox.evaluateSessionAavsoEligibility(parsedGood, { calibrationBlocked: false });
+if (qgUnverified.eligible) throw new Error('Unverified high-SNR session must fail closed');
+const confirmed = parsedGood.map(p=>({...p, aavso_eligible:true,identity_verified:true,calibrated:true,target_saturated:false,mtype:'STD'}));
+const qgGood = sandbox.evaluateSessionAavsoEligibility(confirmed, { calibrationBlocked: false });
+if (!qgGood.eligible) throw new Error('Verified and calibrated session must be eligible');
+if (sandbox.evaluateSessionAavsoEligibility(confirmed, { calibrationBlocked: true }).eligible) throw new Error('Calibration block must override validated metadata');
+for (const field of ['aavso_eligible','identity_verified','calibrated']) {
+  const invalid=confirmed.map(p=>({...p}));invalid[0][field]=false;
+  if (sandbox.evaluateSessionAavsoEligibility(invalid).eligible) throw new Error('Eligibility missing gate: '+field);
 }
 
 // Case B: Noisy/saturated raw Seestar CSV (W UMa 30s, col 5 = "/", merr = 0.197 -> SNR ~ 5.5 < 10)
@@ -529,7 +572,7 @@ def test_12_diagnostic_logging_opt_in_clear_and_custom_dir():
 def test_13_offline_catalog_guard_and_network_timeouts():
     """
     [RU] Обязательный автотест офлайн-защиты и отсутствия зависаний/зацикливаний в сетевых вызовах:
-         1) btnFetchAll проверяет simbadOk / vspOk / localMatched и при офлайне + отсутствии звезды
+         1) btnFetchAll подтверждает идентичность через SIMBAD/VSX или точно совпадающий локальный каталог с валидными координатами; карта VSP сама по себе не подтверждает звезду. При офлайне + отсутствии звезды
             в локальном каталоге НЕ ставит data-source="catalog" и НЕ сворачивает Раздел 1.
          2) Все вызовы Open-Meteo Geocoding имеют явный AbortController-таймаут (6s).
          3) Все вызовы urlopen в бэкенде имеют конечный timeout=, а пагинация AAVSO AID ограничена лимитом страниц.
@@ -538,8 +581,13 @@ def test_13_offline_catalog_guard_and_network_timeouts():
     js_src = open(bridge_path, encoding="utf-8").read()
 
     # 1. Offline guard in btnFetchAll
-    assert "const catalogConfirmed = Boolean(simbadOk || vspOk || localMatched || (finalCatRec && finalCatRec.matched));" in js_src
-    assert 'staridEl.removeAttribute("data-source");' in js_src
+    assert "const catalogConfirmed = Boolean(simbadOk || (localMatched && validCatalogCoords(STATE.catalogRa,STATE.catalogDec)));" in js_src
+    assert "if(!simbadOk&&data.star&&catalogueSame(data.star,canonicalStar)&&data.ra!=null&&data.dec!=null)" in js_src
+    assert "if(validCatalogCoords(ra,dec))" in js_src
+    guard = js_src.split("if (!catalogConfirmed) {", 1)[1].split("if (finalCatRec.canonicalStar", 1)[0]
+    assert 'STATE.simbadCatalogLoaded = false;' in guard
+    assert 'staridEl.removeAttribute("data-source");' in guard
+    assert 'return;' in guard
     assert "errOfflineStarNotFound" in js_src
 
     # 2. Zero bare unbounded geocoding fetch(url) calls
@@ -576,6 +624,7 @@ def test_14_csv_verification_aavso_guard_badges_and_3sigma_default():
     import re
     sys.path.insert(0, os.path.dirname(__file__))
     import run_localization_autotest as loc
+    from catalog_identity_fixture import with_catalog_fixture
 
     html_src = (loc.PWA / "index.html").read_text(encoding="utf-8")
     tpl_js = (loc.PWA / "astrolab_view_template.js").read_text(encoding="utf-8")
@@ -584,7 +633,7 @@ def test_14_csv_verification_aavso_guard_badges_and_3sigma_default():
     bundled = re.sub(r'<script src="astrolab_engine_bridge\.js[^"]*"></script>', lambda _: f"<script>{eng_js}</script>", bundled)
 
     aavso_converted = (
-        "#TYPE=EXTENDED\n#OBSCODE=APPA\n#SOFTWARE=Seestar\n#DELIM=,\n#DATE=JD\n#OBSTYPE=CMOS\n"
+        "#TYPE=EXTENDED\n#OBSCODE=TEST\n#SOFTWARE=Seestar\n#DELIM=,\n#DATE=JD\n#OBSTYPE=CMOS\n"
         "#NAME,DATE,MAG,MERR,FILT,TRANS,MTYPE,CNAME,CMAG,KNAME,KMAG,AMASS,GROUP,CHART,NOTES\n"
         "W UMa,2461360.500000,7.4818,0.0450,TG,NO,STD,ENSEMBLE,na,na,na,na,na,X42562V,Seestar\n"
     )
@@ -601,15 +650,12 @@ def test_14_csv_verification_aavso_guard_badges_and_3sigma_default():
       const rawSzlyn = {json.dumps(raw_szlyn)};
       const out = {{}};
 
-      document.getElementById('obscode').value = 'APPA';
+      document.getElementById('obscode').value = 'TEST';
       document.getElementById('starid').value = 'SZ Lyn';
       document.getElementById('ra').value = '122.40188';
       document.getElementById('dec').value = '+44.47336';
       document.getElementById('chart').value = 'X42562V';
-      window.STATE.catalogStarName = 'SZ Lyn';
-      window.STATE.catalogRa = 122.40188;
-      window.STATE.catalogDec = 44.47336;
-      window.STATE.simbadCatalogLoaded = true;
+      await window.qaVerifyCatalogue('SZ Lyn',122.40188,44.47336,'000-BBP-158','X42562V');
       out.default_chk3s = document.getElementById('chkExportClipOutliers3Sigma')?.checked;
 
       async function loadCsv(name, txt) {{
@@ -618,8 +664,28 @@ def test_14_csv_verification_aavso_guard_badges_and_3sigma_default():
         const inp = document.getElementById('csvFile');
         inp.files = dt.files;
         inp.dispatchEvent(new Event('change', {{ bubbles: true }}));
-        await new Promise(r => setTimeout(r, 450));
+        // Observe the asynchronous dataset/guard transition after real FileReader loads.
+        // Never mutate gate/guard state and never accept a result merely because the preview is green.
+        const deadline = performance.now() + 3500;
+        let last = '', unchanged = 0;
+        while (performance.now() < deadline) {{
+          await new Promise(r => setTimeout(r, 100));
+          const state = JSON.stringify([window.getAstroLabScientificDatasetState?.(), window.STATE.isConversionBlockedByMismatch,
+            window.AstroLabCalibrationGuard?.isLocked?.(), document.getElementById('btnConvert')?.disabled]);
+          unchanged = state === last ? unchanged + 1 : 0;
+          last = state;
+          // 350 ms calibration-guard debounce from FileReader.onload, plus stability window.
+          if (unchanged >= 8) break;
+        }}
         return {{
+          scientificState: window.getAstroLabScientificDatasetState?.(),
+          calibrationLocked: window.AstroLabCalibrationGuard?.isLocked?.(),
+          calibrationSummary: document.getElementById('calibGuardInlineSummary')?.innerText,
+          currentMode: document.body.className,
+          selectedTarget: document.getElementById('starid')?.value,
+          catalogTarget: window.STATE.catalogStarName,
+          catalogLoaded: window.STATE.simbadCatalogLoaded,
+          convertTitle: document.getElementById('btnConvert')?.title,
           tableDisplay: document.getElementById('previewTable')?.style.display,
           rowsCount: document.querySelectorAll('#previewTable tbody tr').length,
           blocked: window.STATE.isConversionBlockedByMismatch,
@@ -648,7 +714,7 @@ def test_14_csv_verification_aavso_guard_badges_and_3sigma_default():
       return JSON.stringify(out);
     }})()
     """
-    raw = loc.eval_in_browser(bundled, js, port=9297, await_promise=True, wait_ms=1400)
+    raw = loc.eval_in_browser(with_catalog_fixture(bundled), js, port=9297, await_promise=True, wait_ms=1400)
     res = json.loads(raw)
 
     assert res["default_chk3s"] is False, f"3-sigma checkbox MUST be OFF by default at runtime! Got: {res['default_chk3s']}"
@@ -693,7 +759,7 @@ def test_15_offline_notifications_all_four_buttons():
     ):
         assert key in js_src, f"Missing offline notification key/usage: {key}"
     assert "if (!simbadOk && !vspOk && (localMatched || (finalCatRec && finalCatRec.matched)))" in js_src
-    assert 'if (OBSERVER_GEO_STATE.skyClarityPct === null && typeof showIosNotification === "function")' in js_src
+    assert 'if (OBSERVER_GEO_STATE.weatherStatus !== "fresh" && typeof showIosNotification === "function")' in js_src
     print("  [PASS] 15. Offline notifications verified for Sky Clarity, Target Radar API, AAVSO Curve reload & local catalog fallback")
 
 

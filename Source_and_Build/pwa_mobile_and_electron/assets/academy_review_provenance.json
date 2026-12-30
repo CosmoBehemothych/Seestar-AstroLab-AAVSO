@@ -1,0 +1,1662 @@
+{
+  "revision": "academy-accepted-20261230",
+  "language_fallback": {
+    "ber": "en"
+  },
+  "notes": "Current isolated AstroLab UI captures where marked; not a native Windows capture. Other visuals explanatory or illustrative, historic W UMa example marked. Original photo and earlier visual files remain unchanged. Bibliography retained in guide module, not displayed.",
+  "assets": [
+    {
+      "lesson": "b01",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b01.jpg",
+      "kind": "original_cover",
+      "sha256": "09b457f0b74dced67ec520bffda81072386030065604859b77f92d2820fe08f9",
+      "caption": "Оригинальная фотография обложки."
+    },
+    {
+      "lesson": "b02",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b02.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "7089a6f77ddc338b031b6ff825f109640a44ef395730ea25485859a6f715402f",
+      "caption": "Пример: наблюдатели дополняют друг друга во времени."
+    },
+    {
+      "lesson": "b03",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b03.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "8b9e861ff3fb787f155ffc0d22a65c8e20fab8cbf64cca68356d9eac31f32f4f",
+      "caption": "Разница в 1 звёздную величину соответствует отношению потоков 2,512."
+    },
+    {
+      "lesson": "b04",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b04.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "a5255231bbaa184d7412948e01db83ce7864412415af9305cb0000869c0b8646",
+      "caption": "Условный пример: код связывает наблюдение с его автором.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b05",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b05.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "a7d4bceecbfd4040b6f4e66cb96703ce70388903ff19c215730115e36f3581dc",
+      "caption": "Наведение, фокусировка, выбор цели и начало записи."
+    },
+    {
+      "lesson": "b06",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b06.jpg",
+      "kind": "interface_crop",
+      "sha256": "8e6a8576de51531258dcf64d5e5806115169cd92576ddfd67eac61215b4ed197",
+      "caption": "Карточка цели в интерфейсе Радара."
+    },
+    {
+      "lesson": "b07",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b07.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "1ff35a262e955736606607cef44b81561560e96db4aaf48638cf3bdc6c1447b0",
+      "caption": "Учебный пример: четыре кадра, четыре измерения блеска.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b08",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b08.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "b35ff734782be7a81b843fe7e12ef7ecbff8119959d0a14194537a463d31801c",
+      "caption": "Структура папки объекта и альтернативный доступ по Wi-Fi."
+    },
+    {
+      "lesson": "b09",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b09.jpg",
+      "kind": "interface_crop",
+      "sha256": "077cdcb0431f870d4c1718ec87cf0dd908c373953b3c693519946034e95af288",
+      "caption": "Первый шаг: выберите звезду и подтвердите цель в каталогах.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b10",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b10.jpg",
+      "kind": "interface_crop",
+      "sha256": "584bb1fbdebea9ba33307814150547c664895c5197924b3b55195038b8ed914d",
+      "caption": "Подготовленный файл передаётся вручную; экспорт не равен отправке."
+    },
+    {
+      "lesson": "b11",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b11.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "c6b7587e1962ddd81572121d3d34e21cf21d6c19e1711a9b1a8a7363457a619e",
+      "caption": "Четыре распространённые ошибки и способы их избежать.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b12",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b12.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "9ea9743d54e02693bcde935442b2fa10c4229ec71be5eced072aaf3a3307ce17",
+      "caption": "Последовательность практического задания: планирование, съёмка, результат."
+    },
+    {
+      "lesson": "b13",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b13.jpg",
+      "kind": "interface_crop",
+      "sha256": "041d4086bfcbf3d26232d8e3f179e0c7e41f419bc01370bcacce52f3b508cd44",
+      "caption": "Выдержка: оценка до съёмки и проверка пробного кадра."
+    },
+    {
+      "lesson": "b14",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b14.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "fa90bdd8c88ed94fbdeff2b3855b730367b1753283e225a40ead60ceebf99148",
+      "caption": "Сохранение отдельных FITS и различие TG и Johnson V."
+    },
+    {
+      "lesson": "b15",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b15.jpg",
+      "kind": "interface_crop",
+      "sha256": "a721af14736e96612d4f4ff85eb5d9c15d8d36875f19b83282a73327571d9e65",
+      "caption": "Режим зависит от исходных данных и результата проверки."
+    },
+    {
+      "lesson": "b16",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b16.jpg",
+      "kind": "historical_example",
+      "sha256": "404ef0cac64a9115b48c0c74d20d70a597c07349aeff39e294681dc14d031280",
+      "caption": "Исторический пример W UMa: разница оценок не доказывает истинный блеск."
+    },
+    {
+      "lesson": "b17",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b17.jpg",
+      "kind": "historical_example",
+      "sha256": "08fef6725afd5ce62425b271ba46d0994849b30e5cd417c92eaeafae98339a5e",
+      "caption": "Исторические числа W UMa: прочитано 113, измерено 77, допустимо 0."
+    },
+    {
+      "lesson": "b18",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b18.jpg",
+      "kind": "interface_crop",
+      "sha256": "c9e81dd53db93cc95047858ad4b192f09754a4858c64a2057e35ba2b7779fc71",
+      "caption": "Пример кривой блеска; меньшая MAG означает более яркую звезду."
+    },
+    {
+      "lesson": "b19",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b19.jpg",
+      "kind": "interface_crop",
+      "sha256": "b54950396de11ebc994504cbff3dd0dbaa85a0a0700cd09fa5c6218a3476297c",
+      "caption": "Фильтрация меняет выбранные точки анализа, но не исходные данные."
+    },
+    {
+      "lesson": "b20",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b20.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "90d5c86bcd03b3bcbd49b18d03b2e70801003d59e5fceba85da6a9bcdc135229",
+      "caption": "Пример сложения измерений по фазе для проверяемого периода."
+    },
+    {
+      "lesson": "b21",
+      "locale": "ru",
+      "asset": "academy_review/ru/guide_b21.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "ea4921b2677e11ae05bd52b734d9c6393c377cd93d3975a90dac3202f9522aaf",
+      "caption": "Примеры расчётов; оценки не гарантируют научную пригодность."
+    },
+    {
+      "lesson": "b01",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b01.jpg",
+      "kind": "original_cover",
+      "sha256": "ee4ea9dab26c746e376290a6cdbe3a51a7ddb58adb9ed7d26353e761949549b6",
+      "caption": "Original cover photograph."
+    },
+    {
+      "lesson": "b02",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b02.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "656373ace7870d9d0723a188d10c05f5dcbeac0cabbbbfd43e42b7082b920508",
+      "caption": "Example: observers complement one another over time."
+    },
+    {
+      "lesson": "b03",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b03.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "d52e1c90d69c634d84d704fd43a6b515dae60904e567445f6fb5e4ccb4e5dfbd",
+      "caption": "One magnitude corresponds to a flux ratio of 2.512."
+    },
+    {
+      "lesson": "b04",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b04.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "52e3145e04ee8a7f02ef0fd54f07efde4b6ac03bcafdbd5d6bce7d8daceac80b",
+      "caption": "Illustration: the code links an observation to its author.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b05",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b05.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "32f58f64238222af95e2e7836d23527dda147d6766b1af4b43a74ad7804dacf2",
+      "caption": "Pointing, focus, target selection and logging."
+    },
+    {
+      "lesson": "b06",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b06.jpg",
+      "kind": "interface_crop",
+      "sha256": "a91c5996bd92a63dab9320a5e2138f0cd2573995c93e61dc68752ba9a19b7b15",
+      "caption": "Target card in the Radar interface."
+    },
+    {
+      "lesson": "b07",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b07.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "228354b8cab1f159d57b12efc1538165273ed5a3a3283b74dafc21328a1f0eea",
+      "caption": "Illustration: four frames and four brightness measurements.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b08",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b08.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "5343e3127b085f8615dd8b60ea67138237ede9791057ab3f97950cc85263d3b1",
+      "caption": "Object folder structure and alternative Wi-Fi access."
+    },
+    {
+      "lesson": "b09",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b09.jpg",
+      "kind": "interface_crop",
+      "sha256": "75d688fa6f33fa45f1c94e0017e533d0f4f4f5f17e8ef04382acec1089f712e8",
+      "caption": "Step 1: select the star and verify the target in the catalogues.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b10",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b10.jpg",
+      "kind": "interface_crop",
+      "sha256": "2445a46225eb936cf4cf9229063a321971b2e1f311e6a746d7d62f9cfd6780f4",
+      "caption": "The prepared file is submitted manually; export is not submission."
+    },
+    {
+      "lesson": "b11",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b11.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "73ba7ae3eb5613e350cbe678f3fd8112f42dd36ce9e274a0c6fe71b26efbddc0",
+      "caption": "Four common mistakes and how to avoid them.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b12",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b12.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "d25974dc2f1f27a03f1f2ab9027736dcd97923c95afd3517b3863436e01c5a47",
+      "caption": "Practice sequence: planning, capture and result."
+    },
+    {
+      "lesson": "b13",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b13.jpg",
+      "kind": "interface_crop",
+      "sha256": "39daa3450d5511c411dbe584d358b5715f7e99a9f191265f245ccde5959b39ee",
+      "caption": "Exposure: estimate beforehand and check a trial frame."
+    },
+    {
+      "lesson": "b14",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b14.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "651985877871645733b1733327a24408e26b333fb6c6d699be5dcb5be91b1585",
+      "caption": "Saving individual FITS and distinguishing TG from Johnson V."
+    },
+    {
+      "lesson": "b15",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b15.jpg",
+      "kind": "interface_crop",
+      "sha256": "1955ea9693daf1abdc1d0e5289b3af4d69291a616f90ac7376b692de78a2f7ac",
+      "caption": "Mode depends on source data and validation."
+    },
+    {
+      "lesson": "b16",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b16.jpg",
+      "kind": "historical_example",
+      "sha256": "d574c5a73ef2fc9d4dd20d46c77e46d24a61997ed3e05714b39015a88399cbc6",
+      "caption": "Historical W UMa example: the difference does not establish true brightness."
+    },
+    {
+      "lesson": "b17",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b17.jpg",
+      "kind": "historical_example",
+      "sha256": "8442fd43c5d686f7950b08a2f044126eb7e1ff5ddb5b6be7d12985fb070da221",
+      "caption": "Historical W UMa counts: 113 read, 77 measured, 0 eligible."
+    },
+    {
+      "lesson": "b18",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b18.jpg",
+      "kind": "interface_crop",
+      "sha256": "f866e2d9956fb45bb37f477566d84a90eb029ed9567bd18b307869e4d91375e4",
+      "caption": "Example light curve: smaller MAG means a brighter star."
+    },
+    {
+      "lesson": "b19",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b19.jpg",
+      "kind": "interface_crop",
+      "sha256": "10a049fd0b7df8f848a565e4f463355e14a5760f0ed3a30e6de6678242fea1b4",
+      "caption": "Filtering selects points for analysis without changing source data."
+    },
+    {
+      "lesson": "b20",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b20.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "bbca31c5b0b7d4081c3b57c6fb7f4e0584253947accff9efa6c434af0b4867a2",
+      "caption": "Example of folding measurements for a period under review."
+    },
+    {
+      "lesson": "b21",
+      "locale": "en",
+      "asset": "academy_review/en/guide_b21.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "9538cd1a2170c165f41b9503c7c38cfedf4f099c7091ce3f2414dcb11c53ec71",
+      "caption": "Calculation examples; estimates do not guarantee scientific suitability."
+    },
+    {
+      "lesson": "b01",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b01.jpg",
+      "kind": "original_cover",
+      "sha256": "d7d5e6901e5a0f17ece2341351cfb752e691b8bb4260801e1ed872218f6f6a3e",
+      "caption": "Fotografía original de portada."
+    },
+    {
+      "lesson": "b02",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b02.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "c20354c452ea168988f01484fc2b8c3964ca2e3936630ca5f77a55dd541b291f",
+      "caption": "Ejemplo: los observadores se complementan en el tiempo."
+    },
+    {
+      "lesson": "b03",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b03.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "b9c07dd070873e01eef46481c8e66fab7d65428cc0deba1275862c66563cd615",
+      "caption": "Una magnitud equivale a una razón de flujo de 2,512."
+    },
+    {
+      "lesson": "b04",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b04.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "c05279cd69369d6033d775dc706c8433fab91304f8cdde97242347821eedb1b5",
+      "caption": "Ejemplo: el código vincula una observación con su autor.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b05",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b05.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "496c70aa15efbfbe549241d63cd7fa1f272860b0b4e08ff6d553525d7092e37a",
+      "caption": "Apuntamiento, enfoque, selección del objetivo e inicio del registro."
+    },
+    {
+      "lesson": "b06",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b06.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "7429a914fe186df6ea28f7107e40063aa42f04cfdfbb8a2e3fea14446a7f92e9",
+      "caption": "Ficha del objetivo en la interfaz del Radar."
+    },
+    {
+      "lesson": "b07",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b07.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "706e3318cbb1cc684e0857012035ed1429d150f1ae8d0d68009e5228efb0d992",
+      "caption": "Ejemplo didáctico: cuatro fotogramas y cuatro medidas de brillo.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b08",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b08.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "cedb72a343c26338fe998a248141e0f24c6d4e079400710c39747f8e860b58dd",
+      "caption": "Estructura de la carpeta del objeto y acceso alternativo por Wi-Fi."
+    },
+    {
+      "lesson": "b09",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b09.jpg",
+      "kind": "interface_crop",
+      "sha256": "c28a60157d702b581cefdada3ffc022cf899668c9fad08dfb2a93ec794cb9669",
+      "caption": "Paso 1: elija la estrella y confirme el objetivo en los catálogos.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b10",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b10.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "cee80adc227a8d9a83ef3ebde93456ee293d28d54a4879d9d9cecefb60219723",
+      "caption": "El archivo preparado se envía manualmente; exportar no es enviar."
+    },
+    {
+      "lesson": "b11",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b11.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "1bdb8e194461f09db5e77c006fbd3ca574d6015c30ba94023d05dc7e3d4e9dd7",
+      "caption": "Cuatro errores frecuentes y cómo evitarlos.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b12",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b12.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "b73a7a7d4452710d79b86695b49298bdfc4495526a668c72e57c3bcb690e0b17",
+      "caption": "Secuencia de práctica: planificar, capturar y obtener el resultado."
+    },
+    {
+      "lesson": "b13",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b13.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "a481848189a353ec5869f37bdaa761b8387e76b3cc7b6a3f83a2fdaec890309b",
+      "caption": "Exposición: estimar antes y comprobar un fotograma de prueba."
+    },
+    {
+      "lesson": "b14",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b14.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "b281ee380b21ef4f9a8ca86908f2dd7374919252f64953e4f3edd4b741916dcd",
+      "caption": "Guardar FITS individuales y distinguir TG de Johnson V."
+    },
+    {
+      "lesson": "b15",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b15.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "6e499800210c03dce48ee0b224945ea840c2c9f60b5d78482c271305100972e6",
+      "caption": "El modo depende de los datos de origen y su validación."
+    },
+    {
+      "lesson": "b16",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b16.jpg",
+      "kind": "historical_example",
+      "sha256": "03048f6c66ec3f8e389ce364e111fa53c5699392f03b96e3421650a6e35585d8",
+      "caption": "Ejemplo histórico W UMa: la diferencia no prueba el brillo real."
+    },
+    {
+      "lesson": "b17",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b17.jpg",
+      "kind": "historical_example",
+      "sha256": "00e616f8978ee5d8bae1f5d0c6c73ef706c0523d28650655e873e28abc178a6b",
+      "caption": "W UMa histórico: 113 leídos, 77 medidos, 0 admisibles."
+    },
+    {
+      "lesson": "b18",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b18.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "c938d8f9dce6c859dd4648c6462102a3a0bfbc1538beb1ccf32ea76329d4419a",
+      "caption": "Ejemplo de curva: una MAG menor indica mayor brillo."
+    },
+    {
+      "lesson": "b19",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b19.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "d523bd0792eb06954ad3e5cd7b0e86827a7f39b078e5bd9104435377153f764e",
+      "caption": "El filtrado selecciona puntos sin cambiar los datos originales."
+    },
+    {
+      "lesson": "b20",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b20.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "4be4c2ad1e0a2f9203e56c247588b3777da0e8c4d2c4bc4cb2946f7c8c47fa8e",
+      "caption": "Ejemplo de plegado en fase para un período en evaluación."
+    },
+    {
+      "lesson": "b21",
+      "locale": "es",
+      "asset": "academy_review/es/guide_b21.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "1c139f7cbe647d6599d2fd517180460d5524d9a20aa5b32a6e2b67eb6b1a5714",
+      "caption": "Ejemplos de cálculo; las estimaciones no garantizan la validez científica."
+    },
+    {
+      "lesson": "b01",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b01.jpg",
+      "kind": "original_cover",
+      "sha256": "d28271d01c8ae7896cfd78f6d63307e1a1e857662f2fe38458e9db5aa73b4ea9",
+      "caption": "Originales Titelbild."
+    },
+    {
+      "lesson": "b02",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b02.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "11a03e5790f9c8cd6361765ddf8b33ff08837aa900cc9e8672609e53c60d1fd5",
+      "caption": "Beispiel: Beobachter ergänzen sich zeitlich."
+    },
+    {
+      "lesson": "b03",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b03.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "5a8f916f20f9afbf310dd617fcafa4aea5ea63470502bfd0f20bf816bc016eac",
+      "caption": "Eine Magnitude entspricht einem Flussverhältnis von 2,512."
+    },
+    {
+      "lesson": "b04",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b04.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "8685063655cb41ba0ff024503f883a8ea366da347c79420c28e122d4ce5b9a0d",
+      "caption": "Beispiel: Der Code verknüpft die Beobachtung mit ihrem Urheber.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b05",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b05.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "6cd5423f044e54b4030f9f161b80533c9908e0c8a45c1a92e618e4f9b28262fb",
+      "caption": "Ausrichten, fokussieren, Ziel wählen und aufzeichnen."
+    },
+    {
+      "lesson": "b06",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b06.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "528363d783f6b1ee71fae1b246758abfcc9fc03ba6a207dbac5860ef1d552b96",
+      "caption": "Zielkarte in der Radar-Oberfläche."
+    },
+    {
+      "lesson": "b07",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b07.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "40228ba197829a24a75a5de2688f4dd9f52ccb3eb012f1fc5f3ca5c1ad967e9a",
+      "caption": "Lehrbeispiel: vier Bilder und vier Helligkeitsmessungen.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b08",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b08.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "9cd4257424e914207188dbab7ad052cffd08bb4a4d7bbf3497223ab336a007f9",
+      "caption": "Objektordner und alternativer WLAN-Zugriff."
+    },
+    {
+      "lesson": "b09",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b09.jpg",
+      "kind": "interface_crop",
+      "sha256": "0ce632b0efd76012cb10b2e9ac25e2cc3e2e9651b346bace2ea08a772d95a0b6",
+      "caption": "Schritt 1: Stern wählen und das Ziel in den Katalogen überprüfen.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b10",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b10.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "260ae3bb07d3ce2de89fa7633a4d34fbd3d82ec731d3d656a153ecce2a9c50cd",
+      "caption": "Die vorbereitete Datei wird manuell gesendet; Export ist keine Übermittlung."
+    },
+    {
+      "lesson": "b11",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b11.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "35b1d95c2ea5fb980847b43a06705a54cfe7a5906f4e63cea0a7fc9fd2dc14c4",
+      "caption": "Vier häufige Fehler und wie man sie vermeidet.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b12",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b12.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "bf585c90f715b5a2b4500ad6157b36120b6432bf4e1606214d51afdcb7466409",
+      "caption": "Übungsablauf: Planung, Aufnahme und Ergebnis."
+    },
+    {
+      "lesson": "b13",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b13.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "e1327b1f93051c1f3a658993c97476d88eb5fed561d1c619925dfa32bc6d865d",
+      "caption": "Belichtung vorher schätzen und Testaufnahme prüfen."
+    },
+    {
+      "lesson": "b14",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b14.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "e8808fd671524a6c4dd9caf904e6f544589b58314ad17ed9445344c07980fbb9",
+      "caption": "Einzelne FITS speichern und TG von Johnson V unterscheiden."
+    },
+    {
+      "lesson": "b15",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b15.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "d9e27ffad8ccca93a3ae20e6748cb39a2d46e9d574899c7010269d46802055e3",
+      "caption": "Der Modus hängt von Quelldaten und Prüfung ab."
+    },
+    {
+      "lesson": "b16",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b16.jpg",
+      "kind": "historical_example",
+      "sha256": "02129ddd50a090697182192f710d6b6e6b7320846f3c47ed2834095763a89895",
+      "caption": "Historisches W-UMa-Beispiel: Die Differenz beweist nicht die wahre Helligkeit."
+    },
+    {
+      "lesson": "b17",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b17.jpg",
+      "kind": "historical_example",
+      "sha256": "a19185a7db964cf3eab73004fe47cb1cc6db588b15db5f11be4101ac6a3ad27e",
+      "caption": "Historische W-UMa-Zahlen: 113 gelesen, 77 gemessen, 0 zulässig."
+    },
+    {
+      "lesson": "b18",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b18.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "74c998f0a74c038094b580bd2c50c599baa8f6d7a23c28934ac62ade6a952afb",
+      "caption": "Beispiel einer Lichtkurve: kleinere MAG bedeutet heller."
+    },
+    {
+      "lesson": "b19",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b19.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "5e4535b9fe55c75b059df52b261c2a0ddcd8331490d40abfd0171c6bb519151a",
+      "caption": "Filter wählen Analysepunkte aus, ohne Quelldaten zu ändern."
+    },
+    {
+      "lesson": "b20",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b20.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "7d3e787f8088d3b3f21ae2a92d4961831c1adce5e9aad1bd3d1d8d0711df23b0",
+      "caption": "Beispiel einer Phasenfaltung für eine zu prüfende Periode."
+    },
+    {
+      "lesson": "b21",
+      "locale": "de",
+      "asset": "academy_review/de/guide_b21.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "acce460ecced227546ad75e8f5f08016d507f33a0777926dc744e07871b3b486",
+      "caption": "Rechenbeispiele; Schätzungen garantieren keine wissenschaftliche Eignung."
+    },
+    {
+      "lesson": "b01",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b01.jpg",
+      "kind": "original_cover",
+      "sha256": "ee4ea9dab26c746e376290a6cdbe3a51a7ddb58adb9ed7d26353e761949549b6",
+      "caption": "Photographie de couverture originale."
+    },
+    {
+      "lesson": "b02",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b02.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "ed3fcec9dd56428755a642636398d288c27fc256695bd47fd80c84081cfd6c21",
+      "caption": "Exemple : les observateurs se complètent dans le temps."
+    },
+    {
+      "lesson": "b03",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b03.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "d2c80d59022acd1ca1a0b158e2a71ac288ca516723f8d9dfc4d6e49d788707f3",
+      "caption": "Une magnitude correspond à un rapport de flux de 2,512."
+    },
+    {
+      "lesson": "b04",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b04.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "a9c44eb638d15a9dcbf7fbe52508e7ff5a930ff9823dc388e663c360ef81db32",
+      "caption": "Exemple : le code relie une observation à son auteur.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b05",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b05.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "f0c82aa44775518a9ac8d82dcd3e528b7498f1f6547e0a640a6ac6172e5f393a",
+      "caption": "Pointage, mise au point, choix de la cible et enregistrement."
+    },
+    {
+      "lesson": "b06",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b06.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "9c43a911d58c2f2187e5ac47deb7a27cb09b356d348f7ffc96ff05ea3464dd2d",
+      "caption": "Fiche de la cible dans l’interface du Radar."
+    },
+    {
+      "lesson": "b07",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b07.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "83c02916227c09f71a0f628458d1735ac5a0c8560fc9e1d0f6731481655fca9d",
+      "caption": "Exemple : quatre images et quatre mesures de l’éclat.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b08",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b08.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "78476e8f7b3a74caaaa938d88ac249df8ad0401a1f84b9093ca90d3b8a3b8aa7",
+      "caption": "Structure du dossier de l’objet et autre accès par Wi-Fi."
+    },
+    {
+      "lesson": "b09",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b09.jpg",
+      "kind": "interface_crop",
+      "sha256": "a39de8440771b3d4b3b7e915d98ffaf9b0fc417f0e5bc78ac3bd24de73555e8e",
+      "caption": "Étape 1 : choisir l’étoile et vérifier la cible dans les catalogues.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b10",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b10.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "d6b23fef53a9e70b297af376eccc0eef571aa63fb290c9dc8528033217741e84",
+      "caption": "Le fichier préparé est envoyé manuellement ; exporter n’est pas soumettre."
+    },
+    {
+      "lesson": "b11",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b11.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "78db3be0b28827d16e0ae2867c0f0c8e403a3d97eef7c4301b0c97968e92af86",
+      "caption": "Quatre erreurs fréquentes et comment les éviter.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b12",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b12.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "5e6e9d9307482a6ef9c4529da6aaa5470d9fc3124a374103e36f4cbd153f1833",
+      "caption": "Séquence pratique : planification, acquisition et résultat."
+    },
+    {
+      "lesson": "b13",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b13.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "df610ad1fe26939f7a0c679e006c568900bfffe63d8014009d7d2728748dcf78",
+      "caption": "Exposition : estimer avant, puis vérifier une image test."
+    },
+    {
+      "lesson": "b14",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b14.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "4f4b266c98c40768c39a38c676d79fedc9b53ea17fa46e6157f8edf368d36551",
+      "caption": "Enregistrement de FITS individuels et distinction entre TG et Johnson V."
+    },
+    {
+      "lesson": "b15",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b15.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "5a0acae7264cf9909364582fa50f7d5341a1f98a06d8ed890a24162bb4ba0255",
+      "caption": "Le mode dépend des données sources et de leur validation."
+    },
+    {
+      "lesson": "b16",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b16.jpg",
+      "kind": "historical_example",
+      "sha256": "bca742579b93fc7c0fc304114f04fd409debf0433a9e5265b0da9698877b8daa",
+      "caption": "Exemple historique W UMa : l’écart ne prouve pas l’éclat réel."
+    },
+    {
+      "lesson": "b17",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b17.jpg",
+      "kind": "historical_example",
+      "sha256": "d429befb1db882200801aa61daa927c9c201952b72ef6de7da6dfab2cfd17ea6",
+      "caption": "W UMa historique : 113 lues, 77 mesurées, 0 admissible."
+    },
+    {
+      "lesson": "b18",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b18.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "7d6423a657f07441cbec52655d58fe9de0212bcfc1a5cd4ea6055d5278adb31f",
+      "caption": "Exemple de courbe : une MAG plus faible indique un astre plus brillant."
+    },
+    {
+      "lesson": "b19",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b19.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "96ac3d8662a961acc1fdef1fc0ba5d43b40e6ca993c6380dd213f27a6020bdf4",
+      "caption": "Le filtrage sélectionne des points sans modifier les données sources."
+    },
+    {
+      "lesson": "b20",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b20.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "1262d11489f2de7a988b88891d383b356337ab3f99c76a898049b1a721595c2e",
+      "caption": "Exemple de repliement en phase pour une période à vérifier."
+    },
+    {
+      "lesson": "b21",
+      "locale": "fr",
+      "asset": "academy_review/fr/guide_b21.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "daf7aa059eb0b735d58bf51fec128befa3ef8cb147b35d3fd1921cd21c22eeda",
+      "caption": "Exemples de calcul ; les estimations ne garantissent pas la validité scientifique."
+    },
+    {
+      "lesson": "b01",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b01.jpg",
+      "kind": "original_cover",
+      "sha256": "78212642452e07806d581d9309210c8cb88b3d2d431ee695392639f6f85cffa4",
+      "caption": "原创封面照片。"
+    },
+    {
+      "lesson": "b02",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b02.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "5f3b894d30b83a29f846dbbce31b87141b1438afb2fc6fb8bd6ce69754e1b4dd",
+      "caption": "示例：不同观测者在时间上相互补充。"
+    },
+    {
+      "lesson": "b03",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b03.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "e655f1cbf5301ae8a5401a20babaddeebcd7714f7ed845a6fd2163c2763a6788",
+      "caption": "相差一个星等对应约 2.512 倍的光通量比。"
+    },
+    {
+      "lesson": "b04",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b04.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "57e1bf688bee7f2b3a558e10503af2ffd7dad9e70edeb130f2b52a1dc5830ed5",
+      "caption": "示意：代码将观测记录与观测者关联起来。",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b05",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b05.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "27067afd84263d16d645a2117ee76597d04081dfd794da318ba2719f3a49ba30",
+      "caption": "指向、对焦、选择目标并开始记录。"
+    },
+    {
+      "lesson": "b06",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b06.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "f58cab69f59809f05283449eb762f6e4a1d00bb549d501534700374ad0bcb277",
+      "caption": "雷达界面的目标卡片。"
+    },
+    {
+      "lesson": "b07",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b07.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "0d2f78da611ecac159d95fa984b2a3806ede78477e3e9e1be4d34b399884e86b",
+      "caption": "教学示例：四张图像帧和四次亮度测量。",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b08",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b08.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "8422cf0f42608aad14a79d01d0cec0d2d7d084e48a19e83721a086d6a1f56f05",
+      "caption": "天体文件夹结构与通过 Wi-Fi 访问的另一种方式。"
+    },
+    {
+      "lesson": "b09",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b09.jpg",
+      "kind": "interface_crop",
+      "sha256": "1444076db1fb72ae0012ce8ad117ffc201ac1cc190d85d65c49942c631df08ce",
+      "caption": "第 1 步：选择恒星并在星表中核对目标。",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b10",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b10.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "7e779791b0af247210eda10c53acf6762b3027f280bbfacf7ade424b831d1c02",
+      "caption": "准备好的文件需手动提交；导出不等于提交。"
+    },
+    {
+      "lesson": "b11",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b11.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "764735191c8715ea3bfad81860868f710131ec590de8ed43810b0608a8888159",
+      "caption": "四种常见错误及其避免方法。",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b12",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b12.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "f1f5cc58bbef6ca89ccb09b131aa472120870b36f5d8089992b680258ea1d0b3",
+      "caption": "练习流程：规划、拍摄与结果。"
+    },
+    {
+      "lesson": "b13",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b13.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "5900cc7660d0cd4a189970b363585cf2aacc01aac5c6decd7cf2269c5639b34b",
+      "caption": "曝光：先估算，再检查测试图像。"
+    },
+    {
+      "lesson": "b14",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b14.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "2093571e1a63972446f6fcc5460473f702dcf3ed1886986799f008220b7d4525",
+      "caption": "保存独立 FITS，并区分 TG 和 Johnson V。"
+    },
+    {
+      "lesson": "b15",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b15.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "1126b008fd9049e96e81fc931a5bdfc6a0b2bb4be73abfcdb315e55b55a06c7c",
+      "caption": "模式取决于原始数据及验证结果。"
+    },
+    {
+      "lesson": "b16",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b16.jpg",
+      "kind": "historical_example",
+      "sha256": "9ec1b3da5ba73912298bba38c4f7f69ea6a985df276e0b28d8c04aefd8c58f13",
+      "caption": "W UMa 历史示例：差异不能证明真实亮度。"
+    },
+    {
+      "lesson": "b17",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b17.jpg",
+      "kind": "historical_example",
+      "sha256": "8c1f73b9f4857aa0383904c4d9c2f456d26d963938dbdcba13b9f2cc69018cdd",
+      "caption": "W UMa 历史数据：已读取 113，已测量 77，可导出 0。"
+    },
+    {
+      "lesson": "b18",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b18.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "f3f182170bab9378e78fa8b733363a355c2c5af293eedf6133aac5ad00d842ec",
+      "caption": "光变曲线示例：MAG 越小，星越亮。"
+    },
+    {
+      "lesson": "b19",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b19.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "77a028fccc19507a0152d6dba57761971a38c09fcf39af53258e69c3229ddc21",
+      "caption": "筛选只选择分析点，不改变原始数据。"
+    },
+    {
+      "lesson": "b20",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b20.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "e5ff59d2c3820959cfc40fb247431b26a60427510b132ce33bf659ece5bfbdab",
+      "caption": "按待验证周期进行相位折叠的示例。"
+    },
+    {
+      "lesson": "b21",
+      "locale": "zh",
+      "asset": "academy_review/zh/guide_b21.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "d8be4bb8da2fad3145a137e0464afde6429365b45bd7b8b500c97dcadfbad415",
+      "caption": "计算示例；估算不能保证科学适用性。"
+    },
+    {
+      "lesson": "b01",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b01.jpg",
+      "kind": "original_cover",
+      "sha256": "0996c6ad7ee8bf9e48b33eb6e2a4f7b39b035cd8849c7bc6a9d96717e1c41736",
+      "caption": "Původní titulní fotografie."
+    },
+    {
+      "lesson": "b02",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b02.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "4abf85dc820684222d594aa3d90a5b6bedb59aa6e5e84f3fffa344e10f173fe3",
+      "caption": "Příklad: pozorovatelé se v čase doplňují."
+    },
+    {
+      "lesson": "b03",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b03.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "35888161ba5ee58573cb8454797f1385303f786020fd70479281706b9b0c9b37",
+      "caption": "Rozdíl jedné magnitudy odpovídá poměru toku 2,512."
+    },
+    {
+      "lesson": "b04",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b04.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "bc66534d3e430e1662c1046f4fdb0cf6ceda74a4b680ca95ef74e3a9078ba8a1",
+      "caption": "Příklad: kód spojuje pozorování s jeho autorem.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b05",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b05.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "1ca385b5d99de085224e6a00c0eb708f9b4142301ed1e8ddc3b5758ad5276559",
+      "caption": "Zaměření, zaostření, výběr cíle a spuštění záznamu."
+    },
+    {
+      "lesson": "b06",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b06.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "fb8c02f2ab87b0d6604246d4e57453e7f1d9deb6ecd7dde3c42db3b7a377c976",
+      "caption": "Karta cíle v rozhraní Radaru."
+    },
+    {
+      "lesson": "b07",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b07.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "d6502e0c792829f359879db6b2f64fb2664f089df377e9c12b82562344d72f10",
+      "caption": "Výukový příklad: čtyři snímky a čtyři měření jasnosti.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b08",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b08.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "f235097cf97a381a74c2b8c06e3822b5c78710693344920d709c333ebe396cbd",
+      "caption": "Struktura složky objektu a alternativní přístup přes Wi-Fi."
+    },
+    {
+      "lesson": "b09",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b09.jpg",
+      "kind": "interface_crop",
+      "sha256": "ad73400a714815de9fe62dcc32ba811aebb75486005387efe6fabbb1d3933aa3",
+      "caption": "Krok 1: Vyberte hvězdu a ověřte cíl v katalozích.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b10",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b10.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "6ca8c756ed1826e750496d798661ae05c14a4973fff4ceed9051748d7680a988",
+      "caption": "Připravený soubor se odesílá ručně; export není odeslání."
+    },
+    {
+      "lesson": "b11",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b11.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "918c825887cacdfa6070678fc4f688f6c1aa66444b16a3ca0c083991abfca6b2",
+      "caption": "Čtyři časté chyby a jak jim předejít.",
+      "review": "owner_feedback_accepted_2026-12-30"
+    },
+    {
+      "lesson": "b12",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b12.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "72c432d39e445d064fca50ff440d03d548d8dfa384b8588e46c60f51239c09fa",
+      "caption": "Praktický postup: plán, snímání a výsledek."
+    },
+    {
+      "lesson": "b13",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b13.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "b906cd05c4935ec7ec176906ba00f1afa6f445b3f390addd6ec79d8ac277519f",
+      "caption": "Expozice: předem odhadnout a ověřit zkušebním snímkem."
+    },
+    {
+      "lesson": "b14",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b14.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "71710f8e691d482e210dd63fb4ac3424e5978ba91d206eae82d08decd18354f2",
+      "caption": "Uložení jednotlivých FITS a rozdíl mezi TG a Johnson V."
+    },
+    {
+      "lesson": "b15",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b15.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "6d05df8878106a7fc995c84b43ef831db3ac07a3e19deaa99df888c766834467",
+      "caption": "Režim závisí na zdrojových datech a výsledku ověření."
+    },
+    {
+      "lesson": "b16",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b16.jpg",
+      "kind": "historical_example",
+      "sha256": "482d3e05f09d9e49843802301fe60bf85ec8ede65d0742a49899982efd7411f2",
+      "caption": "Historický příklad W UMa: rozdíl nedokazuje skutečnou jasnost."
+    },
+    {
+      "lesson": "b17",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b17.jpg",
+      "kind": "historical_example",
+      "sha256": "09ec554a6af0773564e00dd384bb94077a576e0f8f5f7efffe17c460fe0ece72",
+      "caption": "Historické počty W UMa: 113 načteno, 77 změřeno, 0 přípustných."
+    },
+    {
+      "lesson": "b18",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b18.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "8c8cf70537f7181472c656c756c44ab50276b7aeca636a7c3f39193de91ae23e",
+      "caption": "Příklad světelné křivky: menší MAG znamená jasnější hvězdu."
+    },
+    {
+      "lesson": "b19",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b19.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "a7e8a3e2e45139d3a839be79668cbe4c25cc87bdeda171e46dd1080082172124",
+      "caption": "Filtr vybírá body k analýze, nemění zdrojová data."
+    },
+    {
+      "lesson": "b20",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b20.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "8cb98a1d1717df75314da8c76f46acb20ebee1780a6454d7b40304240d401b84",
+      "caption": "Příklad fázového složení měření pro ověřovanou periodu."
+    },
+    {
+      "lesson": "b21",
+      "locale": "cs",
+      "asset": "academy_review/cs/guide_b21.jpg",
+      "kind": "teaching_diagram",
+      "sha256": "222cbba97234df1019273e2a911b79019c760a347794fa78309d4c5a81e4f01c",
+      "caption": "Příklady výpočtů; odhady nezaručují vědeckou použitelnost."
+    },
+    {
+      "lesson": "g01",
+      "locale": "ru",
+      "asset": "academy_review/ru/graph_slide_1.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "704692a84413bc502468cad2e1628d44b281a2eb00a34a9fdf21131cdd8e8e07",
+      "caption": ""
+    },
+    {
+      "lesson": "g02",
+      "locale": "ru",
+      "asset": "academy_review/ru/graph_slide_2.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "0072a6fcc8cdbf475ed4f6c68d2202c3ea0af1483f5aa76a85f8eae42980dc01",
+      "caption": ""
+    },
+    {
+      "lesson": "g03",
+      "locale": "ru",
+      "asset": "academy_review/ru/graph_slide_3.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "3d2771fdac95024673a353c6dd99ec042a378a600f3b02d34fddaef2fce6c04d",
+      "caption": ""
+    },
+    {
+      "lesson": "g04",
+      "locale": "ru",
+      "asset": "academy_review/ru/graph_slide_4.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "13e0a72dec3386c6b1ad4e8168b226c03cc61b96c8af6f581025bcdbe8fbad01",
+      "caption": ""
+    },
+    {
+      "lesson": "g05",
+      "locale": "ru",
+      "asset": "academy_review/ru/graph_slide_5.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "90b4026e24537e089a66c33557f6abd553e5d3b9c4e38c157a0b8e225c60a2e6",
+      "caption": ""
+    },
+    {
+      "lesson": "g06",
+      "locale": "ru",
+      "asset": "academy_review/ru/graph_slide_6.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "6568fe5a434e634054cbb3cf0501e571f606b28f966605a4ef41827cdcb249fa",
+      "caption": ""
+    },
+    {
+      "lesson": "g07",
+      "locale": "ru",
+      "asset": "academy_review/ru/graph_slide_7.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "41f93a29cbda2a0be4da5af576269eed0b242169c8764907c01ba34da8fdf6fe",
+      "caption": ""
+    },
+    {
+      "lesson": "g08",
+      "locale": "ru",
+      "asset": "academy_review/ru/graph_slide_8.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "63f699cbe81ef8c73f10ae731925928fac5abd239e5cf5066d8b05884aec3e23",
+      "caption": ""
+    },
+    {
+      "lesson": "g01",
+      "locale": "en",
+      "asset": "academy_review/en/graph_slide_1.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "f10766e55f77ca1e169876bae63ceb9a327d265f5b86e6f98646b3fa0c28f34b",
+      "caption": ""
+    },
+    {
+      "lesson": "g02",
+      "locale": "en",
+      "asset": "academy_review/en/graph_slide_2.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "226bccc246a673dca55b9a40de02b042d2af1b96af0d85c76410731fbef8679d",
+      "caption": ""
+    },
+    {
+      "lesson": "g03",
+      "locale": "en",
+      "asset": "academy_review/en/graph_slide_3.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "765c3ecbe8a92b4ff3983b3aa456004c96d658030cbd5d6ab2958e35374d3bc5",
+      "caption": ""
+    },
+    {
+      "lesson": "g04",
+      "locale": "en",
+      "asset": "academy_review/en/graph_slide_4.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "c280972185880db130c8309247044208c7f60a8e0d949781d46a937052d16c46",
+      "caption": ""
+    },
+    {
+      "lesson": "g05",
+      "locale": "en",
+      "asset": "academy_review/en/graph_slide_5.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "9ea3b7843b9db9f69483a899b7aa45802cb211a72bf2b448a4b9bf1d56ec3dd5",
+      "caption": ""
+    },
+    {
+      "lesson": "g06",
+      "locale": "en",
+      "asset": "academy_review/en/graph_slide_6.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "a95e97a294335b912d965429e38be50cee6de6f9e23e68881150c9641e3a47e9",
+      "caption": ""
+    },
+    {
+      "lesson": "g07",
+      "locale": "en",
+      "asset": "academy_review/en/graph_slide_7.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "a616be32c21bf7ad774d789cb4f9230fe6a3f61b9f5d6e87052da49291d95710",
+      "caption": ""
+    },
+    {
+      "lesson": "g08",
+      "locale": "en",
+      "asset": "academy_review/en/graph_slide_8.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "e618099864798dd9deb075d28fa47e39116d4711bf134278ea6a42714b759b11",
+      "caption": ""
+    },
+    {
+      "lesson": "g01",
+      "locale": "es",
+      "asset": "academy_review/es/graph_slide_1.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "8728b64814e8e4c1b4ab18be8e761e1e69635a9513a3bfdc02fb493735ded292",
+      "caption": ""
+    },
+    {
+      "lesson": "g02",
+      "locale": "es",
+      "asset": "academy_review/es/graph_slide_2.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "02d26d6bf776f0ddf1c5f4036efd5edf05b61b41c1d3946dde1dfc9ddd32a3b9",
+      "caption": ""
+    },
+    {
+      "lesson": "g03",
+      "locale": "es",
+      "asset": "academy_review/es/graph_slide_3.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "8de2a29e282deb071eb03e5672439da79f35e53d7d7664d86afae6d68ba8456c",
+      "caption": ""
+    },
+    {
+      "lesson": "g04",
+      "locale": "es",
+      "asset": "academy_review/es/graph_slide_4.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "696cebee9540a5351a1328a8d30ef0f2fb01e92e2abf9a12c85b6f8f800185dd",
+      "caption": ""
+    },
+    {
+      "lesson": "g05",
+      "locale": "es",
+      "asset": "academy_review/es/graph_slide_5.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "81a59d23dae0382d3b9dbf536d7c6a90f436d5a66e3a62d83785240603fdfd2e",
+      "caption": ""
+    },
+    {
+      "lesson": "g06",
+      "locale": "es",
+      "asset": "academy_review/es/graph_slide_6.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "713b19712fd6247e26ff047e27fa34251cbbc84351b29add94ff7b8e63f81508",
+      "caption": ""
+    },
+    {
+      "lesson": "g07",
+      "locale": "es",
+      "asset": "academy_review/es/graph_slide_7.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "50ecde61c3e3b55fe0a9711293840d93319a210e03eff99e9be1443244dfbd91",
+      "caption": ""
+    },
+    {
+      "lesson": "g08",
+      "locale": "es",
+      "asset": "academy_review/es/graph_slide_8.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "dd1a96a15af1c1df9b69943799ce25a5e739c6d0755ab1a2814608bf173351c9",
+      "caption": ""
+    },
+    {
+      "lesson": "g01",
+      "locale": "de",
+      "asset": "academy_review/de/graph_slide_1.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "fb06b86469cde3e1d66d1ac45390dd93d556e90d323a1c8190d6fa1535ff5576",
+      "caption": ""
+    },
+    {
+      "lesson": "g02",
+      "locale": "de",
+      "asset": "academy_review/de/graph_slide_2.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "45b19588327fad027546c9a0f6b5fffe015eb46a8663989b09828862c95f424d",
+      "caption": ""
+    },
+    {
+      "lesson": "g03",
+      "locale": "de",
+      "asset": "academy_review/de/graph_slide_3.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "60b55486188ff3dfd5cc8693876cd6dec56c1a2a2a4f7013e87680261a8a1732",
+      "caption": ""
+    },
+    {
+      "lesson": "g04",
+      "locale": "de",
+      "asset": "academy_review/de/graph_slide_4.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "1fdb47e96e4fa94384cf0cab93ebb602214caa166a8d075828b50578365cb93e",
+      "caption": ""
+    },
+    {
+      "lesson": "g05",
+      "locale": "de",
+      "asset": "academy_review/de/graph_slide_5.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "7a43678d57a8bee5b56c05131198d97e87c3617a9ec73f8b0430ef38a70f6cfa",
+      "caption": ""
+    },
+    {
+      "lesson": "g06",
+      "locale": "de",
+      "asset": "academy_review/de/graph_slide_6.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "b1dbcc51396dadddce818bd7d7698dba87b8acab8d06ee2a21f5ff6b12aaa438",
+      "caption": ""
+    },
+    {
+      "lesson": "g07",
+      "locale": "de",
+      "asset": "academy_review/de/graph_slide_7.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "bebb13cd8b7d8ad4bbb4d5106b37098692ca6e546b3119c5b18eb63e0acc7552",
+      "caption": ""
+    },
+    {
+      "lesson": "g08",
+      "locale": "de",
+      "asset": "academy_review/de/graph_slide_8.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "efc913b5c09e57df2b5ab49ea431520e966e1bdca20f3b2f77063679359492cf",
+      "caption": ""
+    },
+    {
+      "lesson": "g01",
+      "locale": "fr",
+      "asset": "academy_review/fr/graph_slide_1.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "795e8b826ba6d5793b5cf75bac326832d0c1fbc4ed04b8c2850827b98abc4331",
+      "caption": ""
+    },
+    {
+      "lesson": "g02",
+      "locale": "fr",
+      "asset": "academy_review/fr/graph_slide_2.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "d104a56ee3c6e34611826c326d60d02cb9c1ad22080c0f06105189682b9dfd4c",
+      "caption": ""
+    },
+    {
+      "lesson": "g03",
+      "locale": "fr",
+      "asset": "academy_review/fr/graph_slide_3.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "50ea78d7e66af52bb42456321d5cfca1e72b36edf071396c3bf8a269cd409370",
+      "caption": ""
+    },
+    {
+      "lesson": "g04",
+      "locale": "fr",
+      "asset": "academy_review/fr/graph_slide_4.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "8916f4f028b2ebb132260891125ea6ac8a916ee66ef98efd8d256ec3aac71a80",
+      "caption": ""
+    },
+    {
+      "lesson": "g05",
+      "locale": "fr",
+      "asset": "academy_review/fr/graph_slide_5.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "ff230f0d75ab40a75d895edb1de026a557582c07a9bbe4966b37583624b88280",
+      "caption": ""
+    },
+    {
+      "lesson": "g06",
+      "locale": "fr",
+      "asset": "academy_review/fr/graph_slide_6.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "13ad72b375d9a19e8b5c19b4cf31d1723fa73264ad944fe583a292d8acd4dbc7",
+      "caption": ""
+    },
+    {
+      "lesson": "g07",
+      "locale": "fr",
+      "asset": "academy_review/fr/graph_slide_7.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "eac600e76aec1ae56fbf1a5c43938eed171b46cade39a019245319b6ced1cc4c",
+      "caption": ""
+    },
+    {
+      "lesson": "g08",
+      "locale": "fr",
+      "asset": "academy_review/fr/graph_slide_8.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "5425a9fc9191b4e996e7d2ac0e4628ab81408c31c8f9dc095282e922a4664bce",
+      "caption": ""
+    },
+    {
+      "lesson": "g01",
+      "locale": "zh",
+      "asset": "academy_review/zh/graph_slide_1.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "a09fd4d07843c22e7021bf912ff2476de3e290fd0d9cf76388d2c992a1b7b7fa",
+      "caption": ""
+    },
+    {
+      "lesson": "g02",
+      "locale": "zh",
+      "asset": "academy_review/zh/graph_slide_2.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "06e6ac3fae0ebaee9ae852afe0faf5e84a6ad2f88ecf2120df7c0ac8e27b531b",
+      "caption": ""
+    },
+    {
+      "lesson": "g03",
+      "locale": "zh",
+      "asset": "academy_review/zh/graph_slide_3.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "86a09ba7a7d7af9d06f921d7a4f96ba50f0c459c0013031ae95c7799801aef18",
+      "caption": ""
+    },
+    {
+      "lesson": "g04",
+      "locale": "zh",
+      "asset": "academy_review/zh/graph_slide_4.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "76cb57e4fb2baae05da0497f54682a5c3d243ebcee60b071f7e44b10a8fcf94f",
+      "caption": ""
+    },
+    {
+      "lesson": "g05",
+      "locale": "zh",
+      "asset": "academy_review/zh/graph_slide_5.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "0ea60710d51027ebc55ce35f5dd3ec4a004ebe71d267eb822e886e2fcdcb4ec3",
+      "caption": ""
+    },
+    {
+      "lesson": "g06",
+      "locale": "zh",
+      "asset": "academy_review/zh/graph_slide_6.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "49177ea6b9903b05b271279987075ea7452166a8925fff74581fd08e434d3ac9",
+      "caption": ""
+    },
+    {
+      "lesson": "g07",
+      "locale": "zh",
+      "asset": "academy_review/zh/graph_slide_7.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "d408c79c50387627d9ead296cd12583b074472f7e475ee27401d0c2df9f21705",
+      "caption": ""
+    },
+    {
+      "lesson": "g08",
+      "locale": "zh",
+      "asset": "academy_review/zh/graph_slide_8.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "d3f59a2be0b7ed26bc94e36a5c27b8335c0abbc48418e70eba33ddf3aa5112ae",
+      "caption": ""
+    },
+    {
+      "lesson": "g01",
+      "locale": "cs",
+      "asset": "academy_review/cs/graph_slide_1.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "40ba4cc355d44a9da413768fe12753a301c402f46ce047167ab04f2b3ebb4405",
+      "caption": ""
+    },
+    {
+      "lesson": "g02",
+      "locale": "cs",
+      "asset": "academy_review/cs/graph_slide_2.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "136ef979f46ab72e462e8855d43293782b79be0356e76e58dec205122d224b46",
+      "caption": ""
+    },
+    {
+      "lesson": "g03",
+      "locale": "cs",
+      "asset": "academy_review/cs/graph_slide_3.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "cbfe2e31dd13138513a146935d5793c4c1171f1a2c2607739edd5118937c1b20",
+      "caption": ""
+    },
+    {
+      "lesson": "g04",
+      "locale": "cs",
+      "asset": "academy_review/cs/graph_slide_4.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "b38d12e46c32f0e8c3b1e7f136819ba9a171990097d39a94b38f3767ee110861",
+      "caption": ""
+    },
+    {
+      "lesson": "g05",
+      "locale": "cs",
+      "asset": "academy_review/cs/graph_slide_5.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "27d70ba264e6745bbdadbf0a2958adf454a5ae7a21a5d23347b32a1ebdef81c5",
+      "caption": ""
+    },
+    {
+      "lesson": "g06",
+      "locale": "cs",
+      "asset": "academy_review/cs/graph_slide_6.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "a2d9d151fe37b4cfeff88bdf04391d86520c0035ed7dd9898bee8595f7b75cd2",
+      "caption": ""
+    },
+    {
+      "lesson": "g07",
+      "locale": "cs",
+      "asset": "academy_review/cs/graph_slide_7.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "40b2b036aa5e60adc26dc92e5e2c4b53453c17e30ae7866d850198db8eb2f787",
+      "caption": ""
+    },
+    {
+      "lesson": "g08",
+      "locale": "cs",
+      "asset": "academy_review/cs/graph_slide_8.png",
+      "kind": "illustrative_scientific_plot",
+      "sha256": "9e77980bf8e9157115786cfe53ef8d4d22245257f6c18bd57ff3349c7ff5a11f",
+      "caption": ""
+    }
+  ],
+  "acceptance": "Russian complete material accepted 2026-12-30 14:04 MSK; slides 3, 4, 7, 9 and 11 updated in seven languages; Tamazight uses English fallback."
+}

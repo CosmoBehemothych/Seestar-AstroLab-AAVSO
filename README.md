@@ -1,180 +1,204 @@
-# 🔭 Seestar AstroLab AAVSO (`v1.5.0`)
+# 🔭 Seestar AstroLab AAVSO (`v1.6.0`)
 
 [![Build Status](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/actions/workflows/build.yml)
 [![GitHub release](https://img.shields.io/github/v/release/CosmoBehemothych/Seestar-AstroLab-AAVSO?color=38bdf8&style=flat-square)](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24402803-007ec6?style=flat-square)](https://doi.org/10.5281/zenodo.24402803)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20Installer-0078D6?style=flat-square)](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/latest)
-[![Languages](https://img.shields.io/badge/Languages-8%20(EN%20%7C%20RU%20%7C%20ES%20%7C%20DE%20%7C%20FR%20%7C%20ZH%20%7C%20CS%20%7C%20BER)-10b981?style=flat-square)](#-languages--feedback)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square)](#-getting-started-in-3-simple-steps)
+[![Languages](https://img.shields.io/badge/Languages-8-10b981?style=flat-square)](#-languages--feedback)
 
-> **Turn your ZWO Seestar (`S30`, `S30PRO`, `S50`, `S50PRO`) into a full-featured stellar photometry laboratory: analyze variable stars with built-in mathematical tools, filter out corrupted or saturated frames, and export verified [AAVSO WebObs](https://www.aavso.org/webobs) reports in 15 seconds.**  
-> **Important:** We **do NOT send photos or telescope images** — only brightness measurements (small CSV numbers) are submitted to the [AAVSO International Database (AID)](https://www.aavso.org/aavso-international-database-aid).
+> **Turn your ZWO Seestar into a stellar photometry laboratory.** Plan observations, measure raw FITS or inspect per-frame CSV, compare light curves and prepare scientifically eligible [AAVSO Extended](https://www.aavso.org/aavso-extended-file-format) reports, all in one guided workspace.
+>
+> **Scientific data first.** AstroLab prepares files locally; you decide whether to upload them through WebObs. Neither a saved file nor a journal entry proves AAVSO acceptance.
 
-**[⬇️ Download Latest Release (`v1.5.0` — Windows Installer)](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.5.0)** • **[🛡️ Verify SHA-256 (`VERIFY.txt`)](VERIFY.txt)** • **[🇷🇺 Русская версия ниже](#-русская-версия-russian)**
-
----
-
-## 🎬 Quick Demo: Photometry Lab, Live Radar & AAVSO Conversion
-
-![Seestar AstroLab Interface Demo](screenshots/seestar_conversion_demo.gif)
+**[⬇️ v1.6.0 release and installer](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.6.0)** · **[🛡️ Verify SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/SHA256SUMS.txt)** · **[🇷🇺 Русская версия ниже](#-русская-версия-russian)**
 
 ---
 
-## 🔬 Built-In Stellar Photometry Laboratory (`v1.5.0`)
+## 🎬 Quick Demo: Photometry Lab, Target Radar & AAVSO Conversion
 
-In **`v1.5.0`**, Seestar AstroLab works both as a **standalone scientific photometry lab (`📤 Export to AAVSO` ↔ `🔬 Lab Only`, 1,000-star offline radar)** and as a **verified AAVSO converter** where you can inspect, clean, and mathematically analyze light curves before submitting data:
+**v1.6.0 in action.** A silent, 20-second recording of the actual updated application interface: from Home and Target Radar to source selection, quality review, light curves and learning. The walkthrough uses an explicitly synthetic demonstration CSV series; no observations were submitted to AAVSO.
 
-* **Lomb–Scargle Periodogram & Phase Folding (`φ ∈ [0, 2]`):** Automatically detects pulsation and orbital periods, displays periodogram confidence, and folds your observations together with up to **3,000** recent [AAVSO AID](https://www.aavso.org/aavso-international-database-aid) points into a clean phase curve.
-* **Box Least Squares (BLS) Transit & Eclipse Search:** Scans light curves for periodic dips caused by exoplanet transits or eclipsing binaries and computes `T_min`, duration, and depth.
-* **Automatic Curve Diagnostics & Mathematical Audit Protocol:** Calculates amplitude (`Δm`), `RMS`, robust dispersion (`σ MAD`), skewness, and mid-transit JD, and lets you open or copy the step-by-step calculation protocol.
-* **Clean Other Observers' Data During Analysis (`>3σ MAD` & Band Filters):** Inside the Light Curve Lab, you can apply the **`>3σ MAD`** outlier filter, time-averaging (binning), and photometric band filters (`TG`, `V`, `CV`, `B`, `R`, `Vis.`) not only to your own frames, but also to **other observers' AAVSO AID measurements** on the chart — removing stray points before computing periods and amplitudes.
+![Seestar AstroLab v1.6.0 — actual guided photometry workflow](screenshots/v160_conversion_demo.gif)
 
----
+The recording is made from the same v1.6.0 application source used for the Windows candidate, rather than a design mockup. The calendar-dependent winter artwork is shown in this December recording.
 
-## 🛡️ Data Quality, Anti-Saturation & `>3σ MAD` Protection
+## ✨ What's new in v1.6.0
 
-Uploading raw `Magnitude_*.csv` files directly to AAVSO WebObs risks submitting overexposed frames, stray satellite trails, wrong targets, or duplicate nights. Seestar AstroLab protects both you and the AAVSO database:
+- **One coherent workspace:** Home, Target Radar, a five-step observation flow, Light Curve Lab, My Observations, lessons and Settings.
+- **Advanced tools are always available:** the separate interface-detail toggle is gone. Open PRO FITS directly, or select a FITS folder in the source-files step alongside per-frame CSV. The guided workflow still distinguishes Export to AAVSO, Lab-only and FITS photometry; a loaded source is preserved until the user accepts a replacement. The Target step now offers a confirmed clear-current-session action without resetting the observer profile or saved observation history. Scientific export requirements remain unchanged.
+- **Seestar folder via Wi-Fi (Windows):** save the telescope’s local IP in Settings. When its `MyWorks` share is reachable, the Wi-Fi source button becomes available alongside the ordinary local-folder selector. Browse and choose the observation directory in the Windows picker; no manual USB-C copy is required. Local files and USB-C remain supported.
+- **Catalogue selection:** distinguish the target, comparison (C) and independent check (K) stars. Select a candidate in the catalogue table and inspect it on the actual frame, replace a star and review recalculated results.
+- **One measurement review:** a clear summary of frames read, measured, rejected/unmeasured and eligible, followed by individual frame reasons; inspect the precise frame without duplicating summary cards.
+- **Scientific safeguards:** verified identity and calibration, separate photometric bands, honest uncertainty, upper limits not treated as exact magnitudes, and safeguards against invalid or saturated measurements.
+- **Winter edition:** a restrained seasonal presentation from December 1 through January 15, with snow on all five observation steps and a one-time New Year greeting only when local midnight is actually observed in the running app. The seasonal display is automatic and respects the operating system's reduced-motion preference. No scientific calculation or observation is changed.
 
-1. **✂ Automatic `>3σ MAD` Outlier Check Before Conversion (ON by Default)**:
-   - Before exporting your CSV, the converter computes the session **median** and robust dispersion (`σ = 1.4826 × MAD`). Unlike a standard mean, a single bad frame (satellite/aircraft trail, passing cloud, tracking slip, or cosmic ray) cannot skew the threshold — outliers beyond `max(0.06 mag, 3 × σ)` are automatically filtered out. A built-in **`?`** guide explains when to keep it active and when to turn it off (for example, during rapid flares or novae).
-2. **🛡️ Calibration Guard (4-Layer Pre-Export Check + Per-Frame Recalibration)**:
-   - **Zero-Point Shift (`> 0.40 mag`)**: Compares your session median against AAVSO reference observations to catch wrong comparison stars or calibration drift.
-   - **Sensor Saturation Risk (`mag_p05 < base_10s(model) + 2.5·log10(EXP / 10)`)**: Evaluates the **brightest 5th percentile** of frames against the selected Seestar model's linearity limit (`S30: 6.4m`, `S30+: 6.2m`, `S30PRO: 7.7m`, `S50: 7.0m`, `S50PRO: 6.8m` at `10s` — empirically calibrated on real S30 Pro FITS) scaled by exposure `EXP`, catching saturation at maximum light.
-   - **Sparse Reference Stars (`RefStars < 3`)**: Warns when fewer than 3 comparison stars were available in Seestar's ensemble.
-   - When triggered, export is soft-locked until you inspect the curve in the Light Curve Lab or confirm a genuine outburst.
-3. **Duplicate & Multi-Night Overwrite Protection**:
-   - Compares every frame's `JD_Mid` against your local `Converted_Photometry_Storage/` archive and strips already-submitted nights or duplicate timestamps.
-4. **Canonical `STARID` & Coordinate Verification (`RA` / `Dec`)**:
-   - Normalizes constellation names via **[CDS SIMBAD](https://simbad.cds.unistra.fr/simbad/)** and **[AAVSO VSX](https://www.aavso.org/vsx/)** (`SZ Lyncis` → `SZ Lyn`) and blocks conversion if coordinates differ by `> 0.05°`.
-5. **Horizon Altitude (`Alt < 20°` / `Airmass > 2.9`) & Per-Row `MERR` Quality Control**:
-   - Automatically rejects invalid rows (`MERR ≥ 1.00m`, `≤ 0`, or `NaN`), warns on noisy frames (`> 0.25m`), and checks horizon altitude with automatic city-timezone verification.
-6. **Strict Scientific Honesty (`KNAME=na`, `KMAG=na`)**:
-   - Sets `CNAME=ENSEMBLE`, `CMAG=na`, `KNAME=na`, `KMAG=na`, exact `JD_Mid`, and `NOTES ≤ 150` chars.
+- **More reliable catalogue access:** direct desktop HTTPS requests to AAVSO VSX and SIMBAD, independent availability indicators, and honest partial/cached results.
+- **FITS viewer and chart refinements:** synchronized image, annotations and frame index; click or drag horizontally on the linked chart to select a frame from the current series; bounded presentation-only stabilization; readable responsive check-star stability graph. Photometric measurements and export thresholds are not changed by display stabilization.
+- **Observing conditions at a glance:** weather and lunar information on Home, without digging into Settings. Forecast and catalogue availability are shown separately.
 
 ---
+
+## 🔬 Built-In Stellar Photometry Laboratory
+
+| Tool | Purpose |
+| :--- | :--- |
+| Time and phase curves | Compare current, archived and other observers' points; select the visible sources and photometric series before analysis. Standard, differential and unknown-scale measurements are not silently mixed. |
+| Weighted Lomb–Scargle | Estimate candidate periods and evaluate statistical significance when the input supports it; a candidate is not a confirmed period. |
+| Phase folding | Examine the selected candidate, catalogue period or double period; keep different bands and incompatible measurement/time series separate. |
+| Transit/eclipse diagnostics | Inspect individual dips and their timing, shape and depth; this is not a periodic BLS transit detector. |
+| Diagnostics and audit | Review amplitude, dispersion, uncertainty, sample coverage and calculation details. Limits are not exact measurements. |
+| PRO FITS | Aperture photometry on raw frames, catalogue star selection, frame view, tracking, and individual measurement quality evidence. |
+
+## 🛡️ Data Quality, Anti-Saturation & Robust Statistics
+
+1. **Identity:** aliases such as `W Ursae Majoris` and `W UMa` identify the same object only when supported by catalogue evidence. A manually selected or unverified object is not automatically a verified catalogue match.
+2. **Photometry and calibration:** distinguish native green-channel TG from calibrated V. A catalogue magnitude is a reference, not a measured instrumental value. Comparison and independent check-star provenance must be respected.
+3. **Saturation:** saturated frames cannot recover a reliable brightness. The scientific export quality gate excludes saturated or otherwise unsuitable measurements; a plotted point is not necessarily suitable for AAVSO.
+4. **Uncertainty:** invalid or unsupported measurement uncertainty is not invented. Instrument gain/check-star evidence, frame quality, calibration and target identification matter.
+5. **Robust statistics:** MAD-based screening helps identify anomalous frames. Real flares/eclipses require scientific judgement; a filtered chart is not permission to submit poor-quality observations.
+6. **Archive and export:** local conversion and actual WebObs submission are separate events; journal statuses are based on local action/user confirmation. Verify the file before uploading and do not duplicate observations.
 
 ## 📡 Live AAVSO Target Radar & Personal Analytics
 
-* **Always Live — Even Without an API Key:** Out of the box (with no key required), the Target Radar combines a curated core list with **live urgent campaigns fetched automatically from public AAVSO Alert Notices**. Entering a free personal **[AAVSO Target Tool API](https://targettool.aavso.org/TargetTool/api)** key in **⚙️ Settings** expands the radar to the **full live AAVSO catalog (3,000+ active targets)**.
-* **Smart Visibility Filtering:** Filters targets by your city's latitude (`|lat - dec| ≤ 70°`, `maxAlt ≥ 20°` in both Northern and Southern hemispheres), balcony azimuth (`N/S/E/W`), telescope magnitude limits, and real-time Sky Clarity ([Open-Meteo](https://open-meteo.com/)) & Moon conditions ([USNO](https://aa.usno.navy.mil/data/api)).
-* **📓 My Observations (Sessions & By Star):** Track every converted session in a chronological log or switch to the **By Star** view to inspect total observing time, frames, and filters per target and jump straight into the Light Curve Lab.
+- Plan targets using observatory location, horizon, direction, telescope and observing conditions. The offline core list keeps planning available without a personal Target Tool API key.
+- Public alerts and optional [AAVSO Target Tool API](https://targettool.aavso.org/TargetTool/api) expand the radar where available. Cached observations/campaigns and live responses have distinct statuses. A failed service must not be presented as current data.
+- My Observations organizes local history by session and star. The separate submission journal distinguishes prepared files from user-reported transmission.
+- The optional AID history token serves a separate observation-history API; it is not the Target Tool key and is not required simply to save a report.
 
 ---
 
 ## 🚀 Getting Started in 3 Simple Steps
 
-1. **⬇️ Download** **`Seestar_AstroLab_Setup_v1.5.0.exe`** (Windows Installer) and **`SHA256SUMS.txt`** from [GitHub Releases (`v1.5.0`)](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.5.0). *(Standalone Windows Installer only — no Python required.)*
-2. **▶️ Install & Launch** the app.
-3. **🟢 Click `🚀 Getting Started`** in the top bar for a built-in **21-slide visual guide** (plus an **8-slide guide on How to Read Light Curves**) in all **8 languages**.
+1. When available, download the matching Windows installer and checksum from the [v1.6.0 release](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.6.0). Verify SHA-256 and keep a backup of your observations before upgrading. No separate Python installation is required.
+2. Install over the familiar AstroLab path, choose your language, and launch the app. Follow the nine-step first-run guide. Advanced PRO FITS tools are already visible; choose the appropriate scientific mode for your observations.
+3. Open **New Observation**: choose a star → load files → review quality → examine the curve → prepare export. The **Help and Learning** section contains the updated 21-part Getting Started guide and 8-part How to Read Light Curves guide.
 
----
+### Connect Seestar over Wi-Fi (optional)
+
+1. Put your Windows computer and telescope on the same local network. In the Seestar app, find the telescope’s local IP under Wi-Fi / Station Mode and save it under **Settings → Seestar · Wi-Fi connection** in AstroLab.
+2. In the source-files step, **Seestar folder via Wi-Fi** remains unavailable until the application verifies the telescope’s `MyWorks` network share. Select it to open the Windows folder picker at the verified share; pick the required observation folder for CSV or FITS.
+3. AstroLab reads the selected source without editing or controlling the telescope. If the share is unavailable, you can still choose an ordinary local folder or copy files via USB-C. Wi-Fi access does not bypass scientific quality checks or submit data to AAVSO.
 
 ## 📦 Versions & Download
 
-| Version | Status | Download Link | Highlights |
-| :--- | :--- | :--- | :--- |
-| **`v1.5.0`** | ✨ **Latest Stable** | [GitHub Releases (`v1.5.0`)](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.5.0) | **Export ↔ Lab Only mode switch** with Quality Gate, **1,000-star offline radar** (246 core + 754 SIMBAD TAP), weighted Lomb–Scargle (`1/MERR²`, **Baluev FAP**, `×2 P`), **`JD → HJD` heliocentric `O − C`**, **`SNR`**, **Bouguer** airmass check, offline toast alerts, `refData:` CSV guard, and token-authenticated localhost RPC |
-| **`v1.4.0`** | 📦 **Previous Stable** | [GitHub Releases (`v1.4.0`)](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.4.0) | **Built-in Photometry Lab** (Lomb–Scargle, BLS, Phase Folding, Mathematical Audit Protocol), **`>3σ MAD` outlier filtering** (before export & on AAVSO AID charts), **🛡️ Calibration Guard** (zero-point, saturation & `RefStars < 3`), live AAVSO Alert Notices + Target Tool API Radar, and **2-tab My Observations** (`Sessions` + `By Star`) |
-| **`v1.3.5`** | 📦 **Previous Release** | [GitHub Releases (`v1.3.5`)](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.3.5) | Live AAVSO Target Tool API v1.0.0 integration, extended target dossier, and performance improvements |
-| **`v1.3.1`** | 📦 **Previous Release** | [GitHub Releases (`v1.3.1`)](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.3.1) | Standalone Windows Installer + `SHA256SUMS.txt` & `VERIFY.txt`, per-row `MERR` control, horizon altitude check (`Alt < 20°`), symmetric Northern & Southern Hemisphere filtering |
-
----
+| Version | Status | Highlights |
+| :--- | :--- | :--- |
+| **[v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.6.0)** | Stable release target; check release page for availability | Guided workspace, always-visible PRO tools, Wi-Fi source, raw FITS catalogue C/K, frame-level review, improved data validation, seasonal interface. |
+| [v1.5.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.5.0) | Previous stable | Standalone laboratory, radar, CSV workflow and scientific controls. |
+| [v1.4.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.4.0) | Previous public | Light-curve diagnostics and calibration warnings. |
+| [v1.3.5](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.3.5) | Previous public | Target Tool integration. |
+| [v1.3.1](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.3.1) | Previous public | Standalone Windows installer and quality checks. |
 
 ## 🔐 Security, Verification & Reproducible Builds
 
-* **Transparent CI Builds & Checksums:** Every release installer is built from public MIT-licensed source code on GitHub-hosted Windows runners ([`.github/workflows/build.yml`](.github/workflows/build.yml)) and published with `SHA256SUMS.txt` and [`VERIFY.txt`](VERIFY.txt).
-* **Build from Source & Docs:** See [`BUILD.md`](BUILD.md), [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
-* **Academic Citation (Zenodo DOI):** Cite all versions via **[`10.5281/zenodo.24402803`](https://doi.org/10.5281/zenodo.24402803)** ([`.zenodo.json`](.zenodo.json)).
+- Windows installer: `Seestar_AstroLab_Setup_v1.6.0.exe` · verify its exact checksum in the matching release asset `SHA256SUMS.txt`.
+- Build evidence: [public Windows build workflow](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/actions/workflows/build.yml).
 
----
+- Check source, Windows build results and the matching SHA-256 in the public release before installing. The installer is not commercially code-signed; do not treat the hash alone as a signature.
+- [Build instructions](BUILD.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
+- Academic citation for the existing project: [Zenodo DOI 10.5281/zenodo.24402803](https://doi.org/10.5281/zenodo.24402803). The DOI refers to the established project record; check the metadata for the exact archived version.
 
 ## 🌐 Languages & Feedback
 
-Available in **8 languages**: English, Russian, Spanish, German, French, Chinese, Czech (`Čeština`), and Berber (`Tamaziɣt`).
+English, Russian, Spanish, German, French, Chinese, Czech and Berber (Tamaziɣt; some strings have an explicit English fallback). The PRO interface includes updated multilingual controls; some translations may still use the stated fallback.
 
-> ✉️ **Feedback & Contributions**: Email **[CosmoBehemothych@gmail.com](mailto:CosmoBehemothych@gmail.com)** or open an issue on GitHub.
+A star on GitHub, a bug report, honest feedback or telling other observers about AstroLab will greatly help the project develop.
 
----
+**[Email the author](mailto:CosmoBehemothych@gmail.com)** · [Report an issue](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues) · [AAVSO](https://www.aavso.org/) · [Seestar](https://www.seestar.com/)
 
 ## 📸 Interface Gallery
 
-### 1. Light Curve Lab (AAVSO AID + Your Seestar `TG` Contribution & Math Diagnostics)
-![AAVSO Light Curve and Diagnostics](screenshots/05_aavso_light_curve_combined.png)
+Actual v1.6.0 screenshots captured in Chromium from the verified application source. Demo measurements are synthetic; external services were not contacted. The winter artwork is time-dependent.
 
-### 2. Live AAVSO Target Radar
-![Urgent Stars - AAVSO Priority Targets](screenshots/02_urgent_stars_priority_targets.png)
+| Home & observing conditions | Target Radar |
+| :---: | :---: |
+| ![Home dashboard with observing conditions](screenshots/v160_home.png) | ![Target radar and observing conditions](screenshots/v160_radar.png) |
+| **Source files: CSV, FITS and Wi-Fi** | **Quality review** |
+| ![Source folder selector for CSV, FITS and Wi-Fi](screenshots/v160_source.png) | ![Frame and data quality review](screenshots/v160_quality.png) |
+| **Light curves** | **Full-size chart / Lab** |
+| ![Light curve of the synthetic demo series](screenshots/v160_curves.png) | ![Expanded light curve with phase and period tools](screenshots/v160_lab.png) |
+| **PRO FITS inspection (synthetic frame)** | **Academy and illustrated lessons** |
+| ![FITS player, annotations and associated light curve](screenshots/v160_fits_review.png) | ![Getting Started lesson in the Academy](screenshots/v160_guide.png) |
+| **Export preparation and scientific checks** | **Course catalogue** |
+| ![Export review with a blocked scientific export for demo data](screenshots/v160_export.png) | ![Getting Started and Reading Graphs courses](screenshots/v160_learning.png) |
 
-### 3. My Observations (By Star & Session Analytics)
-![My Observations Analytics](screenshots/03_my_observations_analytics.png)
-
-### 4. Getting Started (21-Slide Visual Guide — incl. Seestar Exposure, Per-Frame CSV & Lab)
-![Getting Started Guide](screenshots/04_getting_started_guide.png)
+Historical public media are retained as repository assets for earlier releases, not used as illustrations of v1.6.0.
 
 ---
 
+The Target step provides a confirmed reset for the current observation.
+
+![Target step with a clear-current-session button](screenshots/v160_target.png)
+
 ## 🇷🇺 Русская версия (Russian)
 
-> **Превратите ваш ZWO Seestar (`S30`, `S30PRO`, `S50`, `S50PRO`) в полноценную фотометрическую лабораторию: анализируйте переменные звёзды с помощью встроенных математических расчётов, отсеивайте бракованные и пересвеченные кадры и выгружайте проверенные отчёты в [AAVSO WebObs](https://www.aavso.org/webobs) за 15 секунд.**  
-> **Важно:** программа **НЕ отправляет фотографии** — в международную базу [AAVSO](https://www.aavso.org) передаются только числовые измерения яркости (CSV).
+**Seestar AstroLab AAVSO** помогает любителю астрономии пройти понятный путь от выбора переменной звезды до проверки данных перед отправкой в AAVSO. Программа не отправляет файл сама. Вы получаете локальный отчёт и при необходимости самостоятельно загружаете его через [WebObs](https://www.aavso.org/webobs).
 
-### 🔬 Что нового в `v1.5.0` (поверх `v1.4.0`): автономная лаборатория и 1 000 целей офлайн
-* **Периодограмма Ломба–Скаргла и фазовая кривая (`φ ∈ [0, 2]`):** программа сама рассчитывает возможный период пульсаций или затмений, показывает его статистическую значимость и сворачивает ваши замеры вместе с данными из базы AAVSO AID (до **3 000** последних точек) на единую фазовую кривую.
-* **Поиск транзитов и затмений (BLS) и математический аудит:** встроенные алгоритмы вычисляют амплитуду `Δm`, разброс `RMS`, робастное отклонение `σ MAD`, время минимума `T_min JD` и асимметрию кривой, а весь расчёт можно открыть в окне **«📐 Расчёт»** и скопировать как готовый протокол.
-* **Очистка данных на `>3σ MAD` — и для ваших файлов, и для чужих графиков:**
-  * **Перед конвертацией файла:** фильтр `>3σ MAD` включён по умолчанию — он находит медиану и устойчивое отклонение `σ = 1.4826 × MAD`, автоматически удаляя случайные выбросы (пролёт спутника, облако, срыв ведения), чтобы в базу AAVSO не попадал мусор.
-  * **При анализе звезды в Лаборатории:** точно такую же очистку `>3σ MAD`, усреднение (биннинг) и фильтры полос (`TG`, `V`, `CV`, `B`, `R`, `Vis.`) вы можете применять и к **чужим наблюдениям из базы AAVSO** прямо на графике — убирая чужие случайные промахи ради чистого расчёта периода и кривой блеска.
-* **📁 Пакетный пересчёт покадровых CSV (`Папка покадровых CSV`) и детектор `Mag(err) vs SNR`:** на итоговых CSV программа ловит раздутую ошибку нуль-пункта (`Mag(err)` в `≥ 5×` выше фотонного шума), а при загрузке папки покадровых `Magnitude_..._HHMMSS.csv` сама отбрасывает пересвеченные яркие опорные звёзды и возвращает честный нуль-пункт. В раздел **«С чего начать»** добавлен 13-й слайд с рекомендациями по выдержке (`5–10s` для звёзд ярче `8.5m`) и визуальной схемой загрузки.
-* **🛡️ Калибровочный сторож (защита от пересвета и сбоев перед экспортом):** проверяет сдвиг нуль-пункта относительно базы AAVSO (`> 0.40 mag`), риск **пересвета матрицы** (`mag + 2.5·log10(EXP)`) и нехватку звёзд сравнения (`RefStars < 3`). Если сработала защита, экспорт мягко блокируется до вашей проверки на графике.
-* **📡 Живой Радар целей (работает и без ключа, и с ключом API):** даже **без ввода API-ключа** радар не статичный — он автоматически подгружает свежие срочные кампании из публичных **AAVSO Alert Notices**. А если указать бесплатный личный ключ **[AAVSO Target Tool API](https://targettool.aavso.org/TargetTool/api)** в **⚙️ Настройках**, радар раскрывает весь живой каталог целей AAVSO (3 000+ звёзд).
-* **📓 Мои наблюдения в двух разрезах:** список всех сессий и отдельная вкладка **«⭐ По звёздам»** (число ночей, суммарное время, кадры, фильтры) с быстрым переходом к графику любой звезды в Лаборатории.
+### Что нового в v1.6.0
 
-### 🚀 Быстрый старт за 3 шага
-1. **⬇️ Скачайте** **`Seestar_AstroLab_Setup_v1.5.0.exe`** и **`SHA256SUMS.txt`** со страницы [GitHub Releases (`v1.5.0`)](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.5.0) *(Python не требуется)*.
-2. **▶️ Установите и запустите** программу.
-3. **🟢 Нажмите `🚀 С чего начать`** (12-слайдовая инструкция) или **«📖 Как читать графики»** (8-слайдовый гид по кривым блеска) на русском языке.
+- Полноценный новый интерфейс: главная, радар, пять шагов нового наблюдения, Лаборатория, архив, обучение, настройки.
+- Расширенные инструменты PRO FITS доступны сразу, без переключателя и дополнительной активации. Папку FITS можно выбрать на шаге исходных файлов вместе с покадровыми CSV. Научные режимы различаются, а при отмене выбора новая папка не заменяет загруженные данные. На вкладке «Цель» можно очистить текущую сессию после подтверждения, сохранив профиль и историю.
+- Папка Seestar по Wi-Fi в Windows: укажите локальный IP телескопа в настройках. Кнопка выбора сетевой папки становится доступной после проверки `MyWorks`, рядом с обычным выбором папки. Подключать USB-C и вручную переносить файлы не обязательно; оба прежних варианта остаются доступны.
+- В PRO можно выбрать опорную и независимую контрольную звезду из каталога, посмотреть её на кадре, заменить и пересчитать данные.
+- Единый блок проверки результатов показывает число прочитанных, измеренных, отбракованных / неизмеренных и допущенных кадров, объясняет, почему исключены отдельные кадры и позволяет открыть именно тот кадр.
+- Научная защита не заменяет неизвестные величины выдуманными числами. Предельный блеск не считается точным измерением; пересвет и непроверенная калибровка не становятся пригодными для науки по одной галочке.
+- С 1 декабря по 15 января действует зимнее оформление. Снег есть на всех пяти шагах наблюдения. Новогоднее поздравление появляется один раз, если приложение действительно наблюдало местную полночь. Оформление включается автоматически, а системная настройка уменьшенной анимации учитывается. Измерения и формулы не изменяются.
+- Радар получает данные VSX и SIMBAD по прямым HTTPS-запросам настольного приложения: статусы источников и частичные результаты отображаются отдельно.
+- FITS-просмотрщик синхронизирует кадр, подписи и номер; нажатие и перетаскивание по связанному графику переключает реальные кадры текущей серии. Исправлен масштаб графика контрольной звезды. Визуальная стабилизация не меняет научные измерения.
+- Погода и Луна доступны на главной странице.
+- Обновлены переводы элементов PRO. Для некоторых неполных переводов предусмотрен английский вариант.
 
-### 🛡️ От каких ещё ошибок защищает конвертер?
-1. **Дубли и прошлые ночи:** сверяет `JD_Mid` с локальной базой `Converted_Photometry_Storage/` и исключает уже отправленные кадры.
-2. **Имена звёзд и координаты (`RA` / `Dec`):** приводит названия к стандарту IAU/VSX (`SZ Lyncis` → `SZ Lyn`) и блокирует экспорт при расхождении координат `> 0.05°`.
-3. **Высота над горизонтом и `MERR`:** отбрасывает кадры с `MERR ≥ 1.00m` и предупреждает о шумных (`> 0.25m`) или низких (`Alt < 20°`) кадрах с проверкой часового пояса города.
-4. **Честные поля `KNAME=na`, `KMAG=na`:** не подменяет реальные измерения каталожными значениями.
+### Быстрый старт за 3 шага
 
-### 🔐 Безопасность, доверие и цитирование
-- Установщик `Seestar_AstroLab_Setup_v1.5.0.exe` не имеет коммерческой цифровой подписи, но собирается открыто в GitHub Actions из исходного кода под лицензией MIT и публикуется с хэшем `SHA-256` ([`VERIFY.txt`](VERIFY.txt)).
-- Инструкция по самостоятельной сборке — [`BUILD.md`](BUILD.md), политика безопасности — [`SECURITY.md`](SECURITY.md).
-- Для научных ссылок (CERN Zenodo DOI): **[`10.5281/zenodo.24402803`](https://doi.org/10.5281/zenodo.24402803)**.
+1. После публикации скачайте установщик из [релиза v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v1.6.0), сверьте хэш SHA-256 и сохраните резервную копию данных перед обновлением.
+2. Установите программу, выберите язык и пройдите знакомство из девяти практических шагов. PRO FITS доступен сразу; для своей задачи выберите подходящий научный режим.
+3. Откройте «Новое наблюдение»: цель → файлы → проверка качества → кривая блеска → подготовка выгрузки. В разделе обучения доступны обновлённые 21 урок «С чего начать» и 8 уроков «Как читать графики».
+
+### Как подключить Seestar по Wi-Fi (необязательно)
+
+1. Компьютер с Windows и телескоп должны быть в одной локальной сети. В приложении Seestar найдите IP телескопа в настройках Wi-Fi / Station Mode и сохраните его в AstroLab: «Настройки → Seestar · подключение по Wi-Fi».
+2. На шаге выбора файлов кнопка «Папка Seestar по Wi-Fi» остаётся недоступной до успешной проверки сетевой папки `MyWorks`. После проверки нажмите её и выберите нужную папку наблюдения в стандартном окне Windows для CSV или FITS.
+3. AstroLab читает выбранные файлы, не изменяя данные и не управляя телескопом. Если папка недоступна, можно как прежде выбрать локальную папку или перенести файлы через USB-C. Подключение Wi-Fi не отменяет научную проверку и не отправляет наблюдения в AAVSO.
+
+### Как мы защищаем научные наблюдения?
+
+- Цветная матрица Seestar не превращает зелёный канал TG автоматически в стандартный V. Преобразование требует подтверждённой калибровки.
+- Каталожная яркость — как гиря с известным весом; это опора для измерения, а не само новое измерение.
+- Если звезда слабее предела 13m, мы не знаем, равна ли её яркость 13.1, 15 или 18m; точка с пределом не идёт в обычное среднее или поиск периода.
+- Лаборатория анализирует выбранные видимые данные с разделением несовместимых полос и типов. Стандартные, дифференциальные измерения и точки с неизвестной шкалой не смешиваются автоматически. Кандидат на период не равен доказанному периоду.
+- Файл, созданный локально, не означает, что AAVSO его приняла. История и журнал отправки показывают разные события.
+
+### Безопасность и обратная связь
+
+Установщик не имеет коммерческой цифровой подписи. Проверяйте хэш и происхождение файла. 
+Звезда на GitHub, сообщение об ошибке, отзыв или рассказ о программе другим любителям астрономии **очень помогут нам** развивать проект.
+
+[Написать автору](mailto:CosmoBehemothych@gmail.com) · [Сообщить об ошибке](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues) · [AAVSO](https://www.aavso.org/) · [Seestar](https://www.seestar.com/)
 
 ---
 
 ## 🔬 Photometric Methodology, Limitations & Audio License
 
-### How ZWO Seestar Photometry Is Mapped to AAVSO Extended
-* **Verified Onboard Seestar Pipeline (`zwoair_imager`):** Seestar runs photometry on **individual unstacked frames** (`PhotoMetric, not stack`), not nonlinear live stacks. Onboard reference stars are filtered with `max_mag = 11.5` and `mag_error_filter = disabled`, rejecting `overexposure` and `blended` detections and fitting a single frame `zero_point`.
-* **Time Scale (`JD` vs `HJD`) & Offline Clock Drift:** Seestar exports **geocentric Julian Date** (`EXP start(JD)` / `EXP end(JD)`), which matches the AAVSO AID standard. For `O − C` ephemeris analysis in the Lab, AstroLab automatically applies the **Meeus `JD → HJD` heliocentric light-time correction** (up to ±8.3 min). In offline field sessions without NTP (`pool.ntp.org`), Seestar relies on the connected smartphone clock (`pi_set_time`), so re-syncing phone time before long sessions is recommended.
-* **AAVSO Extended headers (`#OBSTYPE=DSLR`, `FILT=TG`, `MTYPE=STD`, `TRANS=NO`):**
-  * `FILT=TG` (Tri-color Green) reflects the Bayer green CMOS bandpass of Seestar sensors (IMX462 / IMX585 / IMX662 / SC485SL).
-  * `CNAME=ENSEMBLE`, `CMAG=na`, `KNAME=na`, `KMAG=na`: strictly compliant with AAVSO rules because Seestar exports an ensemble solution without an independent check-star measurement.
-  * `TRANS=NO`: no user-derived color transformation coefficients are applied.
-* **Outlier handling (`>3σ` Rolling MAD):** Uses a **rolling-window median** (9-frame local window) so genuine narrow eclipses (EA), flares, and dwarf nova rises are preserved while isolated satellite/cloud spikes are flagged. Auto-removal on export is **OFF by default** and requires explicit user confirmation.
-* **Known Limitations:**
-  * **Dual-Band LP Filter:** Must be **OFF** (IR-cut only) when collecting scientific AAVSO photometry — the current 19-column ZWO Seestar CSV does not export filter state or internal stack count (if ZWO adds these columns in future firmware, the header-based parser automatically appends them to `NOTES`).
-  * **Internal Stacking & Bright-Star Linearity:** Watch the Calibration Guard (`p05` saturation check) and avoid stars brighter than `base_10s(model) + 2.5·log10(EXP / 10)`.
-* **Comparison with AstroImageJ & VPhot:**
-  | Criterion | Seestar AstroLab AAVSO | AstroImageJ / VPhot |
-  | :--- | :--- | :--- |
-  | **Input** | Raw Seestar Photometry CSV (zero-script) | Calibrated FITS frames |
-  | **Best For** | Rapid AAVSO TG submissions, target planning, multi-night monitoring, quick Lomb–Scargle/BLS checks | High-precision differential/transformed photometry, custom apertures, independent check-star (`KNAME`/`KMAG`) reporting |
-  | **Color Transforms** | `TRANS=NO` (onboard Seestar ensemble) | Full `B/V/R/I` or `TB/TG/TR` transform support |
+### How Seestar photometry maps to AAVSO Extended
+
+- Use individual raw frames or supported Seestar per-frame photometry. A nonlinear display stack is not a validated photometric measurement. Firmware behavior can differ by model and version.
+- Distinguish exposure midpoint from start/end times; distinguish geocentric JD from heliocentric HJD, and use only compatible time systems for calculations. Verify the telescope clock.
+- For untransformed green-channel data use `FILT=TG` and `TRANS=NO` rather than implying Johnson V. `CNAME=ENSEMBLE` describes an actual ensemble solution; independent check stars must reflect real measurements. A color transformation must have verified coefficients and evidence. Use the actual reference/check-star provenance; do not put catalogue magnitudes in instrumental fields.
+- Robust dispersion may use `σ = 1.4826 × MAD`. An outlier rule is not proof of a bad observation, and neither a clean-looking plot nor user confirmation replaces scientific quality checks.
+- The exposure-scaled bright-star risk estimate includes `base_10s(model) + 2.5·log10(EXP / 10)` as a screening indicator, not a measured saturation threshold or guaranteed sensor limit. Avoid photometric use of unsupported filters and nonlinear image products. A measured saturation threshold is not a universal camera sensitivity promise; empirical model estimates require validation.
+- For specialized tasks, compare with [AstroImageJ](https://www.astro.louisville.edu/software/astroimagej/) and [AAVSO VPhot](https://www.aavso.org/vphot).
 
 ### Audio Asset License (`jackpot_track.mp3`)
-* `Source_and_Build/pwa_mobile_and_electron/assets/jackpot_track.mp3` is **original AI-generated audio created by the repository author (CosmoBehemothych)** and is distributed under the repository's **MIT License** with no third-party copyright encumbrances.
 
-### Методология фотометрии, ограничения и лицензия аудио (RU)
-* **Подтверждённый пайплайн прошивки Seestar (`zwoair_imager`):** фотометрия выполняется по **одиночным кадрам без стекинга** (`PhotoMetric, not stack`), опорные звёзды отбираются с потолком `max_mag = 11.5` (`mag_error_filter = disabled`, отбраковка `overexposure` и `blended`) с подгонкой единого `zero_point`. В отчёт AAVSO записываются `#OBSTYPE=DSLR`, `FILT=TG`, `MTYPE=STD`, `CNAME=ENSEMBLE`, `KNAME=na`, `KMAG=na`, `TRANS=NO`, а парсер дополнительно защищён от секции `refData:`.
-* **Шкала времени (`JD` vs `HJD`) и офлайн-часы:** в AAVSO Extended выгружается стандартный **геоцентрический `JD`**, а при расчёте **`O − C`** в Лаборатории автоматически применяется **гелиоцентрическая поправка `JD → HJD` по Меёсу** (устраняет сдвиг до ±8.3 мин). В поле без интернета NTP недоступен и телескоп берёт время со смартфона — перед долгой сессией убедитесь, что часы телефона синхронизированы.
-* **Защита от выбросов и пересвета:** детектор выбросов использует **скользящую медиану** (окно 9 кадров) и **отключён по умолчанию при экспорте** (только подсветка и удаление по подтверждению), чтобы не срезать минимумы затменных и вспышки. Насыщение проверяется по **5-му процентилю ярчайших точек** по формуле `base_10s(model) + 2.5·log10(EXP / 10)`.
-* **Ограничения:** для научной фотометрии AAVSO встроенный LP-фильтр Seestar должен быть **выключен** (в текущем 19-колоночном CSV ZWO не выгружает состояние LP-фильтра и число кадров стэка; при их появлении в новых прошивках парсер по заголовкам автоматически добавит их в `NOTES`). Для задач с индивидуальным подбором апертур, контрольной звездой (`KNAME`/`KMAG`) и цветовыми трансформациями используйте **AstroImageJ** или **VPhot**.
-* **Лицензия `jackpot_track.mp3`:** аудиофайл создан лично автором репозитория (`CosmoBehemothych`) с помощью нейросети и распространяется под лицензией **MIT** без прав третьих лиц.
+As stated by the original repository author, `Source_and_Build/pwa_mobile_and_electron/assets/jackpot_track.mp3` is author-created AI-generated audio distributed under the repository MIT License. The v1.6.0 GIF above is silent.
+
+### Методология, ограничения и лицензия аудио (RU)
+
+- Не следует выдавать зелёный канал TG за V без проверенного цветового преобразования. Нельзя подставлять яркость из каталога вместо измеренных значений.
+- Для фазовой кривой и расчёта времени необходимо использовать совместимые шкалы времени; часы телескопа должны быть синхронизированы.
+- Пересвет и неподтверждённая погрешность ограничивают пригодность данных независимо от красоты графика. Предел блеска — не точное измерение.
+- `jackpot_track.mp3` по заявлению автора исходного репозитория создан им с помощью нейросети и распространяется под MIT. В GIF-демонстрации v1.6.0 звук не используется.
 
 ## 📚 Scientific References & Data Credits
 
@@ -192,3 +216,4 @@ Available in **8 languages**: English, Russian, Spanish, German, French, Chinese
 ### Научные ссылки и благодарности (RU)
 * **Алгоритмы:** периодограмма Ломба–Скаргла (Lomb 1976; Scargle 1982; VanderPlas 2018) и оценка значимости Baluev FAP (Baluev 2008); воздушная масса по Pickering (2002) и Kasten & Young (1989); астрономические эфемериды по Ж. Меёсу (*Astronomical Algorithms*); робастная статистика скользящего `3σ MAD` (`σ = 1.4826 × MAD`).
 * **Источники данных:** [AAVSO](https://www.aavso.org/) (`VSX`, `VSP`, `AID`, `Target Tool API`), базы данных [CDS SIMBAD](https://simbad.cds.unistra.fr/simbad/) и [VizieR](https://vizier.cds.unistra.fr/) (Страсбург), погодный и геокодинговый сервис [Open-Meteo](https://open-meteo.com/), а также [USNO Astronomical Applications](https://aa.usno.navy.mil/).
+

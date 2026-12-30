@@ -1,64 +1,10 @@
 {
   "name": "seestar-astrolab-aavso",
-  "productName": "Seestar AstroLab AAVSO",
-  "version": "1.5.0",
-  "description": "Seestar AstroLab AAVSO — ZWO Seestar (S30, S30PRO, S50, S50PRO) to AAVSO Extended Photometry Converter, SIMBAD/VSP Check Star Resolver & Urgent Target Radar",
-  "main": "pwa_mobile_and_electron/electron_main.js",
-  "scripts": {
-    "start": "electron .",
-    "pack:installer": "electron-builder --win nsis",
-    "dist": "electron-builder --win"
-  },
-  "author": "CosmoBehemothych",
+  "version": "1.6.0",
+  "private": true,
+  "description": "WebView2/Python desktop and browser UI; former Electron package retired. See BUILD.md.",
   "license": "MIT",
-  "build": {
-    "appId": "org.aavso.seestar.astrolab",
-    "productName": "Seestar AstroLab",
-    "directories": {
-      "output": "dist_electron"
-    },
-    "files": [
-      "pwa_mobile_and_electron/**/*",
-      "assets/Seestar_AstroLab.ico",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        "nsis"
-      ],
-      "icon": "assets/Seestar_AstroLab.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": "always",
-      "createStartMenuShortcut": true,
-      "shortcutName": "Seestar AstroLab",
-      "uninstallDisplayName": "Seestar AstroLab — Радар целей AAVSO",
-      "installerIcon": "assets/Seestar_AstroLab.ico",
-      "uninstallerIcon": "assets/Seestar_AstroLab.ico",
-      "deleteAppDataOnUninstall": false
-    }
-  },
-  "devDependencies": {
-    "electron": "^28.0.0",
-    "electron-builder": "^24.9.0"
-  },
-  "keywords": [
-    "seestar",
-    "aavso",
-    "zwo-seestar",
-    "seestar-s50",
-    "seestar-s30",
-    "s50pro",
-    "s30pro",
-    "photometry",
-    "variable-stars",
-    "astronomy",
-    "astrophotography",
-    "simbad",
-    "vsp",
-    "light-curve"
-  ]
+  "scripts": {
+    "check": "node --check pwa_mobile_and_electron/astrolab_engine_bridge.js"
+  }
 }

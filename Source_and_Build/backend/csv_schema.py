@@ -32,6 +32,8 @@ SEESTAR_COLUMN_ALIASES: Dict[str, Tuple[str, ...]] = {
     "mjd_start": ("exp start(mjd)", "mjd start", "mjd_start", "mjd"),
     "utc_end": ("exp end", "end time"),
     "jd_end": ("exp end(jd)", "jd end", "jd_end"),
+    "jd_mid": ("jd mid", "exp mid(jd)", "jd_mid"),
+    "source": ("source", "provenance"),
     "mjd_end": ("exp end(mjd)", "mjd end", "mjd_end"),
     "is_var": ("is variable", "variable", "is_variable"),
     "snr": ("snr", "s/n", "signal_to_noise"),
@@ -80,6 +82,75 @@ SCOPE_SATURATION_BASE_10S: Dict[str, float] = {
     "S50": 7.0,
     "S50PRO": 6.8,
 }
+
+
+# Explicit GCVS genitive aliases; never match by substring or first letter.
+_CONSTELLATIONS = dict(x.split(":") for x in (
+"andromedae:and;antliae:ant;apodis:aps;aquarii:aqr;aquilae:aql;arae:ara;arietis:ari;aurigae:aur;"
+"bootis:boo;caeli:cae;camelopardalis:cam;cancri:cnc;canum venaticorum:cvn;canis majoris:cma;canis minoris:cmi;"
+"capricorni:cap;carinae:car;cassiopeiae:cas;centauri:cen;cephei:cep;ceti:cet;chamaeleontis:cha;circini:cir;"
+"columbae:col;comae berenices:com;coronae australis:cra;coronae borealis:crb;corvi:crv;crateris:crt;crucis:cru;"
+"cygni:cyg;delphini:del;doradus:dor;draconis:dra;equulei:equ;eridani:eri;fornacis:for;geminorum:gem;gruis:gru;"
+"herculis:her;horologii:hor;hydrae:hya;hydri:hyi;indi:ind;lacertae:lac;leonis:leo;leonis minoris:lmi;"
+"leporis:lep;librae:lib;lupi:lup;lyncis:lyn;lyrae:lyr;mensae:men;microscopii:mic;monocerotis:mon;muscae:mus;"
+"normae:nor;octantis:oct;ophiuchi:oph;orionis:ori;pavonis:pav;pegasi:peg;persei:per;phoenicis:phe;pictoris:pic;"
+"piscium:psc;piscis austrini:psa;puppis:pup;pyxidis:pyx;reticuli:ret;sagittae:sge;sagittarii:sgr;scorpii:sco;"
+"sculptoris:scl;scuti:sct;serpentis:ser;sextantis:sex;tauri:tau;telescopii:tel;trianguli:tri;trianguli australis:tra;"
+"tucanae:tuc;ursae majoris:uma;ursae minoris:umi;velorum:vel;virginis:vir;volantis:vol;vulpeculae:vul"
+).split(";"))
+
+
+def canonical_star_key(name: str) -> str:
+    text = " ".join(re.sub(r"^v\*\s+", "", str(name or "").strip().lower()).split())
+    tokens = text.split(" ", 1)
+    if len(tokens) == 2 and tokens[1] in _CONSTELLATIONS:
+        text = tokens[0] + " " + _CONSTELLATIONS[tokens[1]]
+    return re.sub(r"[\s_-]", "", text)
+
+
+def same_star_id(a: str, b: str) -> bool:
+    x, y = canonical_star_key(a), canonical_star_key(b)
+    return bool(x and y and x == y)
+
+
+def finite_number(v: Any) -> Optional[float]:
+    try:
+        n = float(str(v).strip().replace(",", "."))
+        return n if math.isfinite(n) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def angular_distance_arcsec(ra1, dec1, ra2, dec2) -> float:
+    """Stable spherical separation, including wrap at RA=0 and near the poles."""
+    vals = [finite_number(v) for v in (ra1, dec1, ra2, dec2)]
+    if None in vals or abs(vals[1]) > 90 or abs(vals[3]) > 90:
+        return math.inf
+    a, d, b, e = map(math.radians, vals)
+    h = math.sin((d-e)/2)**2 + math.cos(d)*math.cos(e)*math.sin((a-b)/2)**2
+    return math.degrees(2*math.asin(math.sqrt(max(0., min(1., h))))) * 3600.
+
+
+def select_target_candidate(candidates, target_name="", ra=None, dec=None, tolerance_arcsec=30.):
+    """A blank row name is allowed only with matching coordinates and a known target.
+    A conflicting non-empty name never gets renamed by coordinates alone."""
+    if not target_name:
+        return None
+    known_pos = finite_number(ra) is not None and finite_number(dec) is not None
+    hits = []
+    for c in candidates:
+        name = str(c.get("name") or "").strip()
+        if name and not same_star_id(name, target_name):
+            continue
+        d = angular_distance_arcsec(c.get("ra"), c.get("dec"), ra, dec) if known_pos else None
+        if known_pos and d <= tolerance_arcsec:
+            hits.append((d, c))
+        elif not known_pos and name and same_star_id(name, target_name):
+            hits.append((0., c))
+    hits.sort(key=lambda item: item[0])
+    if not hits or (len(hits) > 1 and (not known_pos or hits[1][0] - hits[0][0] < 5.)):
+        return None
+    return hits[0][1]
 
 
 class SeestarCsvSchemaError(ValueError):
@@ -295,10 +366,12 @@ def validate_frame_timing(
          - согласие длительности (jd_end - jd_start) * 86400 с заявленной выдержкой EXP.
     """
     empty_end = jd_end is None
-    eff_end = jd_start if empty_end else float(jd_end)
-    if not (math.isfinite(jd_start) and math.isfinite(eff_end)):
-        return {"valid": False, "reason": "non_finite_jd", "emptyEnd": empty_end, "expMismatch": False}
-    if eff_end < jd_start:
+    eff_end = (jd_start + float(exp_sec) / 86400.0) if (empty_end and exp_sec is not None and math.isfinite(exp_sec) and exp_sec > 0) else (jd_start if empty_end else float(jd_end))
+    if not (math.isfinite(jd_start) and math.isfinite(eff_end)) or not (2400000. <= jd_start < 2600000.):
+        return {"valid": False, "reason": "invalid_jd", "emptyEnd": empty_end, "expMismatch": False}
+    if empty_end and (exp_sec is None or not math.isfinite(exp_sec) or exp_sec <= 0):
+        return {"valid": False, "reason": "unknown_exposure_midpoint", "emptyEnd": True, "expMismatch": False}
+    if eff_end <= jd_start:
         return {"valid": False, "reason": "jd_end_before_jd_start", "emptyEnd": empty_end, "expMismatch": False}
 
     actual_sec = (eff_end - jd_start) * 86400.0
@@ -316,6 +389,7 @@ def validate_frame_timing(
         "expMismatch": exp_mismatch,
         "actualSec": round(actual_sec, 2),
         "jdEndEffective": eff_end,
+        "jdMidEffective": jd_start + (eff_end - jd_start)/2,
     }
 
 
@@ -349,25 +423,11 @@ def recalibrate_per_frame_seestar_csvs(
     header_out = [
         "Name", "Type", "RA", "DEC", "Valid Reference Stars", "Reference magnitude",
         "Mag(obs)", "Mag(err)", "X Axis", "Y Axis", "EXP", "EXP start", "EXP start(JD)",
-        "EXP start(MJD)", "EXP end", "EXP end(JD)", "EXP end(MJD)", "Is Variable", "SNR",
+        "EXP start(MJD)", "EXP end", "EXP end(JD)", "EXP end(MJD)", "Is Variable", "SNR", "Source", "JD Mid",
     ]
     detected_target = str(target_name_hint or "").strip()
 
-    def _same_star(a: str, b: str) -> bool:
-        if not a or not b:
-            return False
-        na = re.sub(r"[^a-z0-9]", "", a.lower())
-        nb = re.sub(r"[^a-z0-9]", "", b.lower())
-        if na == nb or na in nb or nb in na:
-            return True
-        # Constellation genitive shorthand (e.g. "W UMa" vs "W Ursae Majoris")
-        pa, pb = a.strip().lower().split(), b.strip().lower().split()
-        return len(pa) >= 2 and len(pb) >= 2 and pa[0] == pb[0] and pb[1].startswith(pa[1][0])
-
-    def _ang_dist_arcsec(ra1: float, dec1: float, ra2: float, dec2: float) -> float:
-        d_dec = dec1 - dec2
-        d_ra = ((ra1 - ra2 + 540.0) % 360.0 - 180.0) * math.cos(math.radians(0.5 * (dec1 + dec2)))
-        return math.hypot(d_ra, d_dec) * 3600.0
+    _same_star = same_star_id
 
     # Pass 1: parse valid per-frame CSVs and infer target RA/DEC from named rows if not provided
     parsed_frames = []
@@ -411,17 +471,20 @@ def recalibrate_per_frame_seestar_csvs(
                         dec_v = float(_g1(row, "dec", "dec(deg)", "dec_deg", "dec (j2000)").replace(",", "."))
                         if math.isfinite(ra_v) and math.isfinite(dec_v):
                             inferred_coords.append((ra_v, dec_v, rname))
-                            break
                     except ValueError:
                         pass
 
     ref_ra = target_ra_deg
     ref_dec = target_dec_deg
-    if (ref_ra is None or ref_dec is None) and inferred_coords:
-        ref_ra = _median([c[0] for c in inferred_coords])
-        ref_dec = _median([c[1] for c in inferred_coords])
-        if not detected_target:
-            detected_target = inferred_coords[0][2]
+    names = {canonical_star_key(c[2]) for c in inferred_coords}
+    if not detected_target and len(names) == 1:
+        detected_target = inferred_coords[0][2]
+    if (ref_ra is None or ref_dec is None) and inferred_coords and detected_target:
+        compatible = [c for c in inferred_coords if same_star_id(c[2], detected_target)]
+        if compatible:
+            rr = [math.radians(c[0]) for c in compatible]
+            ref_ra = math.degrees(math.atan2(sum(math.sin(t) for t in rr), sum(math.cos(t) for t in rr))) % 360.
+            ref_dec = _median([c[1] for c in compatible])
 
     # Pass 2: extract exact target row (by name or closest <= 30 arcsec) & recalibrate
     clean_rows: List[Tuple[float, List[str]]] = []
@@ -441,9 +504,7 @@ def recalibrate_per_frame_seestar_csvs(
             return ""
 
         ref_pairs: List[Tuple[float, float]] = []
-        named_match: Optional[Dict[str, str]] = None
-        closest_row: Optional[Dict[str, str]] = None
-        closest_arcsec = 30.0  # strict 30 arcsec radius prevents grabbing neighbor stars
+        candidates = []
 
         for row in rows:
             rtype = _gf(row, "type", "star type", "role").lower()
@@ -456,25 +517,17 @@ def recalibrate_per_frame_seestar_csvs(
                         ref_pairs.append((rmag, omag))
                 except ValueError:
                     pass
-            elif rtype == "non-reference star" or rname:
-                if detected_target and rname and _same_star(rname, detected_target):
-                    named_match = row
-                if ref_ra is not None and ref_dec is not None:
-                    try:
-                        ra_v = float(_gf(row, "ra", "ra(deg)", "ra_deg", "ra (j2000)").replace(",", "."))
-                        dec_v = float(_gf(row, "dec", "dec(deg)", "dec_deg", "dec (j2000)").replace(",", "."))
-                        d_arc = _ang_dist_arcsec(ra_v, dec_v, ref_ra, ref_dec)
-                        if d_arc < closest_arcsec:
-                            closest_arcsec = d_arc
-                            closest_row = row
-                    except ValueError:
-                        pass
+            elif rtype == "non-reference star":
+                candidates.append({"name": rname,
+                                   "ra": finite_number(_gf(row, "ra", "ra(deg)", "ra_deg", "ra (j2000)")),
+                                   "dec": finite_number(_gf(row, "dec", "dec(deg)", "dec_deg", "dec (j2000)")),
+                                   "row": row})
 
         if len(ref_pairs) < 3:
             skipped_non_per_frame += 1
             continue
-
-        target_row = named_match or closest_row
+        selected = select_target_candidate(candidates, detected_target, ref_ra, ref_dec)
+        target_row = selected["row"] if selected else None
         if target_row is None:
             skipped_other_star += 1
             continue
@@ -490,29 +543,39 @@ def recalibrate_per_frame_seestar_csvs(
         except ValueError:
             continue
 
-        jd_key = round(t_jd_s * 100000)
+        exp_text = _gf(target_row, "exp", "exposure", "exptime", "exp(s)")
+        exp_val = finite_number(re.sub(r"[sS]$", "", exp_text).strip())
+        jd_end_raw = _gf(target_row, "exp end(jd)", "jd end", "jd_end")
+        timing = validate_frame_timing(t_jd_s, finite_number(jd_end_raw), exp_val)
+        if not timing["valid"] or (jd_end_raw and finite_number(jd_end_raw) is None) or timing["expMismatch"] or not (math.isfinite(t_mag) and math.isfinite(t_merr) and t_merr > 0.):
+            skipped_non_per_frame += 1
+            continue
+        jd_key = round(timing["jdMidEffective"] * 1_000_000)
         if jd_key in seen_jd_keys:
             skipped_duplicates += 1
             continue
         seen_jd_keys.add(jd_key)
 
         t_snr_s = _gf(target_row, "snr", "s/n", "signal_to_noise").replace(",", ".")
-        t_snr = float(t_snr_s) if t_snr_s else 0.0
+        t_snr = finite_number(t_snr_s) or 0.
 
         by_faint = sorted(ref_pairs, key=lambda p: p[0], reverse=True)
         tail = by_faint[:max(3, min(6, len(by_faint) // 2 + 1))]
         tail_med = _median([om - rm for rm, om in tail])
-        linear = [(rm, om, om - rm) for rm, om in ref_pairs if (om - rm) - tail_med <= 0.12]
-        if len(linear) < 2:
-            linear = [(rm, om, om - rm) for rm, om in tail]
+        linear = [(rm, om, om - rm) for rm, om in ref_pairs if abs((om - rm) - tail_med) <= 0.12]
+        if len(linear) < 3:
+            skipped_non_per_frame += 1
+            continue
         n_lin = len(linear)
         n_sat = len(ref_pairs) - n_lin
         lin_diffs = [x[2] for x in linear]
         delta_zp = _median(lin_diffs)
         mad = _median([abs(d - delta_zp) for d in lin_diffs]) * 1.4826
-        zp_err = max(0.005, mad / math.sqrt(max(1, n_lin)))
-        phot_err = (1.0857 / t_snr) if t_snr > 0 else 0.01
-        new_merr = min(t_merr, math.sqrt(phot_err * phot_err + zp_err * zp_err)) if t_snr > 0 else t_merr
+        zp_err = mad / math.sqrt(max(1, n_lin))
+        # Preserve original error conservatively; CSV cannot establish detector noise or
+        # distinguish a true saturation residual from colour or blending.
+        phot_err = 1.085736 / t_snr if t_snr > 0 else t_merr
+        new_merr = max(t_merr, math.hypot(phot_err, zp_err))
         zp_shifts.append(delta_zp)
         sat_counts.append(n_sat)
         tot_refs.append(len(ref_pairs))
@@ -529,15 +592,16 @@ def recalibrate_per_frame_seestar_csvs(
             f"{new_merr:.6f}",
             _gf(target_row, "x axis", "x", "x_pos", "x(px)"),
             _gf(target_row, "y axis", "y", "y_pos", "y(px)"),
-            _gf(target_row, "exp", "exposure", "exptime", "exp(s)") or "10.0s",
+            exp_text,
             _gf(target_row, "exp start", "utc", "start time", "date-obs"),
             f"{t_jd_s:.6f}",
             _gf(target_row, "exp start(mjd)", "mjd start", "mjd_start", "mjd"),
             _gf(target_row, "exp end", "end time"),
-            _gf(target_row, "exp end(jd)", "jd end", "jd_end"),
+            f"{timing['jdEndEffective']:.6f}",
             _gf(target_row, "exp end(mjd)", "mjd end", "mjd_end"),
             _gf(target_row, "is variable", "variable", "is_variable") or "true",
-            f"{t_snr:.6f}" if t_snr > 0 else _gf(target_row, "snr", "s/n", "signal_to_noise"),
+            f"{t_snr:.6f}" if t_snr > 0 else "",
+            "SEESTAR_PAIRED_CSV", f"{timing['jdMidEffective']:.6f}",
         ]
         clean_rows.append((t_jd_s, out_row))
 
@@ -559,6 +623,10 @@ def recalibrate_per_frame_seestar_csvs(
         "skippedDuplicates": skipped_duplicates,
         "targetName": detected_target,
         "medianZpShiftMag": round(med_shift, 4),
-        "avgSaturatedRefs": round(avg_sat, 1),
+        "avgSaturatedRefs": round(avg_sat, 1),  # legacy key: actual physical saturation is NOT established by CSV
+        "avgAnomalousRefs": round(avg_sat, 1),
+        "saturationVerified": False,
+        "source": "SEESTAR_PAIRED_CSV",
+        "qualityNote": "CSV residual heuristic only; no raw ADU or independent check-star verification.",
         "avgTotalRefs": round(avg_tot, 1),
     }

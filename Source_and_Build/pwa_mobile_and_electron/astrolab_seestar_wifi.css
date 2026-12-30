@@ -1,0 +1,39 @@
+/* Approved inline Seestar source: local primary and Wi-Fi secondary, one row. */
+.ux-seestar-source-pair{display:contents}
+.ux-seestar-source-pair.ux-seestar-pair-visible{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);align-items:stretch;gap:8px;flex:1 1 540px;min-width:0;width:100%}
+.ux-seestar-source-pair.ux-seestar-pair-visible>button{width:100%!important;min-width:0;box-sizing:border-box}
+.ux-seestar-source-pair.ux-seestar-pair-visible>.ux-seestar-entry{display:flex;justify-content:flex-start;align-items:center;text-align:left;gap:10px;min-height:42px;padding:5px 12px!important;background:#202a36!important;color:#9daab9!important;border:1px solid #495669!important;border-radius:11px!important;opacity:1!important;transition:background .16s ease,border-color .16s ease}
+.ux-seestar-entry[hidden]{display:none!important}
+.ux-seestar-entry[data-state=available]{background:#174749!important;color:#dcfffb!important;border-color:#4ccfbd!important;cursor:pointer!important}
+.ux-seestar-entry[data-state=available]:hover{background:#1b5659!important;border-color:#74e9d7!important}
+.ux-seestar-entry[data-state=cancel]{background:#43332b!important;color:#ffddbd!important;border-color:#d58b54!important;cursor:pointer!important}
+.ux-seestar-entry[data-state=checking] .ux-seestar-icon{opacity:.72}
+.ux-seestar-icon{display:inline-flex;flex:none;width:24px;height:24px;align-items:center;justify-content:center;color:inherit}
+.ux-seestar-icon svg{width:24px;height:24px;display:block}
+.ux-seestar-copy{display:grid;gap:1px;min-width:0;flex:1}
+.ux-seestar-copy strong{font:650 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+.ux-seestar-copy small{font:500 10.5px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ux-seestar-entry[data-state=available] .ux-seestar-copy small{color:#71e0c6}
+.ux-seestar-entry[data-state=available] .ux-seestar-copy small::before{content:"● ";font-size:9px}
+html[data-theme="light"] .ux-seestar-entry{background:#e8eef4!important;color:#52667c!important;border-color:#b8c8d8!important}
+html[data-theme="light"] .ux-seestar-entry[data-state=available]{background:#d5f1ed!important;color:#15524c!important;border-color:#309b8e!important}
+html[data-theme="light"] .ux-seestar-entry[data-state=available] .ux-seestar-copy small{color:#1f7368}
+html[data-theme="light"] .ux-seestar-entry[data-state=cancel]{background:#fff0df!important;color:#723c18!important;border-color:#d58b54!important}
+.ux-seestar-entry:focus-visible{outline:2px solid var(--ux-focus)!important;outline-offset:3px}
+.ux-seestar-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.uxs-card.ux-seestar-settings{grid-column:1/-1;min-width:0;display:grid;gap:12px}
+.ux-seestar-settings .uxs-section-head .ux-seestar-icon{color:var(--ux-accent)}
+.ux-seestar-help{font:400 13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ux-muted);margin:0}
+.ux-seestar-label{font:650 13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ux-ink)}
+.ux-seestar-settings-row{display:flex;align-items:stretch;gap:10px;min-width:0}
+.ux-seestar-settings-row input{min-width:0;flex:1;border:1px solid var(--ux-line);background:var(--ux-base);color:var(--ux-ink);padding:10px 12px;border-radius:8px;font:inherit;box-sizing:border-box}
+.ux-seestar-settings-row input[aria-invalid=true]{border-color:#e96e6e}
+.ux-seestar-settings-row .ux-btn{flex:0 0 min(24%,240px);min-height:42px}
+.ux-seestar-save-status{font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ux-muted);margin:0}
+.ux-seestar-save-status[data-status=saved]{color:#39c99b}
+html[data-theme="light"] .ux-seestar-save-status[data-status=saved]{color:#217b64}
+.ux-seestar-save-status[data-status=error]{color:#ffafa2}
+html[data-theme="light"] .ux-seestar-save-status[data-status=error]{color:#9e3a32}
+.ux-seestar-settings-help{border-top:1px solid var(--ux-line);padding-top:10px;display:grid;gap:5px}
+@media(max-width:1050px){.ux-seestar-source-pair.ux-seestar-pair-visible{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);flex-basis:100%}.ux-seestar-source-pair.ux-seestar-pair-visible>.ux-seestar-entry{padding:5px 8px!important;gap:7px}.ux-seestar-copy strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.ux-seestar-entry{transition:none!important}}

@@ -4,10 +4,10 @@
 ; ============================================================================
 #define MyAppName "Seestar AstroLab AAVSO"
 #define MyAppFullTitle "Seestar AstroLab AAVSO — Радар целей и фотометрия"
-#define MyAppVersion "1.5.0"
-#define MyAppNumericVersion "1.5.0.0"
+#define MyAppVersion "1.6.0"
+#define MyAppNumericVersion "1.6.0.12"
 #define MyAppPublisher "CosmoBehemothych AstroLab"
-#define MyAppCopyright "Copyright (C) 2026 CosmoBehemothych. MIT License."
+#define MyAppCopyright "Copyright (C) 2026 CosmoBehemothych. MIT License. Fingerprint: CBH-ASTROLAB-AAVSO-2026-9F8E4A21-7C3D-B601"
 #define MyAppRepoURL "https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO"
 #define MyAppExeName "Seestar AstroLab.exe"
 #define MyAppIconRelPath "assets\Seestar_AstroLab.ico"
@@ -49,7 +49,8 @@ LanguageDetectionMethod=none
 UsePreviousLanguage=no
 UsePreviousAppDir=yes
 UsePreviousGroup=yes
-CloseApplications=force
+AppMutex=Local\SeestarAstroLabAAVSO_Running_Mutex
+CloseApplications=yes
 RestartApplications=no
 
 WizardStyle=modern
@@ -158,6 +159,12 @@ chinese.CreateDesktopIcon=创建桌面快捷方式
 chinese.AdditionalIconsGroup=附加快捷方式：
 chinese.CleanOldInstall=检测到旧版本，正在保留用户数据并执行全新升级...
 
+czech.AppFullTitle=Seestar AstroLab AAVSO — Radar cílů a fotometrie
+czech.LaunchProgram=Spustit Seestar AstroLab AAVSO po dokončení instalace
+czech.CreateDesktopIcon=Vytvořit zástupce na ploše
+czech.AdditionalIconsGroup=Další zástupci:
+czech.CleanOldInstall=Byla zjištěna předchozí verze. Aktualizujeme bez ztráty uživatelských dat...
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIconsGroup}"
 
@@ -177,18 +184,7 @@ Source: "dist\Seestar AstroLab.exe"; DestDir: "{app}"; Flags: ignoreversion
 #if FileExists(AddBackslash(SourcePath) + MyAppIconRelPath)
 Source: "{#MyAppIconRelPath}"; DestDir: "{app}\assets"; Flags: ignoreversion
 #endif
-#if FileExists(AddBackslash(SourcePath) + "pwa_mobile_and_electron\index.html")
-Source: "pwa_mobile_and_electron\*"; DestDir: "{app}\pwa_mobile_and_electron"; Flags: ignoreversion recursesubdirs createallsubdirs
-#endif
-#if FileExists(AddBackslash(SourcePath) + "backend\astrolab_backend_core.py")
-Source: "backend\*"; DestDir: "{app}\backend"; Flags: ignoreversion recursesubdirs createallsubdirs
-#endif
-#if FileExists(AddBackslash(SourcePath) + "..\Converted_Photometry_Storage\README_STORAGE.txt")
-Source: "..\Converted_Photometry_Storage\README_STORAGE.txt"; DestDir: "{app}\Converted_Photometry_Storage"; Flags: ignoreversion
-#endif
-#if FileExists(AddBackslash(SourcePath) + "..\Converted_Photometry_Storage\user_converted_photometry_db.json")
-Source: "..\Converted_Photometry_Storage\user_converted_photometry_db.json"; DestDir: "{app}\Converted_Photometry_Storage"; Flags: onlyifdoesntexist uninsneveruninstall
-#endif
+ ; Application code/UI are bundled once by PyInstaller; do not install duplicate Python/JS files.
 
 [Icons]
 #if FileExists(AddBackslash(SourcePath) + MyAppIconRelPath)
@@ -204,6 +200,7 @@ Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
+Type: files; Name: "{app}\installer_language.txt"
 Type: filesandordirs; Name: "{app}\_internal"
 Type: filesandordirs; Name: "{app}\pwa_mobile_and_electron"
 Type: filesandordirs; Name: "{app}\backend"
@@ -256,28 +253,21 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 var
-  LangCode, JsonContent, JsContent, AppDataDir, StorePath: String;
+  LangCode, Marker, AppDataDir: String;
 begin
   if CurStep = ssPostInstall then
   begin
-    { Язык, выбранный пользователем на этапе установки, применяется при первом запуске приложения }
+    { Every install, including upgrades, creates a new one-shot language request.
+      Never overwrite the user's JSON history/settings. The launcher applies the
+      language atomically before opening the UI. The installation-directory copy
+      also handles installers elevated using another Windows account. }
     LangCode := GetAppLangCodeFromSetup();
+    Marker := LangCode + '|' + GetDateTimeString('yyyymmddhhnnss', '-', ':');
+    if not SaveStringToFile(ExpandConstant('{app}\installer_language.txt'), Marker, False) then
+      RaiseException('Could not save the selected application language.');
     AppDataDir := ExpandConstant('{userappdata}\Seestar_AstroLab');
-    ForceDirectories(AppDataDir);
-    StorePath := AppDataDir + '\user_persistent_store.json';
-
-    if not FileExists(StorePath) then
-    begin
-      JsonContent := '{"lang": "' + LangCode + '", "seestar_lang": "' + LangCode + '", "installer_lang": "' + LangCode + '"}';
-      SaveStringToFile(ExpandConstant('{app}\user_settings.json'), JsonContent, False);
-      SaveStringToFile(AppDataDir + '\installer_lang.txt', LangCode, False);
-      SaveStringToFile(AppDataDir + '\user_settings.json', JsonContent, False);
-
-      if DirExists(ExpandConstant('{app}\pwa_mobile_and_electron')) then
-      begin
-        JsContent := 'window.__SEESTAR_DISK_STORE__ = {"lang": "' + LangCode + '", "seestar_lang": "' + LangCode + '", "installer_lang": "' + LangCode + '"};' + #13#10;
-        SaveStringToFile(ExpandConstant('{app}\pwa_mobile_and_electron\user_persistent_store.js'), JsContent, False);
-      end;
-    end;
+    if ForceDirectories(AppDataDir) then
+      if not SaveStringToFile(AppDataDir + '\installer_lang.txt', Marker, False) then
+        Log('Language selection will be recovered from the installation directory.');
   end;
 end;

@@ -1,0 +1,7 @@
+# Runtime of the local test candidate; no packaging, no Astropy/Photutils dependencies.
+pywebview==5.4
+pythonnet==3.0.5
+clr-loader==0.2.7.post0
+numpy==2.2.6
+pillow==11.2.1
+certifi==2026.1.4

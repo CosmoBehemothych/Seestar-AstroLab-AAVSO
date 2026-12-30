@@ -1,0 +1,198 @@
+[
+  {
+    "asset": "guide_a12_b02.svg",
+    "sha256": "b6adec96ac21f8a7ef6f0382b7cb8aad0da724451fb923883c57aef31fb59789",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B02"
+  },
+  {
+    "asset": "guide_a12_b03.svg",
+    "sha256": "361471d265feafc748e719d5d0a5fda434aed78a9897932d02775cd79036fba2",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B03"
+  },
+  {
+    "asset": "guide_a12_b04.svg",
+    "sha256": "45cfc48fbe41fd81660ff56d12d147082bcba5ab8d37a44f6d2b9cdc7bfcf23e",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B04"
+  },
+  {
+    "asset": "guide_a12_b05.svg",
+    "sha256": "bbf62e659dfdb4ed9bf8c8162dc46f130966fc5857b6369386c7915021885121",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B05"
+  },
+  {
+    "asset": "guide_a12_b06.svg",
+    "sha256": "c99f332356c10ff66da8190a8b574466b1d4d80e61dd9d57d3afbf3cfd710b6e",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B06"
+  },
+  {
+    "asset": "guide_a12_b07.svg",
+    "sha256": "d96401493b6d49e4958afc0789fef4f05140c33d71eec76df2fb03a56d1f9929",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B07"
+  },
+  {
+    "asset": "guide_a12_b08.svg",
+    "sha256": "6a87d20110f8609b096649cd50d23c45a83542fe8d7f635d1cb4176be9718ea2",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B08"
+  },
+  {
+    "asset": "guide_a12_b09.svg",
+    "sha256": "63bb2b9adf62bdb529804526e2a574d01787b03c84819b98919a780dd16ecf09",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B09"
+  },
+  {
+    "asset": "guide_a12_b10.svg",
+    "sha256": "425d2bd95d3a24943dd64abd721064c6e61be63f1d7d972c8d12b5ff58a5604f",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B10"
+  },
+  {
+    "asset": "guide_a12_b11.svg",
+    "sha256": "1482e9a17d2c5497b741fcbdbc488a7a3cd2589add5eb4820b60fd67a94c139d",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B11"
+  },
+  {
+    "asset": "guide_a12_b12.svg",
+    "sha256": "6b3dee36603971d862e67b0301cc34be69a63c39e841654d7b6f2ecf70821eef",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B12"
+  },
+  {
+    "asset": "guide_a12_b13.svg",
+    "sha256": "50ed4479220c0da0e2e19a7b17803f3162364bbec207e8d5cc1a4c0b90c81e9c",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B13"
+  },
+  {
+    "asset": "guide_a12_b14.svg",
+    "sha256": "a2ff6818b18d7fe7810569420a77b040a08c89ab34969d6fca7fdb8ee8f163e7",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B14"
+  },
+  {
+    "asset": "guide_a12_b15.svg",
+    "sha256": "528a9a9353276d9631eb126f3ebca1297e926390dd27b180a6da95d2d4b5d68c",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B15"
+  },
+  {
+    "asset": "guide_a12_b16.svg",
+    "sha256": "7f3e897d48d590557fef7c4f0f348319993e1373e178c83602a3f3493116809d",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B16"
+  },
+  {
+    "asset": "guide_a12_b17.svg",
+    "sha256": "b7358e698dd98f05d3d15804dc205662ef33662198d189911111c4462eb7cd68",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B17"
+  },
+  {
+    "asset": "guide_a12_b18.svg",
+    "sha256": "e73e3200173764cce75ae378d6350dfc8fd52078593b7abc40c5a66fe0fd3dca",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B18"
+  },
+  {
+    "asset": "guide_a12_b19.svg",
+    "sha256": "d6b8b64d9a87fa7b41f5c2e0d451e51717a07e2412a74e9fe4013bc4332a38c6",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B19"
+  },
+  {
+    "asset": "guide_a12_b20.svg",
+    "sha256": "66c0a7292ed9862209102915ce6a3e775a5f0517ef82f42c16719ec76137251a",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B20"
+  },
+  {
+    "asset": "guide_a12_b21.svg",
+    "sha256": "b8cc132ef0c941c6a44da3267df857ef500dff1d0d41d0051cdf7d8aae96f8da",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "B21"
+  },
+  {
+    "asset": "guide_a12_g01.svg",
+    "sha256": "a7123c6b17a1baa3e10cc6ed71552d3782db97c8ba37a8daa1332c40a2acb542",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "G01"
+  },
+  {
+    "asset": "guide_a12_g02.svg",
+    "sha256": "0797856465000631fb13c9d9f4c9a4d4ccd3f02ff67406f3bfb9a5c5535dc7fe",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "G02"
+  },
+  {
+    "asset": "guide_a12_g03.svg",
+    "sha256": "386ced2af79a3ef0e3cfbf5c74219b02d34f5ededc182597c064952f122bf8e2",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "G03"
+  },
+  {
+    "asset": "guide_a12_g04.svg",
+    "sha256": "a950c8464d61c2f522c2267bce52163ec0ffc654745d244bf9a98728b9462121",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "G04"
+  },
+  {
+    "asset": "guide_a12_g05.svg",
+    "sha256": "06102008ace9943dd878576bb7be890f90d1243ebfb7be99dd738bcefb5ddad7",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "G05"
+  },
+  {
+    "asset": "guide_a12_g06.svg",
+    "sha256": "83f9797b8bb9664cab317dced6c059bec13453a92ffa866bf05fde29eda25105",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "G06"
+  },
+  {
+    "asset": "guide_a12_g07.svg",
+    "sha256": "f652891507c878d3e18eb0bf93d1a8d4c1fdf3ac18885f6acc3c7a71e116f045",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "G07"
+  },
+  {
+    "asset": "guide_a12_g08.svg",
+    "sha256": "8007d0e68b05e0951bfbccd173421c3486fde9b4b33c6059fe65d119ca131db2",
+    "kind": "synthetic_teaching_diagram",
+    "source": "approved 29-slide proposal; no real measurements or private data",
+    "lesson": "G08"
+  }
+]

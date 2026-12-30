@@ -22,3 +22,9 @@ Source_and_Build/Converted_Photometry_Storage/sessions/*.txt
 Thumbs.db
 .vscode/
 .idea/
+
+# Local build / credential / runtime data
+.venv/
+dist_installer/
+*.pfx
+credentials.dpapi.json

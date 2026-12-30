@@ -103,9 +103,16 @@ def eval_in_browser(html_content, js_expr, port=9235, await_promise=False, wait_
     """Evaluate JS inside headless Chromium using Playwright (preferred on CI) or local CDP fallback."""
     try:
         from playwright.sync_api import sync_playwright
+        from ux_stage_test_helpers import install_navigation, real_route, real_step
+        from ux_secondary_navigation import show_settings_control
+        install_navigation()
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            executable = os.environ.get("ASTROLAB_CHROMIUM_EXECUTABLE")
+            browser = p.chromium.launch(headless=True, **({"executable_path": executable, "args": ["--no-sandbox","--disable-dev-shm-usage"]} if executable else {}))
             page = browser.new_page(viewport={"width": 1280, "height": 800})
+            # These bundled regressions have explicit fixture data. Do not query live services or send dummy keys.
+            page.route("https://**/*", lambda route: route.abort())
+            page.route("http://**/*", lambda route: route.abort())
             page.set_content(html_content, wait_until="domcontentloaded")
             page.wait_for_timeout(wait_ms)
             result = page.evaluate(js_expr)
@@ -199,7 +206,9 @@ def main():
             const ve = String(enDict[k] || "").trim();
             const vl = String(d[k] || "").trim();
             if (ve && vl && ve === vl && ve.includes(" ") && ve.length >= 8) {
-              if (!/^(AAVSO|SIMBAD|VSP|VSX|OBSCODE|STARID|CHART|KNAME|KMAG|RA|Dec|Seestar|19ʰ|\+50°|💙 aavso|Version \d+\.\d+\.\d+)/i.test(ve)) {
+              // These three neutral catalog badges are protocol/names, not English prose or a connectivity claim.
+              const invariantCatalog = { bentoSimbadDefault: "HTTPS / VSX", bentoVspDefault: "API / VSP", bentoVizierDefault: "VizieR / APASS" };
+              if (invariantCatalog[k] !== ve && !/^(AAVSO|SIMBAD|VSP|VSX|OBSCODE|STARID|CHART|KNAME|KMAG|RA|Dec|Seestar|19ʰ|\+50°|💙 aavso|Version \d+\.\d+\.\d+)/i.test(ve)) {
                 untranslated.push([k, ve]);
               }
             }
@@ -217,6 +226,24 @@ def main():
           liveConvertBtn: document.getElementById("btnConvert")?.innerText?.trim(),
         };
       }
+      // Strict zero-Cyrillic leak check in English (en) mode across PRO Studio & Lightbox
+      if (typeof window.applyLanguage === "function") window.applyLanguage("en");
+      else if (typeof window.setLanguage === "function") window.setLanguage("en");
+      const langSel = document.getElementById("langSelect");
+      if (langSel) { langSel.value = "en"; langSel.dispatchEvent(new Event("change", { bubbles: true })); }
+      const proLeaks = [];
+      const checkRoots = [document.getElementById("proFitsStudioPanel"), document.getElementById("proFitsLightboxModal")].filter(Boolean);
+      for (const rootEl of checkRoots) {
+        const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const txt = String(node.nodeValue || "").trim();
+          if (txt && /[А-Яа-яЁё]/.test(txt)) {
+            proLeaks.push(txt.slice(0, 60));
+          }
+        }
+      }
+      out.cyrillicLeaksInEn = proLeaks;
       return JSON.stringify(out);
     })()
     """
@@ -233,6 +260,12 @@ def main():
             print(f"   Missing keys: {r['missing']}")
         if r["untranslated"]:
             print(f"   Untranslated: {r['untranslated'][:10]}")
+    leaks = data.get("cyrillicLeaksInEn") or []
+    if leaks:
+        all_ok = False
+        print(f"[FAIL] CYRILLIC LEAK IN EN MODE ({len(leaks)} nodes): {leaks[:10]}")
+    else:
+        print("[PASS] ZERO CYRILLIC LEAKS IN EN MODE (PRO Studio + Lightbox)")
     sys.exit(0 if all_ok else 1)
 
 
