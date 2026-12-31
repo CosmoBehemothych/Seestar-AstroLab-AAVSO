@@ -120,6 +120,7 @@ jobs:
           python tests/run_ux_accessibility_autotest.py || failed=1
           # Owner-approved result, advanced UI, network and home-weather regressions.
           python tests/run_csv_result_review_autotest.py || failed=1
+          python tests/run_csv_midpoint_source_snapshot_autotest.py || failed=1
           python tests/run_fits_result_review_autotest.py || failed=1
           python tests/run_fits_unverified_curve_autotest.py || failed=1
           python tests/run_ux_always_pro_autotest.py || failed=1

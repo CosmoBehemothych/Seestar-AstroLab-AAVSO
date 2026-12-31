@@ -13421,6 +13421,8 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
       : { map: { name: 0, type: 1, mag: 6, merr: 7, utc: 11, jdStart: 12, jdEnd: 15 }, headerLineIdx: 0 };
     const cm = schema.map;
     const pts = [];
+    // Capture only the current source for this synchronous parse. Never cache the export gate.
+    const midpointSource=window.getAstroLabScientificDatasetState?.()?.source;
     for (let i = 0; i < lines.length; i++) {
       if (i === schema.headerLineIdx || excludedSet.has(i)) continue;
       const raw = String(lines[i] || "").trim();
@@ -13435,9 +13437,8 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
       const jd2 = cm.jdEnd !== undefined ? parseFloat(String(c[cm.jdEnd] || "").trim().replace(",", ".")) : NaN;
       if (!isNaN(jd1) && !isNaN(jd2) && jd2 < jd1) continue;
       const exp=parseFloat(String(c[cm.exp]||""));
-      const dsState=window.getAstroLabScientificDatasetState?.();
       const suppliedMid=cm.jdMid!==undefined&&c[cm.jdMid]?Number(c[cm.jdMid]):NaN;
-      const jd=dsState?.source==="fits_pro"&&Number.isFinite(suppliedMid)?suppliedMid:window.astroLabMidExposureJd(jd1,jd2,exp);
+      const jd=midpointSource==="fits_pro"&&Number.isFinite(suppliedMid)?suppliedMid:window.astroLabMidExposureJd(jd1,jd2,exp);
       if (!isNaN(mag) && !isNaN(jd)) {
         // [RU] Обычный CSV Seestar без отдельного поля полосы относится к TG; явные Band/Filter
         //      или метаданные FITS сохраняют реальную полосу. Неизвестные данные не становятся TG.
