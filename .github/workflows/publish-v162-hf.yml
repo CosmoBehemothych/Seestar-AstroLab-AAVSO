@@ -1,0 +1,124 @@
+name: Publish owner-approved v1.6.2 hotfix assets
+on:
+  push:
+    branches: [release-maintenance-v162-hf-153f267c]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replace:
+    if: github.repository == 'CosmoBehemothych/Seestar-AstroLab-AAVSO' && github.event.head_commit.message == 'Publish verified v1.6.2 hotfix assets (owner approved)'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: CosmoBehemothych/Seestar-AstroLab-AAVSO
+      REL: '505438300'
+    steps:
+      - name: Verify the exact successful build and preserve current assets
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/old" "$RUNNER_TEMP/new"
+          gh api "repos/$REPO/actions/runs/53022551566" > "$RUNNER_TEMP/run.json"
+          python - <<'PY'
+          import json,os
+          d=json.load(open(os.environ['RUNNER_TEMP']+'/run.json'))
+          assert d['head_sha']=='153f267c508123e98ca73ebcdaf2a589e9aa9685' and d['conclusion']=='success',d
+          PY
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = 153f267c508123e98ca73ebcdaf2a589e9aa9685
+          test "$(gh api "repos/$REPO/git/ref/tags/v1.6.2" --jq .object.sha)" = 85deb0f8224c0dd429369dc65c92128b19bcaa51
+          gh run download 53022551566 --repo "$REPO" --name Seestar-AstroLab-AAVSO-1.6.2-UX-V2-Inno-Windows --dir "$RUNNER_TEMP/new"
+          gh api "repos/$REPO/releases/$REL" > "$RUNNER_TEMP/old/release.json"
+          gh release download v1.6.2 --repo "$REPO" --pattern '*.exe' --pattern '*.txt' --pattern '*.json' --dir "$RUNNER_TEMP/old"
+          python - <<'PY'
+          import os,pathlib,hashlib,json
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          expected={
+            'Seestar_AstroLab_Setup_v1.6.2.exe':('7526ada49d0cae0f29bea31bff30c7d02723f766ebb1028fd901f37e7eadd402','d891810a6514dc2b06a683d1fb3448ae4135310ccda46f665ae14d90a40b4527'),
+            'SHA256SUMS.txt':('19dcb745a5f0d8d81efc440fcf5e3b9af48e56b9297fb2de142519c58383ad3b','35082f5dfe1ec355c3647567870251cb125a60b55d927fb169cc9c19e6b1bf76'),
+            'SOURCE_MANIFEST.sha256.json':('ec17722b8be905ce85d402af80a13ed8d0ef7bc0be49cf8853712bfc6dd61b92','fef9dfdebd0c0e97ff004a27bf04688b726f7fcbf8b2285fab4267401d0dfb34'),
+            'BUILD_DEPENDENCIES.txt':('d07bb50b4915fcef07d081dd47c3709ce8bcb5d86f3db7d9b9da7c8761b76acc','d07bb50b4915fcef07d081dd47c3709ce8bcb5d86f3db7d9b9da7c8761b76acc')}
+          d=json.loads((root/'old/release.json').read_text())
+          assert d['tag_name']=='v1.6.2' and not d['draft'] and not d['prerelease']
+          assert {a['name'] for a in d['assets']}==set(expected)
+          assert {p.name for p in (root/'new').iterdir()}==set(expected)
+          for n,(old,new) in expected.items():
+            assert hashlib.sha256((root/'old'/n).read_bytes()).hexdigest()==old,n
+            assert hashlib.sha256((root/'new'/n).read_bytes()).hexdigest()==new,n
+          print('Verified exact old and new assets; dependencies identical.')
+          PY
+      - name: Archive previous public release assets
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v1.6.2-original-release-backup
+          path: ${{ runner.temp }}/old/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 90
+      - name: Stage and replace three assets without changing the tag, version or README
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os,pathlib,hashlib,json,subprocess,shutil,time
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          repo=os.environ['REPO']; rel=os.environ['REL']; api=f'repos/{repo}/releases/{rel}'
+          old=json.loads((root/'old/release.json').read_text())
+          names=['Seestar_AstroLab_Setup_v1.6.2.exe','SHA256SUMS.txt','SOURCE_MANIFEST.sha256.json']
+          orig={a['name']:a for a in old['assets']}
+          def gh(*args):
+            return subprocess.check_output(['gh',*args],text=True)
+          def current():
+            return json.loads(gh('api',api))
+          def assets():
+            return {a['name']:a for a in current()['assets']}
+          def rename(asset,name):
+            gh('api','--method','PATCH',f'repos/{repo}/releases/assets/{asset["id"]}','-f',f'name={name}')
+          def delete(asset):
+            gh('api','--method','DELETE',f'repos/{repo}/releases/assets/{asset["id"]}')
+          stage=lambda n:'hf-153f267c-staged-'+n
+          back=lambda n:'hf-153f267c-previous-'+n
+          assert {(a['name'],a['id'],a['digest']) for a in current()['assets']}=={(a['name'],a['id'],a['digest']) for a in old['assets']}
+          staged={}
+          renamed_old=[]; activated=[]; notes_updated=False
+          try:
+            for n in names:
+              p=root/'new'/stage(n); shutil.copyfile(root/'new'/n,p)
+              gh('release','upload','v1.6.2',str(p),'--repo',repo)
+              a=assets()[stage(n)]; staged[n]=a
+              assert a['digest']=='sha256:'+hashlib.sha256((root/'new'/n).read_bytes()).hexdigest()
+              assert a['size']==(root/'new'/n).stat().st_size
+            for n in names:
+              rename(orig[n],back(n)); renamed_old.append(n)
+            for n in names:
+              rename(staged[n],n); activated.append(n)
+            aa=assets()
+            for n in names:
+              assert aa[n]['id']==staged[n]['id'] and aa[n]['digest']=='sha256:'+hashlib.sha256((root/'new'/n).read_bytes()).hexdigest()
+            assert aa['BUILD_DEPENDENCIES.txt']['id']==orig['BUILD_DEPENDENCIES.txt']['id']
+            # Maintain provenance while preserving the original tag and all existing release text.
+            note='\n\nHotfix: the installer and source manifest were updated from commit 153f267c508123e98ca73ebcdaf2a589e9aa9685; the original v1.6.2 tag remains unchanged.\n\nХотфикс: установщик и манифест исходников обновлены из коммита 153f267c508123e98ca73ebcdaf2a589e9aa9685; исходный тег v1.6.2 не изменён.\n'
+            gh('api','--method','PATCH',api,'-f','body='+old['body']+note)
+            notes_updated=True
+            assert current()['body']==old['body']+note
+          except Exception:
+            # Original public files remain available throughout staging; restore their names if activation fails.
+            for n in reversed(activated):
+              rename(staged[n],stage(n))
+            for n in reversed(renamed_old):
+              rename(orig[n],n)
+            if notes_updated: gh('api','--method','PATCH',api,'-f','body='+old['body'])
+            for n,a in staged.items():
+              if stage(n) in assets(): delete(a)
+            raise
+          # Only after all replacements and provenance verify, remove old public names.
+          # The verified previous files are retained in the backup artifact.
+          for n in names: delete(orig[n])
+          aa=assets()
+          assert set(aa)==set(orig)
+          assert all(aa[n]['digest']=='sha256:'+hashlib.sha256((root/'new'/n).read_bytes()).hexdigest() for n in names)
+          print('HOTFIX_RELEASE_REPLACEMENT_PASS')
+          for n in names: print(n,aa[n]['digest'],aa[n]['size'])
+          PY
