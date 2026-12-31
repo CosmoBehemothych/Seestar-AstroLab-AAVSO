@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.6.2 (release candidate)
+## v1.6.2 (2026-12-31)
 
 - Updated the bundled TLS certificate authority store to certifi 2026.11.20, addressing [CVE-2026-144304](https://github.com/advisories/GHSA-6q48-6c7w-9gw2). This addresses a certificate-trust risk; there is no evidence here of a compromise or credential leak. Keep Windows and its trusted root certificate store up to date; some verified HTTPS paths also use the system trust store.
 - Updated the image-processing library to [Pillow 13.0.0](https://pypi.org/project/pillow/13.0.0/), including security fixes. The remaining published [ImageMath advisory (CVE-2026-137940)](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) has no fixed release as of this patch. AstroLab does not call ImageMath; FITS previews are constructed from NumPy arrays and encoded as JPEG.

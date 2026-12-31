@@ -6,9 +6,9 @@ An independent project, not affiliated with ZWO or AAVSO. Observations are proce
 
 Windows 10/11 x64 · English / [Русский](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/blob/main/README_RU.md)
 
-**[⬇️ Previous installer v1.6.1](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/Seestar_AstroLab_Setup_v1.6.1.exe)** · [All releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) · [🎬 Demo](#demo) · [🔐 SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/SHA256SUMS.txt) · [🐞 Report a bug](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md) · [Changelog](CHANGELOG.md)
+**[⬇️ Download v1.6.2](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.2/Seestar_AstroLab_Setup_v1.6.2.exe)** · [All releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) · [🎬 Demo](#demo) · [🔐 SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.2/SHA256SUMS.txt) · [🐞 Report a bug](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md) · [Changelog](CHANGELOG.md)
 
-**Security update:** v1.6.2 is being prepared. Until the verified updated installer is published, the previous release remains linked for reference. Avoid authenticated API requests in v1.6.1 and upgrade when v1.6.2 becomes available.
+**Security update:** v1.6.2 is available. Upgrade from earlier releases before using authenticated API requests.
 
 ## What it is and what it does
 
@@ -38,11 +38,11 @@ Modules: Target Radar, New Observation, PRO FITS, Light Curve Lab, My Observatio
 
 ## Installation and verification
 
-1. The previous [Windows installer v1.6.1](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/Seestar_AstroLab_Setup_v1.6.1.exe) and its [SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/SHA256SUMS.txt) are available for reference. Wait for the verified v1.6.2 release before using API credentials; other versions are available under [all releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases).
+1. Download the [Windows installer v1.6.2](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.2/Seestar_AstroLab_Setup_v1.6.2.exe) and check its [SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.2/SHA256SUMS.txt). Other versions are available under [all releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases).
 2. In PowerShell, opened in your downloads folder, run the following command. Substitute the actual installer filename if you selected a different version:
 
    ```powershell
-   Get-FileHash .\Seestar_AstroLab_Setup_v1.6.1.exe -Algorithm SHA256
+   Get-FileHash .\Seestar_AstroLab_Setup_v1.6.2.exe -Algorithm SHA256
    ```
 
    Compare the entire hash with the value in the release. If it differs, do not run the file.

@@ -6,9 +6,9 @@
 
 Windows 10/11 x64 · [English](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/blob/main/README.md) / Русский
 
-**[⬇️ Предыдущий установщик v1.6.1](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/Seestar_AstroLab_Setup_v1.6.1.exe)** · [Все релизы](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) · [🎬 Демо](#demo) · [🔐 SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/SHA256SUMS.txt) · [🐞 Сообщить об ошибке](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md) · [История изменений](CHANGELOG_RU.md)
+**[⬇️ Скачать v1.6.2](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.2/Seestar_AstroLab_Setup_v1.6.2.exe)** · [Все релизы](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) · [🎬 Демо](#demo) · [🔐 SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.2/SHA256SUMS.txt) · [🐞 Сообщить об ошибке](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md) · [История изменений](CHANGELOG_RU.md)
 
-**Обновление безопасности:** v1.6.2 готовится к выпуску. До публикации проверенного обновлённого установщика ссылка на предыдущую версию сохранена для справки. Не используйте авторизованные запросы API в v1.6.1; обновитесь, как только v1.6.2 станет доступна.
+**Обновление безопасности:** v1.6.2 доступна. Перед использованием авторизованных запросов API обновите предыдущую версию.
 
 ## Что это и что умеет
 
@@ -38,11 +38,11 @@ AstroLab — настольная лаборатория для наблюдат
 
 ## Установка и проверка
 
-1. Предыдущий [Windows-установщик v1.6.1](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/Seestar_AstroLab_Setup_v1.6.1.exe) и его [SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/SHA256SUMS.txt) доступны для справки. Дождитесь проверенного выпуска v1.6.2 перед использованием ключей API; другие версии доступны в разделе [все релизы](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases).
+1. Скачайте [Windows-установщик v1.6.2](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.2/Seestar_AstroLab_Setup_v1.6.2.exe) и сверьте его [SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.2/SHA256SUMS.txt). Другие версии доступны в разделе [все релизы](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases).
 2. В PowerShell, открытом в папке загрузки, выполните команду. Замените имя файла на имя скачанного установщика, если выбрана другая версия:
 
    ```powershell
-   Get-FileHash .\Seestar_AstroLab_Setup_v1.6.1.exe -Algorithm SHA256
+   Get-FileHash .\Seestar_AstroLab_Setup_v1.6.2.exe -Algorithm SHA256
    ```
 
    Сравните весь хэш со значением из релиза. При несовпадении не запускайте файл.
