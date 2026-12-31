@@ -510,7 +510,7 @@
     "tests/run_v161_input_modes_autotest.py": "0b02bca062aa508ffa901952219cae9980cbfc631160a75cb7b5574c23d6b832",
     "tests/run_vsx_schema_autotest.py": "490e13828b607fb41b143b2a5a9ae253297c75d6946b1f5e0a3344f32a62b880",
     "tests/run_webobs_autotest.py": "449ae351f2ef059609fb6cf11019d93464870fa70d34bb50df3ea1bd7a01b767",
-    "tests/run_windows_installed_visual_smoke.ps1": "aea18ce7ccea236704ae96feab8bbb1651721a47d6e01c8015f593eebece603e",
+    "tests/run_windows_installed_visual_smoke.ps1": "755127a1d16e0547cd3f3a077eca6823871f38d2b01d28ec1c90e279653b41b7",
     "tests/run_windows_installer_language_smoke.ps1": "6b0ed32475793ca3efabcc425db4ab79da84ba0ffad1a2b5ee71ebaf045e484c",
     "tests/stable_version_policy.py": "c39427d130f9eef5119f9a10d7ac18aa334aa9fb7330bf8fb7ce41ca0ba86db6",
     "tests/ux_content_audit/README.md": "aee3316129b98391c400192befff2949cf6d7d94e7325f56a3325ad813d8de8d",

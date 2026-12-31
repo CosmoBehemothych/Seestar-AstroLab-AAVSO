@@ -142,11 +142,17 @@ function Check-HotfixStep([IntPtr]$hWnd,[int]$step) {
  }
  return $true
 }
-function Close-HotfixDialog([IntPtr]$dialog,[string]$method) {
- if(-not [AstroLabVisualInterop]::IsWindow($dialog)){return $false}
+function Close-HotfixDialog([IntPtr]$dialog,[string]$method,$evidence=$null) {
+ if(-not [AstroLabVisualInterop]::IsWindow($dialog)){
+  if($method -eq 'X' -and $null -ne $evidence){$evidence.captionClose=[ordered]@{clicked=$false;inputEvents=0;reason='Owned dialog HWND no longer exists'}}
+  return $false
+ }
  [AstroLabVisualInterop]::SetForegroundWindow($dialog)|Out-Null
  Start-Sleep -Milliseconds 150
- if([AstroLabVisualInterop]::GetForegroundWindow() -ne $dialog){return $false}
+ if([AstroLabVisualInterop]::GetForegroundWindow() -ne $dialog){
+  if($method -eq 'X' -and $null -ne $evidence){$evidence.captionClose=[ordered]@{clicked=$false;inputEvents=0;reason='Could not establish owned dialog as foreground'}}
+  return $false
+ }
  switch($method){
   'Cancel' {
    # Prefer the visible, enabled native IDCANCEL control; fallback to native
@@ -164,10 +170,11 @@ function Close-HotfixDialog([IntPtr]$dialog,[string]$method) {
    return $true
   }
   'X' {
-   # Use the actual title-bar close button exposed by Windows UIA. Do not
-   # substitute WM_CLOSE or Escape, which would not exercise the requested X.
-   $close=Wait-HotfixControl $dialog 'Close' '^Close$|^Закрыть$' $false 3
-   return (Invoke-HotfixControl $close $dialog)
+   # The common dialog's nonclient X need not be exposed as a UIA descendant.
+   # Prove an actual native HTCLOSE point and submit real mouse down/up there.
+   $native=[AstroLabVisualInterop]::ClickNativeCaptionClose($dialog)
+   if($null -ne $evidence){$evidence.captionClose=[ordered]@{clicked=$native.clicked;reason=$native.reason;state=$native.state;systemMenuState=$native.menuState;pointSource=$native.pointSource;x=$native.x;y=$native.y;hitCode=$native.hitCode;inputEvents=$native.inputEvents;pointerBytes=$native.pointerBytes;inputBytes=$native.inputBytes;mouseBytes=$native.mouseBytes;mouseOffset=$native.mouseOffset}}
+   return $native.clicked
   }
  }
  return $false
@@ -204,16 +211,25 @@ function Test-HotfixJourney([IntPtr]$hWnd) {
    if($dialog -eq [IntPtr]::Zero){Block-Hotfix "No uniquely owned native Windows common dialog was observed for $source click $attempt.";return}
    $row=[ordered]@{source=$source;attempt=$attempt;dismissal=$method;ownedNativeDialog=$true;closed=$false;pickerEnabledAfter=$false;reopened=($attempt -gt 1);status='NOT_VERIFIED'}
    $manifest.hotfixJourney.pickers+=$row
-   if(-not (Close-HotfixDialog $dialog $method)){
-    # Clean up only the already verified owned dialog, never send keys to an
-    # unrelated foreground window. Cleanup does not count as a tested method.
-    Close-HotfixDialog $dialog 'Esc'|Out-Null
-    Block-Hotfix "Actual $method dismissal could not be verified for $source.";return
+   $dismissedThroughRequestedMethod=Close-HotfixDialog $dialog $method $row
+   if(-not $dismissedThroughRequestedMethod){
+    $row.status='BLOCKED';$row.reason="Actual $method input could not be verified."
+    # If and only if a verified owned modal still exists, clean it up with
+    # Escape. Record cleanup separately and continue the other independent
+    # source/method attempts if it recovers; cleanup cannot count as X PASS.
+    if(-not [AstroLabVisualInterop]::IsWindowVisible($dialog)){
+     Block-Hotfix "Actual $method input and dialog dismissal could not be correlated for $source.";return
+    }
+    if(-not (Close-HotfixDialog $dialog 'Esc')){Block-Hotfix "$source $method input and owned-dialog cleanup were not verified.";return}
+    $row.cleanup='ESC_FOR_CLEANUP_ONLY_NOT_REQUESTED_METHOD'
    }
    $deadline=(Get-Date).AddSeconds(15)
    do {if(-not [AstroLabVisualInterop]::IsWindowVisible($dialog)){break};Start-Sleep -Milliseconds 200}while((Get-Date) -lt $deadline)
-   if([AstroLabVisualInterop]::IsWindowVisible($dialog)){Fail-Hotfix "Owned $source native dialog remained visible after actual $method dismissal."}
-   $row.closed=$true
+   if([AstroLabVisualInterop]::IsWindowVisible($dialog)){
+    if(-not $dismissedThroughRequestedMethod){Fail-Hotfix "Owned $source dialog remained visible after actual Escape cleanup; $method was not submitted."}
+    Fail-Hotfix "Owned $source native dialog remained visible after actual $method dismissal."
+   }
+   if($dismissedThroughRequestedMethod){$row.closed=$true}else{$row.cleanupClosed=$true}
    $deadline=(Get-Date).AddSeconds(15)
    do {if([AstroLabVisualInterop]::IsWindowEnabled($hWnd)){break};Start-Sleep -Milliseconds 200}while((Get-Date) -lt $deadline)
    Check-HotfixWindow $hWnd
@@ -224,9 +240,11 @@ function Test-HotfixJourney([IntPtr]$hWnd) {
     if($disabled -and -not $disabled.Current.IsEnabled){Fail-Hotfix "Visible $source picker stayed disabled after $method and native dialog closed."}
     Block-Hotfix "$source picker not exposed through UIA after $method; re-enabled state unverified.";return
    }
-   $row.pickerEnabledAfter=$true;$row.status='PASS'
+   if($dismissedThroughRequestedMethod){$row.pickerEnabledAfter=$true;$row.status='PASS'}else{$row.cleanupPickerEnabled=$true}
   }
  }
+ $blocked=@($manifest.hotfixJourney.pickers|Where-Object {$_.status -ne 'PASS'})
+ if($manifest.hotfixJourney.pickers.Count -ne 8 -or $blocked.Count -ne 0){Block-Hotfix 'Some requested dismissal methods were not verified; see per-attempt input and cleanup evidence. Other independent attempts continued only after observed cleanup.';return}
  $manifest.hotfixJourney.status='PASS';$manifest.hotfixJourney.reason='Observed five arbitrary stage transitions and eight owned real Windows folder-dialog openings/dismissals; picker visibly re-enabled after each, no incompatible visible source picker.'
 }
 
@@ -284,6 +302,100 @@ public static class AstroLabVisualInterop {
  [DllImport("user32.dll")] public static extern bool IsHungAppWindow(IntPtr h);
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
  [DllImport("user32.dll")] public static extern void keybd_event(byte key,byte scan,uint flags,UIntPtr extra);
+ // Standard nonclient title-bar close, not the UIA tree of the dialog client.
+ // Microsoft Win32: TITLEBARINFO[EX] index 5 is Close; WM_NCHITTEST=0x0084,
+ // HTCLOSE=20. Real mouse input is submitted only after verified native hit.
+ [StructLayout(LayoutKind.Sequential)] private struct TITLEBARINFO {
+  public uint cbSize; public RECT rcTitleBar;
+  [MarshalAs(UnmanagedType.ByValArray,SizeConst=6)] public uint[] rgstate;
+ }
+ [StructLayout(LayoutKind.Sequential)] private struct TITLEBARINFOEX {
+  public uint cbSize; public RECT rcTitleBar;
+  [MarshalAs(UnmanagedType.ByValArray,SizeConst=6)] public uint[] rgstate;
+  [MarshalAs(UnmanagedType.ByValArray,SizeConst=6)] public RECT[] rgrect;
+ }
+ [StructLayout(LayoutKind.Sequential)] private struct MOUSEINPUT {
+  public int dx,dy; public uint mouseData,dwFlags,time; public UIntPtr dwExtraInfo;
+ }
+ [StructLayout(LayoutKind.Sequential)] private struct INPUT {
+  public uint type; public MOUSEINPUT mi;
+ }
+ [DllImport("user32.dll")] private static extern bool GetTitleBarInfo(IntPtr hwnd,ref TITLEBARINFO info);
+ [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW")] private static extern IntPtr GetTitleBarInfoExTimeout(IntPtr hwnd,uint msg,UIntPtr wp,[In,Out] ref TITLEBARINFOEX lp,uint flags,uint timeout,out UIntPtr result);
+ [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW")] private static extern IntPtr HitTestTimeout(IntPtr hwnd,uint msg,UIntPtr wp,IntPtr lp,uint flags,uint timeout,out UIntPtr result);
+ [DllImport("user32.dll")] private static extern IntPtr GetSystemMenu(IntPtr hwnd,bool revert);
+ [DllImport("user32.dll")] private static extern uint GetMenuState(IntPtr menu,uint command,uint flags);
+ [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT point);
+ [DllImport("user32.dll",SetLastError=true)] private static extern uint SendInput(uint count,[In] INPUT[] input,int size);
+ public sealed class CaptionCloseEvidence {
+  public bool clicked; public string reason="Not probed",pointSource="";
+  public uint state=UInt32.MaxValue,menuState=UInt32.MaxValue,inputEvents;
+  public int x,y,hitCode=-1,pointerBytes=IntPtr.Size,inputBytes,mouseBytes,mouseOffset;
+ }
+ private static bool Inside(RECT r,int x,int y) { return x>=r.Left && x<r.Right && y>=r.Top && y<r.Bottom; }
+ private static int NativeHitTest(IntPtr hwnd,int x,int y) {
+  if(x<Int16.MinValue || x>Int16.MaxValue || y<Int16.MinValue || y>Int16.MaxValue) return -1;
+  int packed=unchecked((int)((uint)(ushort)x | ((uint)(ushort)y<<16)));
+  UIntPtr value;
+  if(HitTestTimeout(hwnd,0x0084,UIntPtr.Zero,new IntPtr(packed),2,300,out value)==IntPtr.Zero) return -1;
+  return unchecked((int)value.ToUInt64());
+ }
+ private static bool ConfirmXPoint(IntPtr dialog,RECT win,int x,int y,CaptionCloseEvidence e,string source) {
+  if(!Inside(win,x,y)) return false;
+  var p=new POINT{X=x,Y=y};
+  if(GetAncestor(WindowFromPoint(p),2)!=dialog) return false;
+  int hit=NativeHitTest(dialog,x,y);
+  if(hit!=20) return false;
+  e.x=x;e.y=y;e.hitCode=hit;e.pointSource=source;return true;
+ }
+ private static INPUT Mouse(uint flags) { return new INPUT{type=0,mi=new MOUSEINPUT{dwFlags=flags}}; }
+ // INPUT is a DWORD plus an aligned union; MOUSEINPUT is its largest member.
+ // Win32 x86: INPUT/MOUSEINPUT/union offset = 28/24/4. Win64 x64: 40/32/8.
+ // Refuse to inject if interop layout differs from the native ABI.
+ public static int[] NativeLayoutSizes() {
+  return new[]{IntPtr.Size,Marshal.SizeOf(typeof(INPUT)),Marshal.SizeOf(typeof(MOUSEINPUT)),Marshal.OffsetOf(typeof(INPUT),"mi").ToInt32(),Marshal.SizeOf(typeof(TITLEBARINFO)),Marshal.SizeOf(typeof(TITLEBARINFOEX))};
+ }
+ public static CaptionCloseEvidence ClickNativeCaptionClose(IntPtr dialog) {
+  var e=new CaptionCloseEvidence();int[] sizes=NativeLayoutSizes();
+  e.inputBytes=sizes[1];e.mouseBytes=sizes[2];e.mouseOffset=sizes[3];
+  if((sizes[0]==8 && (sizes[1]!=40||sizes[2]!=32||sizes[3]!=8))||(sizes[0]==4 && (sizes[1]!=28||sizes[2]!=24||sizes[3]!=4))||(sizes[0]!=4&&sizes[0]!=8)||sizes[4]!=44||sizes[5]!=140){e.reason="Native Win32 structure layout mismatch";return e;}
+  if(!IsWindow(dialog)||!IsWindowVisible(dialog)||!IsWindowEnabled(dialog)||GetForegroundWindow()!=dialog){e.reason="Dialog not visible, enabled and foreground";return e;}
+  RECT win;if(!GetWindowRect(dialog,out win)){e.reason="Dialog rectangle unavailable";return e;}
+  var info=new TITLEBARINFO{rgstate=new uint[6]};info.cbSize=(uint)Marshal.SizeOf(typeof(TITLEBARINFO));
+  bool plain=GetTitleBarInfo(dialog,ref info);
+  var ex=new TITLEBARINFOEX{rgstate=new uint[6],rgrect=new RECT[6]};ex.cbSize=(uint)Marshal.SizeOf(typeof(TITLEBARINFOEX));
+  UIntPtr unused;bool extended=GetTitleBarInfoExTimeout(dialog,0x033F,UIntPtr.Zero,ref ex,2,500,out unused)!=IntPtr.Zero;
+  // Treat an empty returned rectangle as unavailable data, not a proof of an X.
+  bool exRect=extended && ex.rgrect[5].Right>ex.rgrect[5].Left && ex.rgrect[5].Bottom>ex.rgrect[5].Top;
+  if(plain)e.state=info.rgstate[5];else if(extended)e.state=ex.rgstate[5];
+  // STATE_SYSTEM_UNAVAILABLE, INVISIBLE and OFFSCREEN. A disabled/missing X
+  // remains unverified, and must not be silently replaced by another dismissal.
+  if(e.state!=UInt32.MaxValue && (e.state&0x18001)!=0){e.reason="Native Close state is unavailable/invisible/offscreen";return e;}
+  var menu=GetSystemMenu(dialog,false);
+  if(menu!=IntPtr.Zero){e.menuState=GetMenuState(menu,0xF060,0);if(e.menuState!=UInt32.MaxValue && (e.menuState&3)!=0){e.reason="SC_CLOSE system menu command is disabled";return e;}}
+  bool found=false;
+  if(exRect){RECT r=ex.rgrect[5];found=ConfirmXPoint(dialog,win,r.Left+(r.Right-r.Left)/2,r.Top+(r.Bottom-r.Top)/2,e,"TITLEBARINFOEX_CLOSE_RECT");}
+  // Some native providers omit the extended rect. Search only the actual
+  // title bar for HTCLOSE (right side first, then RTL/other layouts). The
+  // point itself is proven by native hit-testing, never guessed/clicked blind.
+  RECT title=plain?info.rcTitleBar:ex.rcTitleBar;
+  if(!found && (plain||extended) && title.Right>title.Left && title.Bottom>title.Top){
+   int l=Math.Max(title.Left,win.Left),r=Math.Min(title.Right,win.Right),t=Math.Max(title.Top,win.Top),b=Math.Min(title.Bottom,win.Bottom);
+   int[] ys={t+(b-t)/2,t+(b-t)/4,t+3*(b-t)/4};
+   var budget=System.Diagnostics.Stopwatch.StartNew();
+   foreach(int y in ys){for(int x=r-3;x>=l && !found && budget.ElapsedMilliseconds<4000;x-=5){found=ConfirmXPoint(dialog,win,x,y,e,"TITLEBAR_NATIVE_SCAN");}if(found||budget.ElapsedMilliseconds>=4000)break;}
+  }
+  if(!found){e.reason="No same-dialog native HTCLOSE point could be verified";return e;}
+  if(!SetCursorPos(e.x,e.y)){e.reason="SetCursorPos failed";return e;}
+  POINT actual;
+  if(!GetCursorPos(out actual)||actual.X!=e.x||actual.Y!=e.y||GetForegroundWindow()!=dialog||!IsWindowEnabled(dialog)||GetAncestor(WindowFromPoint(actual),2)!=dialog||NativeHitTest(dialog,e.x,e.y)!=20){e.reason="Foreground/cursor/native hit changed before X input";return e;}
+  // Count input events accepted by Windows. No WM_CLOSE/SC_CLOSE message,
+  // UIA Invoke, Escape or Cancel is used to impersonate clicking the X.
+  e.inputEvents=SendInput(2,new[]{Mouse(2),Mouse(4)},Marshal.SizeOf(typeof(INPUT)));
+  if(e.inputEvents!=2){if(e.inputEvents==1)SendInput(1,new[]{Mouse(4)},Marshal.SizeOf(typeof(INPUT)));e.reason="Windows did not accept both X mouse events";return e;}
+  e.clicked=true;e.reason="Real mouse down/up submitted on verified HTCLOSE";return e;
+ }
+
  [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr h,uint cmd);
  [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h,out uint id);
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr h,StringBuilder name,int max);
