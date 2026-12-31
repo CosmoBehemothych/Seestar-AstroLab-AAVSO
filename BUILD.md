@@ -1,4 +1,4 @@
-# Build Seestar AstroLab AAVSO from source (1.6.0)
+# Build Seestar AstroLab AAVSO from source (1.6.1)
 
 This is the reviewed **source-only** working snapshot. It contains no stale
 installer or GitHub updater. Building it never pushes, uploads or creates a

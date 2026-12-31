@@ -95,7 +95,7 @@ import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-APP_VERSION = "1.6.0"
+APP_VERSION = "1.6.1"
 
 
 def atomic_write_text(path: str, content: str) -> None:

@@ -37,3 +37,8 @@ html[data-theme="light"] .ux-seestar-save-status[data-status=error]{color:#9e3a3
 .ux-seestar-settings-help{border-top:1px solid var(--ux-line);padding-top:10px;display:grid;gap:5px}
 @media(max-width:1050px){.ux-seestar-source-pair.ux-seestar-pair-visible{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);flex-basis:100%}.ux-seestar-source-pair.ux-seestar-pair-visible>.ux-seestar-entry{padding:5px 8px!important;gap:7px}.ux-seestar-copy strong{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.ux-seestar-entry{transition:none!important}}
+
+/* Transfer counters wrap; do not hide them at narrow desktop widths. */
+.ux-seestar-entry[data-state=cancel] .ux-seestar-copy small{white-space:normal;overflow-wrap:anywhere}
+.ux-seestar-progressbar{width:100%;height:4px;accent-color:currentColor}
+.ux-seestar-progressbar[hidden]{display:none!important}

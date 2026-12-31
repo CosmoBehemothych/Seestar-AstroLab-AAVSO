@@ -48,8 +48,8 @@ except ImportError:
         AstroLabDiagnosticLogger = None
 
 
-APP_VERSION = "1.6.0"
-APP_TITLE = "Seestar AstroLab AAVSO by CosmoBehemothych – Фотометрия и Радар целей (v1.6.0)"
+APP_VERSION = "1.6.1"
+APP_TITLE = "Seestar AstroLab AAVSO by CosmoBehemothych – Фотометрия и Радар целей (v1.6.1)"
 APP_USER_MODEL_ID = "CosmoBehemothych.SeestarAstroLab.Desktop.1.0"
 
 
@@ -243,6 +243,16 @@ def _seestar_copy_worker(root, folder, destination, kind, ignore_csv, send):
             if not ignore_csv and any(str(pathlib.Path(n).with_suffix(".csv")).casefold() not in names for n in fits):
                 send.send("SEESTAR_PAIRED_MISSING")
                 return
+        # Progress is presentation-only. Never expose source names or paths.
+        total_bytes = sum(v[0] for v in before.values())
+        copied_bytes = copied_files = 0
+        import time
+        last_report = time.monotonic()
+        def report(stage):
+            send.send(("PROGRESS", {"stage": stage, "bytesCopied": copied_bytes,
+                                    "bytesTotal": total_bytes, "filesCopied": copied_files,
+                                    "filesTotal": len(before)}))
+        report("copy")
         for relative, expected in before.items():
             source = pathlib.Path(folder) / relative
             target = pathlib.Path(destination) / relative
@@ -264,12 +274,24 @@ def _seestar_copy_worker(root, folder, destination, kind, ignore_csv, send):
                     if count > expected[0]:
                         raise OSError("Source grew")
                     out.write(data)
+                    copied_bytes += len(data)
+                    now = time.monotonic()
+                    if now - last_report >= 0.2:
+                        report("copy")
+                        last_report = now
                 st = os.fstat(f.fileno())
                 if count != expected[0] or (st.st_size, st.st_mtime_ns, st.st_ino) != expected:
                     raise OSError("Incomplete source")
             st = _seestar_check_path(root, source, file=True)
             if (st.st_size, st.st_mtime_ns, st.st_ino) != expected:
                 raise OSError("Source changed")
+            copied_files += 1
+            now = time.monotonic()
+            if now - last_report >= 0.2:
+                report("copy")
+                last_report = now
+        # A complete byte count is not yet a verified snapshot.
+        report("verify")
         if before != _network_manifest(root, folder, recursive, extensions):
             raise OSError("Source changed")
         send.send(("OK", ignored[0]))
@@ -283,8 +305,40 @@ def _seestar_copy_worker(root, folder, destination, kind, ignore_csv, send):
         send.close()
 
 
+def _local_folder_start():
+    """An explicit local Windows initial directory; never a remembered SMB path."""
+    import ntpath
+    drive = os.environ.get("SystemDrive", "C:")
+    if not re.fullmatch(r"[A-Za-z]:", drive):
+        drive = "C:"
+    profile = os.environ.get("USERPROFILE", "")
+    profile_drive, tail = ntpath.splitdrive(profile)
+    if profile_drive.casefold() == drive.casefold() and tail.startswith("\\") and ntpath.isabs(profile):
+        normalized = ntpath.normpath(profile)
+        # Reject redirected profile ancestors before following them. If we
+        # cannot establish a normal local profile, use the local system root.
+        current = drive + "\\"
+        try:
+            for part in ntpath.splitdrive(normalized)[1].strip("\\").split("\\"):
+                if not part:
+                    continue
+                current = ntpath.join(current, part)
+                info = os.lstat(current)
+                if (not stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode)
+                        or getattr(info, "st_file_attributes", 0) & 0x400):
+                    return drive + "\\"
+            return normalized
+        except OSError:
+            pass
+    return drive + "\\"
+
+
 def _seestar_pick_directory(win, dialog_type, address):
     if not address:
+        # pywebview 5.4 accepts a directory argument. Preserve manual navigation
+        # to any valid folder, but do not start a local picker on a network share.
+        if sys.platform == "win32":
+            return win.create_file_dialog(dialog_type, directory=_local_folder_start()), None
         return win.create_file_dialog(dialog_type), None
     if sys.platform != "win32":
         return None, "SEESTAR_WINDOWS_ONLY"
@@ -327,7 +381,8 @@ def _seestar_stage(bridge, root, folder, kind, ignore_csv=False, timeout=900, re
             return None, "SEESTAR_STALE", 0
         if bridge._seestar_transfer is not None:
             return None, "SEESTAR_BUSY", 0
-        bridge._seestar_transfer = (request_id, cancelled, source_token)
+        transfer_progress = {"stage": "scan"}
+        bridge._seestar_transfer = (request_id, cancelled, source_token, transfer_progress)
     destination = None
     staging_parent = None
     orphaned = False
@@ -348,6 +403,11 @@ def _seestar_stage(bridge, root, folder, kind, ignore_csv=False, timeout=900, re
         while not cancelled.is_set() and time.monotonic() < deadline:
             if recv.poll(0.1):
                 message = recv.recv()
+                if isinstance(message, tuple) and message[0] == "PROGRESS":
+                    with bridge._seestar_lock:
+                        if bridge._seestar_transfer and bridge._seestar_transfer[0] == request_id:
+                            transfer_progress.update(message[1])
+                    continue
                 if isinstance(message, tuple) and message[0] == "OK":
                     code, ignored = message
                 else:
@@ -467,7 +527,9 @@ class AstroLabDiskBridge:
     def __init__(self, html_file_path):
         self._lock = threading.Lock()
         self._seestar_lock = threading.Lock()
+        self._folder_picker_active = False
         self._seestar_transfer = None
+        self._fits_progress = {}
         self._seestar_fits_source = None
         self._seestar_probe_token = None
         self._seestar_probe_active = False
@@ -1089,7 +1151,70 @@ class AstroLabDiskBridge:
 
     def backend_seestar_transfer_status(self, request_id=None):
         with self._seestar_lock:
-            return {"active": bool(self._seestar_transfer and self._seestar_transfer[0] == request_id)}
+            transfer = self._seestar_transfer
+            if transfer and transfer[0] == request_id:
+                return {"active": True, "stage": "cancelling"} if transfer[1].is_set() else {"active": True, **transfer[3]}
+            return {"active": False}
+
+    def backend_fits_progress_status(self, request_id=None):
+        """Read only scoped, ephemeral counts; never return filenames or results."""
+        if not isinstance(request_id, str):
+            return {"active": False}
+        with self._seestar_lock:
+            transfer = self._seestar_transfer
+            if transfer and transfer[0] == request_id:
+                return {"active": True, "stage": "cancelling"} if transfer[1].is_set() else {"active": True, **transfer[3]}
+            row = getattr(self, "_fits_progress", {}).get(request_id)
+            return {"active": True, **row} if row is not None else {"active": False}
+
+    def _pick_folder_once(self, win, dialog_type, address, kind):
+        """One native modal at a time; log lifecycle only, never paths or credentials.
+
+        The OS owns the modal. Never release the guard on a timer: doing so
+        could open a second dialog while the original is still blocked.
+        """
+        import time
+        origin = "wifi" if address else "local"
+        def log(level, state, elapsed=None):
+            if AstroLabDiagnosticLogger:
+                try:
+                    details = {"kind": kind, "origin": origin, "state": state}
+                    if elapsed is not None:
+                        details["ms"] = round(elapsed * 1000)
+                    AstroLabDiagnosticLogger.log_event(level, "SOURCE_PICKER", state, details)
+                except Exception:
+                    pass
+        with self._seestar_lock:
+            busy = getattr(self, "_folder_picker_active", False)
+            if not busy:
+                self._folder_picker_active = True
+        if busy:
+            log("WARNING", "busy")
+            return None, "SEESTAR_BUSY"
+        started = time.monotonic()
+        done = threading.Event()
+        timer = None
+        outcome = "error"
+        try:
+            log("INFO", "opened_request")
+            def pending():
+                if not done.is_set():
+                    log("WARNING", "still_waiting_for_windows", time.monotonic()-started)
+            timer = threading.Timer(20, pending)
+            timer.daemon = True
+            timer.start()
+            selected, error = _seestar_pick_directory(win, dialog_type, address)
+            outcome = "error" if error else "selected" if selected and str(selected[0]).strip() else "cancelled"
+            return selected, error
+        except Exception:
+            return None, "SEESTAR_UNAVAILABLE" if address else "PICKER_UNAVAILABLE"
+        finally:
+            done.set()
+            if timer is not None:
+                timer.cancel()
+            with self._seestar_lock:
+                self._folder_picker_active = False
+            log("WARNING" if outcome == "error" else "INFO", outcome, time.monotonic()-started)
 
     def backend_choose_csv_folder(self, seestar_check_token=None, seestar_request_id=None):
         """Read only CSV files from a user-selected native folder into the local UI.
@@ -1111,7 +1236,7 @@ class AstroLabDiskBridge:
             dialog_type = getattr(fd_enum, "FOLDER", None) if fd_enum is not None else None
             if dialog_type is None:
                 dialog_type = getattr(_wv, "FOLDER_DIALOG", 20)
-            chosen, pick_error = _seestar_pick_directory(win, dialog_type, seestar_address)
+            chosen, pick_error = self._pick_folder_once(win, dialog_type, seestar_address, "csv")
             if pick_error:
                 return {"ok": False, "errorCode": pick_error}
             if not chosen or not str(chosen[0]).strip():
@@ -1184,7 +1309,7 @@ class AstroLabDiskBridge:
             dialog_type = getattr(fd_enum, "FOLDER", None) if fd_enum is not None else None
             if dialog_type is None:
                 dialog_type = getattr(_wv, "FOLDER_DIALOG", 20)
-            chosen, pick_error = _seestar_pick_directory(win, dialog_type, seestar_address)
+            chosen, pick_error = self._pick_folder_once(win, dialog_type, seestar_address, "fits")
             if pick_error:
                 return {"ok": False, "errorCode": pick_error}
             if chosen and len(chosen) > 0 and str(chosen[0]).strip():
@@ -1211,12 +1336,28 @@ class AstroLabDiskBridge:
             if network:
                 return {"ok": False, "errorCode": "SEESTAR_UNAVAILABLE"}
             if AstroLabDiagnosticLogger:
-                AstroLabDiagnosticLogger.log_event("ERROR", "PRO_FITS", f"Folder picker failed: {e}")
-            return {"ok": False, "cancelled": False, "error": str(e)}
+                AstroLabDiagnosticLogger.log_event("ERROR", "PRO_FITS", "Folder picker failed")
+            return {"ok": False, "cancelled": False, "errorCode": "PICKER_UNAVAILABLE"}
 
     def backend_analyze_fits_folder(self, payload=None):
         snapshot = None
         network = False
+        p = payload if isinstance(payload, dict) else {}
+        requested_id = p.get("progressRequestId") or p.get("seestarRequestId")
+        progress_id = requested_id if isinstance(requested_id, str) and re.fullmatch(r"[A-Za-z0-9_:\-]{1,100}", requested_id) else None
+        progress_row = {"stage": "prepare"}
+        if progress_id:
+            with self._seestar_lock:
+                if not hasattr(self, "_fits_progress"):
+                    self._fits_progress = {}
+                self._fits_progress[progress_id] = progress_row
+
+        def report_progress(stage, **counts):
+            if progress_id:
+                with self._seestar_lock:
+                    if self._fits_progress.get(progress_id) is progress_row:
+                        progress_row.clear()
+                        progress_row.update(stage=stage, **counts)
         try:
             _bd = os.path.join(get_base_dir(), "backend")
             if os.path.isdir(_bd) and _bd not in sys.path:
@@ -1229,7 +1370,6 @@ class AstroLabDiskBridge:
                     "error": "Для прямой обработки FITS требуется библиотека NumPy. Установите в командной строке: pip install numpy pillow (или используйте сборку .exe из GitHub Releases)."
                 }
             import fits_photometry_engine as fpe
-            p = payload if isinstance(payload, dict) else {}
             folder = str(p.get("folder", "")).strip()
             network = _unc_path(folder) or folder.startswith(("//", "seestar-smb:"))
             if not folder:
@@ -1259,12 +1399,13 @@ class AstroLabDiskBridge:
                 source = self._seestar_fits_source
                 if not source or folder != source[0]:
                     return {"ok": False, "errorCode": "SEESTAR_FOLDER", "error": "SEESTAR_FOLDER"}
-                snapshot, error, _ = _seestar_stage(self, source[1], source[2], "fits", ignore_csv, request_id=p.get("seestarRequestId") or source[0], source_token=source[0])
+                snapshot, error, _ = _seestar_stage(self, source[1], source[2], "fits", ignore_csv, request_id=progress_id or source[0], source_token=source[0])
                 if error:
                     return {"ok": False, "errorCode": error, "error": error, "cancelled": error == "SEESTAR_CANCELLED"}
                 if self._seestar_fits_source != source:
                     return {"ok": False, "errorCode": "SEESTAR_STALE", "error": "SEESTAR_STALE"}
                 folder = snapshot
+            report_progress("prepare")
             res = fpe.analyze_fits_folder(
                 folder,
                 adu_ceiling=adu_ceiling,
@@ -1285,6 +1426,7 @@ class AstroLabDiskBridge:
                 target_catalog=PhotometryBackendEngine.verified_fits_target(p.get("targetCatalog")) if PhotometryBackendEngine else None,
                 gain_e_per_adu=float(p["gainEPerAdu"]) if p.get("gainEPerAdu") is not None else None,
                 color_calibration_verified=p.get("colorCalibrationVerified") is True,
+                progress=report_progress,
             )
             if network and self._seestar_fits_source != source:
                 return {"ok": False, "errorCode": "SEESTAR_STALE", "error": "SEESTAR_STALE"}
@@ -1306,6 +1448,10 @@ class AstroLabDiskBridge:
         finally:
             if snapshot:
                 shutil.rmtree(snapshot, ignore_errors=True)
+            if progress_id:
+                with self._seestar_lock:
+                    if self._fits_progress.get(progress_id) is progress_row:
+                        del self._fits_progress[progress_id]
 
     def backend_open_converted_storage_folder(self):
         try:

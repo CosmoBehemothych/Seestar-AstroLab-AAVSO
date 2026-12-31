@@ -633,3 +633,5 @@ html[data-theme="light"] .ux-operation-row[data-stage="partial"] .ux-operation-o
 @media(max-width:470px){.ux-weather-body{gap:12px;align-items:flex-start;flex-direction:column}.ux-weather-main{min-width:0}.ux-weather-info{width:100%}.ux-weather-tile{padding:10px 12px}.ux-weather-main strong{font-size:29px}}
 
 #appShell.ux-shell .ux-source-fits-button{display:block;width:100%;margin-top:8px;white-space:normal;text-align:center}
+
+.ux-operation-bar{width:100%;height:5px;accent-color:var(--ux-operation-accent)}

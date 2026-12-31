@@ -14,6 +14,38 @@
  };
  const lang=()=>{const l=(document.documentElement.lang||"en").toLowerCase().split("-")[0];return W[({cz:"cs",be:"ber"}[l]||l)]||W.en;};
  const text=i=>lang()[i];
+ // Each stage reports an actual operation; no estimated overall percentage.
+ const P={
+  en:["Scanning files","Copying files","Verifying local copy","Preparing FITS","Checking frames","Final checks","Processing CSV","Files copied","Frames checked","Cancelling transfer"],
+  ru:["Поиск файлов","Копирование файлов","Проверка локальной копии","Подготовка FITS","Проверка кадров","Итоговая проверка","Обработка CSV","Файлов скопировано","Кадров проверено","Отмена передачи"],
+  es:["Buscando archivos","Copiando archivos","Verificando la copia local","Preparando FITS","Comprobando fotogramas","Comprobaciones finales","Procesando CSV","Archivos copiados","Fotogramas comprobados","Cancelando transferencia"],
+  de:["Dateien werden gesucht","Dateien werden kopiert","Lokale Kopie wird geprüft","FITS werden vorbereitet","Bilder werden geprüft","Abschließende Prüfung","CSV werden verarbeitet","Dateien kopiert","Bilder geprüft","Übertragung wird abgebrochen"],
+  fr:["Recherche de fichiers","Copie des fichiers","Vérification de la copie locale","Préparation FITS","Vérification des images","Vérifications finales","Traitement CSV","Fichiers copiés","Images vérifiées","Annulation du transfert"],
+  zh:["正在扫描文件","正在复制文件","正在验证本地副本","正在准备 FITS","正在检查帧","最终检查","正在处理 CSV","已复制文件","已检查帧","正在取消传输"],
+  cs:["Vyhledávání souborů","Kopírování souborů","Ověření místní kopie","Příprava FITS","Kontrola snímků","Závěrečná kontrola","Zpracování CSV","Zkopírované soubory","Zkontrolované snímky","Rušení přenosu"],
+  ber:["Anadi n yifuyla","Anqal n yifuyla","Asenqed n unɣal adigan","Aheggi n FITS","Asenqed n tugniwin","Asenqed aneggaru","Asesfer n CSV","Ifuyla yettwanɣelen","Tugniwin yettwasneqden","Aseḥbes n unqal"]
+ };
+ const progressInfo=row=>{
+  const l=(document.documentElement.lang||"en").toLowerCase().split("-")[0],w=P[({cz:"cs",be:"ber"}[l]||l)]||P.en;
+  const k={scan:0,copy:1,verify:2,prepare:3,measure:4,finalize:5,csvprepare:6,cancelling:9}[row?.stage];
+  if(k===undefined)return null;
+  const heading=w[k],details=[];let fraction=null;
+  const pair=(a,b)=>Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&a>=0&&b>0&&a<=b;
+  if((row.stage==="copy"||row.stage==="verify")&&pair(row.filesCopied,row.filesTotal)&&pair(row.bytesCopied,row.bytesTotal)){
+   details.push(w[7]+": "+row.filesCopied+" / "+row.filesTotal);
+   const unit=row.bytesTotal>=1048576?[1048576,"MiB"]:row.bytesTotal>=1024?[1024,"KiB"]:[1,"B"];
+   const size=bytes=>(bytes/unit[0]).toFixed(unit[0]===1?0:1);
+   details.push(size(row.bytesCopied)+" / "+size(row.bytesTotal)+" "+unit[1]);
+   if(row.stage==="copy"&&row.bytesCopied<row.bytesTotal){
+    fraction=row.bytesCopied/row.bytesTotal;details.push(Math.floor(fraction*100)+"%");
+   }
+  }
+  if((row.stage==="measure"||row.stage==="finalize")&&pair(row.attempts,row.total)){
+   details.push(w[8]+": "+row.attempts+" / "+row.total);
+   if(row.stage==="measure"&&row.attempts<row.total){fraction=row.attempts/row.total;details.push(Math.floor(fraction*100)+"%");}
+  }
+  return {heading,detail:details.join(" · "),fraction};
+ };
  const errors={SEESTAR_SAVE_FAILED:20,SEESTAR_ADDRESS:21,SEESTAR_FOLDER:22,SEESTAR_UNAVAILABLE:23,SEESTAR_PICK_CANCELLED:24,SEESTAR_CANCELLED:25,SEESTAR_INTERRUPTED:26,SEESTAR_TIMEOUT:27,SEESTAR_EMPTY:28,SEESTAR_LIMIT:29,SEESTAR_PAIRED_MISSING:30,SEESTAR_BUSY:31,SEESTAR_CALIBRATION_LOCAL:32,SEESTAR_STALE:33,SEESTAR_WINDOWS_ONLY:34,PICKER_UNAVAILABLE:34,SEESTAR_CHECK_REQUIRED:35,CSV_FOLDER_READ:26,CSV_FOLDER_LIMIT:29};
  const message=code=>Object.hasOwn(errors,code)?text(errors[code]):null;
  const api=()=>window.pywebview?.api;
@@ -21,22 +53,28 @@
  const make=(tag,id,cls,parent)=>{const n=document.createElement(tag);if(id)n.id=id;if(cls)n.className=cls;if(parent)parent.append(n);return n;};
  const wifiIcon=()=>{const n=make("span",null,"ux-seestar-icon");n.setAttribute("aria-hidden","true");n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9 17a4 4 0 0 1 6 0"/><circle cx="12" cy="21" r="1" fill="currentColor"/></svg>';return n;};
  const entries={};
- let ip="",configured=false,phase="unset",sourceToken=null,visible=false,checkSerial=0,checkTimer=null,checkRunning=false,busy=false,activeKind=null,operationId=null,transfer=false,seenTransfer=false,cancelling=false,poll=null,lastError=null,settingsSerial=0;
+ let ip="",configured=false,phase="unset",sourceToken=null,visible=false,checkSerial=0,checkTimer=null,checkRunning=false,busy=false,activeKind=null,operationId=null,transfer=false,seenTransfer=false,cancelling=false,poll=null,pollingId=null,transferTelemetry=null,csvProcessing=false,lastError=null,settingsSerial=0;
  const visibleStep=()=>native()&&!document.hidden&&window.AstroLabUXShell?.currentRoute==="session"&&$("appShell")?.dataset.uxswStep==="1";
  const path=()=>ip?"\\\\"+ip+"\\EMMC Images\\MyWorks":"";
- const statusText=()=>phase==="error"?(message(lastError)||text(4)):text(({unset:1,checking:2,available:3,unavailable:4,picker:5,copy:6,cancelling:8,processing:9})[phase]??4);
+ const statusText=()=>phase==="processing"&&activeKind==="csv"?progressInfo({stage:"csvprepare"}).heading+"…":phase==="error"?(message(lastError)||text(4)):text(({unset:1,checking:2,available:3,unavailable:4,picker:5,copy:6,cancelling:8,processing:9})[phase]??4);
  function refresh(){
   for(const [kind,e] of Object.entries(entries)){
    const activeCopy=busy&&activeKind===kind&&transfer&&!cancelling;
-   const ready=!busy&&phase==="available"&&Boolean(sourceToken);
+   const otherSourceBusy=window.AstroLabFolderActivity?.active?.()===true&&!busy;
+   const ready=!busy&&!otherSourceBusy&&phase==="available"&&Boolean(sourceToken);
    e.button.hidden=!visible;
    e.pair.classList.toggle("ux-seestar-pair-visible",visible);
    e.button.disabled=!(ready||activeCopy);
    e.button.dataset.state=activeCopy?"cancel":ready?"available":phase;
    const title=activeCopy?text(7):text(0);
    if(e.label.textContent!==title)e.label.textContent=title;
-   const detail=activeCopy?text(6):statusText();
+   const activeHere=busy&&activeKind===kind&&!cancelling;
+   const info=activeCopy?progressInfo(transferTelemetry):activeHere&&phase==="processing"&&kind==="csv"?progressInfo({stage:"csvprepare"}):null;
+   const detail=otherSourceBusy?text(31):info?[info.heading,info.detail].filter(Boolean).join(" · "):activeCopy?text(6):statusText();
    if(e.status.textContent!==detail)e.status.textContent=detail;
+   e.bar.hidden=!(activeHere&&((activeCopy&&info)||phase==="processing"&&kind==="csv"));
+   if(info?.fraction!==null&&info?.fraction!==undefined)e.bar.value=info.fraction;
+   else e.bar.removeAttribute("value");
    e.button.title=lastError?message(lastError)||detail:ready?text(36)+"\n"+path()+"\n"+text(37):detail;
    e.button.setAttribute("aria-label",title+" — "+detail);
    const live=lastError?message(lastError)||detail:detail;
@@ -53,6 +91,9 @@
  }
  async function check(){
   if(!visible||busy||!configured||checkRunning)return;
+  // Do not start a fresh SMB availability probe while a local source dialog
+  // is pending. Recheck on the next bounded interval.
+  if(window.AstroLabFolderActivity?.active?.()===true){scheduleCheck(20000);return;}
   sourceToken=null;phase="checking";refresh();checkRunning=true;
   const serial=++checkSerial;let result=null;
   try{result=await api()?.backend_check_seestar_availability?.();}catch(_){}
@@ -81,7 +122,8 @@
  }
  function finish(code){
   if(code==="SEESTAR_SELECTED"){phase="copy";refresh();return;}
-  clearInterval(poll);poll=null;busy=false;transfer=false;seenTransfer=false;cancelling=false;activeKind=null;operationId=null;sourceToken=null;
+  if(code==="SEESTAR_CSV_PROCESSING"){csvProcessing=true;phase="processing";transfer=false;transferTelemetry=null;refresh();return;}
+  clearInterval(poll);poll=null;pollingId=null;busy=false;transfer=false;transferTelemetry=null;csvProcessing=false;seenTransfer=false;cancelling=false;activeKind=null;operationId=null;sourceToken=null;
   phase=code==="SEESTAR_READ_COMPLETE"?"checking":"error";
   lastError=code==="SEESTAR_READ_COMPLETE"?null:code;
   refresh();
@@ -99,19 +141,21 @@
   const target=$(kind==="fits"?"btnProSelectFitsFolder":"btnSelectPerFrameFolder");
   if(!target||target.disabled){lastError="SEESTAR_BUSY";refresh();return;}
   const token=sourceToken;sourceToken=null;clearTimeout(checkTimer);checkTimer=null;
-  busy=true;activeKind=kind;transfer=false;seenTransfer=false;cancelling=false;lastError=null;phase="picker";
+  busy=true;activeKind=kind;transfer=false;transferTelemetry=null;csvProcessing=false;seenTransfer=false;cancelling=false;lastError=null;phase="picker";
   operationId="wifi-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+(++checkSerial));const serial=operationId;
   refresh();
   poll=setInterval(async()=>{
-   if(!busy||operationId!==serial)return;
+   if(!busy||operationId!==serial||csvProcessing||pollingId===serial)return;
+   pollingId=serial;
    try{
     const r=await api()?.backend_seestar_transfer_status?.(serial);
-    if(!busy||operationId!==serial)return;
+    if(!busy||operationId!==serial||csvProcessing)return;
     transfer=r?.active===true;
+    transferTelemetry=transfer?r:null;
     if(transfer){seenTransfer=true;if(!cancelling)phase="copy";}
-    else if(seenTransfer&&!cancelling)phase=kind==="fits"?"processing":"copy";
+    else if(seenTransfer&&!cancelling)phase="processing";
     refresh();
-   }catch(_){}
+   }catch(_){}finally{if(pollingId===serial)pollingId=null;}
   },300);
   target.dispatchEvent(new CustomEvent("astrolab:seestar-pick",{detail:{checkToken:token,requestId:serial,status:code=>{if(operationId===serial)finish(code);}}}));
  }
@@ -122,8 +166,9 @@
   const button=make("button",id,"ios-btn secondary ux-seestar-entry",pair);button.type="button";button.hidden=true;button.disabled=true;
   button.append(wifiIcon());
   const copy=make("span",null,"ux-seestar-copy",button),label=make("strong",null,null,copy),status=make("small",null,null,copy);
+  const bar=make("progress",null,"ux-seestar-progressbar",copy);bar.max=1;bar.hidden=true;bar.setAttribute("aria-hidden","true");
   const live=make("span",null,"ux-seestar-sr",pair);live.setAttribute("aria-live","polite");live.setAttribute("role","status");
-  entries[kind]={pair,button,label,status,live};button.addEventListener("click",()=>choose(kind));
+  entries[kind]={pair,button,label,status,bar,live};button.addEventListener("click",()=>choose(kind));
  }
  function word(parent,tag,idx,cls){const n=make(tag,null,cls,parent);n.dataset.seestarWord=String(idx);n.textContent=text(idx);return n;}
  function mountSettings(parent){
@@ -161,6 +206,6 @@
  window.addEventListener("pywebviewready",()=>{visibility();const p=$("uxsSettingsPanel-profile");if(p&&p.isConnected)mountSettings(p);});
  document.addEventListener("visibilitychange",visibility);
  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
- window.AstroLabSeestarWifi=Object.freeze({message,refresh,visibility,mountSettings});
+ window.AstroLabSeestarWifi=Object.freeze({message,refresh,visibility,mountSettings,progressInfo});
  visibility();
 })();

@@ -4416,9 +4416,49 @@ window.AstroLabDesktopUX = (() => {
     return Object.freeze({snapshot,begin,update,end,clear,stopping});
   })();
   window.AstroLabOperationProgress=operationProgress;
+  // A native folder chooser can wait while Windows opens or enumerates folders.
+  // Never unlock a pending modal on a timer or pretend a second click started one.
+  const folderActivity=(()=>{
+    let current=null,serial=0;
+    const log=(state,kind)=>{try{window.AstroLabDiagBridge?.log?.("INFO","SOURCE_PICKER",state,{kind});}catch(_){};};
+    const active=()=>Boolean(current);
+    function begin(kind,stage=kind==="csv"?"csvsource":"picker"){
+      if(current){log("frontend_busy",kind);return null;}
+      const token=++serial,controls=["btnProSelectFitsFolder","btnSelectPerFrameFolder"].map(id=>document.getElementById(id)).filter(Boolean);
+      const old=controls.map(n=>[n,n.disabled,n.getAttribute("aria-busy")]);
+      for(const n of controls){n.disabled=true;n.setAttribute("aria-busy","true");}
+      const row=operationProgress.begin("folder","",stage);
+      current={token,row,stage,old,timer:null};
+      if(stage==="picker"||stage==="csvsource"){
+        current.timer=setTimeout(()=>{
+          if(current?.token!==token||current.stage!==stage)return;
+          current.stage=stage==="picker"?"picker_wait":"csv_wait";
+          operationProgress.update("folder",row,{stage:current.stage});
+        },20000);
+      }
+      window.AstroLabSeestarWifi?.refresh?.();
+      log("frontend_started",kind);
+      return token;
+    }
+    function working(token){
+      if(current?.token!==token)return;
+      clearTimeout(current.timer);current.stage="working";
+      operationProgress.update("folder",current.row,{stage:"working"});
+    }
+    function end(token){
+      if(current?.token!==token)return;
+      const done=current;current=null;clearTimeout(done.timer);
+      for(const [n,disabled,aria] of done.old){n.disabled=disabled;if(aria===null)n.removeAttribute("aria-busy");else n.setAttribute("aria-busy",aria);}
+      operationProgress.clear("folder");
+      window.AstroLabSeestarWifi?.refresh?.();
+    }
+    const context=()=>JSON.stringify([String(document.getElementById("starid")?.value||"").trim(),document.body.classList.contains("astrolab-pro-fits"),document.body.classList.contains("astrolab-lab-only")]);
+    return Object.freeze({begin,working,end,active,context});
+  })();
+  window.AstroLabFolderActivity=folderActivity;
   document.getElementById("starid")?.addEventListener("input",()=>{
     const target=(document.getElementById("starid")?.value||"").trim();
-    for(const row of operationProgress.snapshot())if(!catalogueSame(target,row.target))operationProgress.clear(row.kind);
+    for(const row of operationProgress.snapshot())if(row.kind!=="folder"&&!catalogueSame(target,row.target))operationProgress.clear(row.kind);
   });
 
   function checkStop() {
@@ -7702,11 +7742,12 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
         else showIosNotification(L("csvChooseTitle"), L("csvPickerUnavailable"), "", "warn");
         return;
       }
-      btn.disabled = true;
-      const selectionGeneration = activePhotometryGeneration;
+      const sourceToken=folderActivity.begin("csv");
+      if(sourceToken===null){if(wifi)status("SEESTAR_BUSY");else showIosNotification(L("csvChooseTitle"),wifiMessage("SEESTAR_BUSY")||L("csvFolderRead"),"","warn");return;}
+      const selectionGeneration = activePhotometryGeneration,selectionContext=folderActivity.context();
       try {
         const res = wifi ? await bridge.backend_choose_csv_folder(wifi.checkToken,wifi.requestId) : await bridge.backend_choose_csv_folder();
-        if (selectionGeneration !== activePhotometryGeneration) {status("SEESTAR_STALE");return;}
+        if (selectionGeneration !== activePhotometryGeneration||selectionContext!==folderActivity.context()) {status("SEESTAR_STALE");return;}
         if (res?.cancelled) {status(res.errorCode || "SEESTAR_PICK_CANCELLED");return;}
         const errKeys = {CSV_FOLDER_LIMIT:"csvFolderLimit", CSV_FOLDER_READ:"csvFolderRead", PICKER_UNAVAILABLE:"csvPickerUnavailable"};
         if (!res?.ok || !Array.isArray(res.files)) {
@@ -7715,12 +7756,15 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
           return;
         }
         const files = res.files.map(f => ({name:f.name, text:async () => f.text}));
+        status("SEESTAR_CSV_PROCESSING");
+        if(wifi)await new Promise(resolve=>setTimeout(resolve,0));
+        if(selectionGeneration !== activePhotometryGeneration||selectionContext!==folderActivity.context()){status("SEESTAR_STALE");return;}
         await _handleSeestarCsvFileList(files, true, Number(res.ignoredNonCsvCount)||0);
         status("SEESTAR_READ_COMPLETE");
       } catch (_) {
         if(wifi) status("SEESTAR_INTERRUPTED");
         else showIosNotification(L("csvChooseTitle"), L("csvFolderRead"), "", "warn");
-      } finally { btn.disabled = false; }
+      } finally { folderActivity.end(sourceToken); }
       return;
     }
     if(wifi){status("PICKER_UNAVAILABLE");return;}
@@ -11273,7 +11317,7 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
     const decodedText = decodeCosmoBehemothychSeal();
     const proofObj = {
       verified: true,
-      application: "Seestar AstroLab AAVSO v1.6.0",
+      application: "Seestar AstroLab AAVSO v1.6.1",
       author: "CosmoBehemothych",
       github: "https://github.com/CosmoBehemothych",
       boosty: "https://boosty.to/cosmobehemothych",
@@ -20120,7 +20164,7 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
     }
     // Desktop archive is cleared by the service above. In the actual browser
     // mode the converted registry is local to this browser only.
-    writeLocalConvertedDbSync({version:"1.6.0",sessions:[],points:[]});
+    writeLocalConvertedDbSync({version:"1.6.1",sessions:[],points:[]});
     window.AstroLabConversionJournal?.afterReset();
     window.clearObsTrackerDisplay?.();
     _cachedCsvPtsKey = null;
@@ -21855,10 +21899,10 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
       {
         kicker: "ШАГ 3 • ЗАГРУЗКА ПАПКИ _sub В КОНВЕРТЕР",
         headline: "Подключи Seestar по USB-C и нажми «Папка покадровых CSV ★»",
-        callout: "Одиночный итоговый CSV больше НЕ допускается для отправки в AAVSO — он скрыт в режиме «Экспорт в AAVSO» и доступен только в «Только лаборатория» для просмотра (с предупреждением о критических ошибках).",
+        callout: "Одиночный итоговый CSV больше НЕ допускается для отправки в AAVSO — он скрыт в режиме «CSV-фотометрия» и доступен только в «Только лаборатория» для просмотра (с предупреждением о критических ошибках).",
         steps: [
           "<strong>1. Подключи Seestar по USB-C</strong> к компьютеру (появится как флешка) или скопируй папку <code>MyWorks/&lt;Звезда&gt;_sub</code> на диск ПК.",
-          "<strong>2. Проверь режим «Экспорт в AAVSO»</strong> вверху и убедись, что в Шаге 1 выбрана нужная звезда и указан твой <code>OBSCODE</code>.",
+          "<strong>2. Проверь режим «CSV-фотометрия»</strong> вверху и убедись, что в Шаге 1 выбрана нужная звезда и указан твой <code>OBSCODE</code>.",
           "<strong>3. В Шаге 2 нажми синюю кнопку «📁 Папка покадровых CSV ★»</strong> и укажи папку <code>_sub</code> целиком (можно прямо с телескопа)."
         ],
         cards: [
@@ -21988,7 +22032,7 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
         callout: "Single summary CSV is disabled for AAVSO export because it allows critical ~0.4m zero-point errors — it is available ONLY in Lab-Only mode for inspection.",
         steps: [
           "<strong>1. Connect Seestar via USB-C</strong> (storage mode) or copy <code>MyWorks/&lt;Star&gt;_sub</code> to your PC.",
-          "<strong>2. Keep «Export to AAVSO» mode active</strong> and verify Step 1 star & <code>OBSCODE</code>.",
+          "<strong>2. Keep «CSV photometry» mode active</strong> and verify Step 1 star & <code>OBSCODE</code>.",
           "<strong>3. In Step 2 click «📁 Per-Frame CSV Folder ★»</strong> and select the <code>_sub</code> folder directly."
         ],
         cards: [
@@ -22826,7 +22870,7 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
       bar.querySelector("#btnCloseGithubUpdate")?.addEventListener("click", () => bar.remove());
     };
 
-    const LOCAL_VER = "1.6.0";
+    const LOCAL_VER = "1.6.1";
     const REPO_API = "https://api.github.com/repos/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/latest";
     const REPO_RELEASES = "https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/latest";
     function safeGithubReleaseUrl(value) {
@@ -29413,6 +29457,7 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
     // v1.6.0: PRO FITS Aperture Photometry Controller, Blink Animator & Pro Tools
     // ========================================================================
     window.AstroLabProFits = (function() {
+      const folderActivity=window.AstroLabFolderActivity;
       let _state = {
         folderPath: "",
         darkPath: "",
@@ -30636,14 +30681,36 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
         ["proFitsMeasuredGain","chkProColorValidated","proFitsColorCoeff","proFitsTargetBv","proFitsAduCeiling","proFitsApertureMult","proFitsBinMinutes","chkProIgnoreCsv","chkProUseVspWcs","chkProRejCloud","chkProRejWind","chkProRejFwhm","chkProRejSat"].forEach(id=>document.getElementById(id)?.addEventListener("change",()=>{markProResultStale();const direct=document.getElementById("btnProDirectConvertAavso"),main=document.getElementById("btnConvert");if(direct)direct.disabled=true;if(main)main.disabled=true;const el=document.getElementById("proFitsStatusBanner");if(el){el.style.display="block";el.textContent=window.AstroLabUX.text("settingsChanged");}}));
       }
       initScientificCalibrationFields();
-      async function analyzePath(folderPath,seestarRequestId=null) {
+      async function analyzePath(folderPath,seestarRequestId=null,sourceToken=null) {
+        const ownActivity=sourceToken===null;
+        if(ownActivity){
+          sourceToken=folderActivity.begin("fits","working");
+          if(sourceToken===null){showIosNotification(window.AstroLabUX.text("fitsFailed"),window.AstroLabSeestarWifi?.message?.("SEESTAR_BUSY")||proUi(3),"","warn");return null;}
+        }
+        try {
         if(_state.customStars&&(!_state.customStars.target||!_state.customStars.comps.length)){
           const badge=document.getElementById("proFitsCustomStarsBadge");if(badge)badge.textContent=proMsg(17);
           return null;
         }
         markProResultStale();
-        const run=proAnalysisGeneration;
-        const progressToken=window.AstroLabOperationProgress?.begin("fits",(document.getElementById("starid")?.value||"").trim(),"processing");
+        const run=proAnalysisGeneration,analysisTarget=String(document.getElementById("starid")?.value||"").trim();
+        const op=window.AstroLabOperationProgress;
+        const progressToken=op?.begin("fits",(document.getElementById("starid")?.value||"").trim(),"processing");
+        const progressRequestId=seestarRequestId||("fits-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+progressToken));
+        const progressApi=window.pywebview?.api;
+        let progressPolling=false,progressClosed=false;
+        const pollProgress=async()=>{
+          const live=op?.snapshot().find(row=>row.kind==="fits");
+          if(progressClosed||run!==proAnalysisGeneration||live?.token!==progressToken||!live?.active){clearInterval(progressTimer);return;}
+          if(progressPolling)return;
+          progressPolling=true;
+          try{
+            const row=await progressApi.backend_fits_progress_status(progressRequestId);
+            if(!progressClosed&&run===proAnalysisGeneration&&row?.active===true&&window.AstroLabSeestarWifi?.progressInfo(row))
+              op?.update("fits",progressToken,{stage:row.stage,telemetry:row});
+          }catch(_){}finally{progressPolling=false;}
+        };
+        const progressTimer=typeof progressApi?.backend_fits_progress_status==="function"?setInterval(pollProgress,300):null;
         _state.folderPath = folderPath;
         const aduCeiling = Number(document.getElementById("proFitsAduCeiling")?.value) || 45000;
         const apertureMult = Number(document.getElementById("proFitsApertureMult")?.value) || 1.6;
@@ -30673,6 +30740,7 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
             res = await window.pywebview.api.backend_analyze_fits_folder({
               folder: folderPath,
               ...(seestarRequestId?{seestarRequestId}:{}),
+              progressRequestId,
               aduCeiling,
               apertureMult,
               binMinutes,
@@ -30693,7 +30761,7 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
           } else {
             res = { ok: false, error: proUi(4) };
           }
-          if(run!==proAnalysisGeneration)return null;
+          if(run!==proAnalysisGeneration||analysisTarget!==String(document.getElementById("starid")?.value||"").trim())return null;
           if(res?.errorCode?.startsWith("SEESTAR_"))res={...res,error:window.AstroLabSeestarWifi?.message?.(res.errorCode)||res.error};
           renderResult(res);
           const counts={}, rendered=_state.result;
@@ -30703,15 +30771,17 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
           window.AstroLabOperationProgress?.end("fits",progressToken,rendered?.ok?"complete":"error",counts);
           return res;
         } catch (err) {
-          if(run===proAnalysisGeneration){
+          if(run===proAnalysisGeneration&&analysisTarget===String(document.getElementById("starid")?.value||"").trim()){
             renderResult({ ok: false, error: String(err) });
             window.AstroLabOperationProgress?.end("fits",progressToken,"error");
           }
           return null;
         } finally {
+          progressClosed=true;clearInterval(progressTimer);
           const current=window.AstroLabOperationProgress?.snapshot().find(row=>row.kind==="fits");
           if(current?.token===progressToken&&current.active)window.AstroLabOperationProgress?.clear("fits");
         }
+        }finally{if(ownActivity)folderActivity.end(sourceToken);}
       }
 
       async function pickCalibration(kind) {
@@ -30740,20 +30810,31 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
       async function chooseAndAnalyze(event,onSelected) {
         const wifi=event?.type==="astrolab:seestar-pick"?event.detail:null;
         const status=code=>wifi?.status?.(code);
-        if(fitsChooserBusy||window.isAstroLabScientificExportBusy())return;
-        const choiceGeneration=proAnalysisGeneration,sourceGeneration=window.getAstroLabScientificDatasetState().generation;
+        if(fitsChooserBusy||folderActivity.active()||window.isAstroLabScientificExportBusy()){
+          window.AstroLabDiagBridge?.log?.("INFO","SOURCE_PICKER","frontend_busy",{kind:"fits"});
+          if(wifi)status("SEESTAR_BUSY");
+          else showIosNotification(window.AstroLabUX.text("fitsFailed"),window.AstroLabSeestarWifi?.message?.("SEESTAR_BUSY")||proUi(3),"","warn");
+          return;
+        }
+        const choiceGeneration=proAnalysisGeneration,sourceGeneration=window.getAstroLabScientificDatasetState().generation,selectionContext=folderActivity.context();
         if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.backend_choose_fits_folder === "function") {
+          const sourceToken=folderActivity.begin("fits");
+          if(sourceToken===null){status("SEESTAR_BUSY");return;}
           fitsChooserBusy=true;
           try {
             const picked = wifi?await window.pywebview.api.backend_choose_fits_folder(wifi.checkToken):await window.pywebview.api.backend_choose_fits_folder();
-            if(choiceGeneration!==proAnalysisGeneration||sourceGeneration!==window.getAstroLabScientificDatasetState().generation){status("SEESTAR_STALE");return;}
+            if(choiceGeneration!==proAnalysisGeneration||sourceGeneration!==window.getAstroLabScientificDatasetState().generation||selectionContext!==folderActivity.context()){
+              window.AstroLabDiagBridge?.log?.("INFO","SOURCE_PICKER","stale_selection",{kind:"fits"});
+              status("SEESTAR_STALE");return;
+            }
             if (picked && picked.ok && picked.folder) {
               if(window.isAstroLabScientificExportBusy()||(typeof onSelected==="function"&&onSelected()===false)){status("SEESTAR_STALE");return;}
               _state.customStars = null;_state.autoCheckId=null;
               window.AstroLabCatalogueSelection?.clear();
               _updateCustomStarsUi();
               status("SEESTAR_SELECTED");
-              const result=await analyzePath(picked.folder,wifi?.requestId);
+              folderActivity.working(sourceToken);
+              const result=await analyzePath(picked.folder,wifi?.requestId,sourceToken);
               status(result?.ok?"SEESTAR_READ_COMPLETE":result?.errorCode||"SEESTAR_INTERRUPTED");
             } else if (picked?.cancelled) {
               status("SEESTAR_PICK_CANCELLED");
@@ -30768,7 +30849,7 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
           } catch (err) {
             if(wifi)status("SEESTAR_INTERRUPTED");
             else if(choiceGeneration===proAnalysisGeneration&&sourceGeneration===window.getAstroLabScientificDatasetState().generation)showIosNotification(window.AstroLabUX.text("fitsFailed"),String(err),"","warn");
-          } finally {fitsChooserBusy=false;}
+          } finally {fitsChooserBusy=false;folderActivity.end(sourceToken);}
         } else {
           if(wifi)status("PICKER_UNAVAILABLE");
           else document.getElementById("proFitsFolderInput")?.click();
@@ -31719,7 +31800,7 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
 // Historical tutorial image captions and the original locale dictionaries remain
 // available for audited content comparison; the rendered version is authoritative.
 (function installStableReleaseVersionLabels(){
-  const target="1.6.0", keys=["appVersionLabel","actAppStarted"],dict=window.I18N;
+  const target="1.6.1", keys=["appVersionLabel","actAppStarted"],dict=window.I18N;
   if(!dict)return;
   for(const pack of Object.values(dict))if(pack&&typeof pack==="object"){
     for(const key of keys)if(typeof pack[key]==="string")pack[key]=pack[key].replace(/1\.6\.0-alpha(?:\.\d+)?/g,target);
@@ -31729,6 +31810,17 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
     const text=dict[lang]?.[key]||dict.en?.[key];
     if(typeof text==="string")for(const node of document.querySelectorAll('[data-i18n="'+key+'"]'))node.textContent=text;
   }
+})();
+
+// v1.6.1: owner-approved input mode labels and DOM order; retain original action IDs, selected mode and export safeguards.
+(function applyCsvPhotometryPresentation(){
+  const labels={"en": "CSV photometry", "ru": "CSV-фотометрия", "es": "Fotometría CSV", "de": "CSV-Photometrie", "fr": "Photométrie CSV", "zh": "CSV 测光", "cs": "CSV fotometrie", "ber": "Tafutumiṭrit CSV"};
+  const csv=document.getElementById("btnModeExportAavso"), fits=document.getElementById("btnModeProFits");
+  if(csv && fits && csv.parentNode===fits.parentNode) csv.parentNode.insertBefore(fits,csv);
+  for(const [lang,label] of Object.entries(labels)){ if(window.I18N?.[lang])window.I18N[lang].modeExportAavso="📤 "+label; }
+  if(window.I18N?.be)window.I18N.be.modeExportAavso="📤 "+labels.ber;
+  if(csv)csv.textContent="📤 "+(labels[window.AstroLabUX?.lang?.()]||labels.en);
+  const badge=document.querySelector(".pro-fits-badge"); if(badge && badge.textContent.trim()==="v1.6.0 PRO")badge.textContent="v1.6.1 PRO";
 })();
 
 // Presentation-only controller shared by the existing modes and modal windows.
@@ -32526,3 +32618,4 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
   setup();
   if(!panel)document.addEventListener("DOMContentLoaded",setup,{once:true});
 })();
+

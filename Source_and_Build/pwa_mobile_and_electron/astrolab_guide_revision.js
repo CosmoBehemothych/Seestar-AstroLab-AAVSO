@@ -125,8 +125,8 @@ const data = {
         "ВЫБОР РЕЖИМА",
         "Какой режим выбрать для исходных данных?",
         "Режим зависит от того, какие исходники вы сохранили и что хотите получить. Переключение режима не превращает сомнительное измерение в надёжное.",
-        "Экспорт в AAVSO: Выберите папку покадровых CSV, если используете родную фотометрию Seestar. AstroLab проверит каждую строку.",
         "PRO: FITS-фотометрия: Измеряйте исходные FITS. Если CSV нет, используйте «Без CSV (только FITS)»; проверьте каталожную идентификацию и качество.",
+        "CSV-фотометрия: Выберите папку покадровых CSV, если используете родную фотометрию Seestar. AstroLab проверит каждую строку.",
         "Только лаборатория: Изучайте итоговый CSV или данные, не удовлетворяющие условиям научной выгрузки. Это не готовый отчёт AAVSO."
       ],
       [
@@ -295,8 +295,8 @@ const data = {
         "CHOOSING A MODE",
         "Which mode is appropriate for the original data?",
         "Choose a mode according to saved files and your goal. Switching mode does not turn questionable measurements into reliable data.",
-        "Export to AAVSO: Select per-frame CSV folder when using Seestar native photometry. AstroLab checks every row.",
         "PRO FITS photometry: Measure raw FITS. With no CSV, use Without CSV (FITS only); check catalogue identity and quality.",
+        "CSV photometry: Select per-frame CSV folder when using Seestar native photometry. AstroLab checks every row.",
         "Laboratory only: Explore summary CSV or data that do not meet scientific export conditions. It is not a ready AAVSO report."
       ],
       [
@@ -465,8 +465,8 @@ const data = {
         "ELEGIR MODO",
         "¿Qué modo corresponde a los datos originales?",
         "El modo depende de los archivos guardados y de su objetivo. Cambiarlo no convierte una medición dudosa en fiable.",
-        "Exportación a AAVSO: Seleccione la carpeta CSV por fotograma para fotometría nativa de Seestar. AstroLab comprueba cada fila.",
         "Fotometría FITS PRO: Mida FITS originales. Sin CSV, use Sin CSV (solo FITS); revise identidad y calidad.",
+        "Fotometría CSV: Seleccione la carpeta CSV por fotograma para fotometría nativa de Seestar. AstroLab comprueba cada fila.",
         "Solo laboratorio: Explore CSV resumido o datos que no reúnen condiciones de exportación. No es un informe AAVSO listo."
       ],
       [
@@ -635,8 +635,8 @@ const data = {
         "MODUSAUSWAHL",
         "Welcher Modus passt zu meinen Rohdaten?",
         "Der Modus hängt von den gespeicherten Rohdaten und dem gewünschten Ergebnis ab. Ein Moduswechsel macht eine zweifelhafte Messung nicht zuverlässig.",
-        "Export zu AAVSO: Wählen Sie für die Seestar-eigene Photometrie den Ordner mit Einzelbild-CSV. AstroLab prüft jede Zeile.",
         "PRO: FITS-Photometrie: Messen Sie FITS-Rohbilder. Fehlen CSV, wählen Sie „Ohne CSV (nur FITS)“; prüfen Sie Katalogidentität und Qualität.",
+        "CSV-Photometrie: Wählen Sie für die Seestar-eigene Photometrie den Ordner mit Einzelbild-CSV. AstroLab prüft jede Zeile.",
         "Nur Labor: Untersuchen Sie eine Gesamt-CSV oder Daten, die den wissenschaftlichen Exportbedingungen nicht genügen. Das ist kein fertiger AAVSO-Bericht."
       ],
       [
@@ -805,8 +805,8 @@ const data = {
         "CHOIX DU MODE",
         "Quel mode choisir pour les données originales ?",
         "Le mode dépend des originaux disponibles et du résultat souhaité. Changer de mode ne rend pas une mesure douteuse fiable.",
-        "Export AAVSO : choisissez le dossier de CSV par image si vous utilisez la photométrie Seestar ; chaque ligne sera contrôlée.",
         "PRO FITS : mesurez les FITS originaux. Sans CSV, utilisez le mode FITS uniquement ; vérifiez l'identification du catalogue et la qualité.",
+        "Photométrie CSV : choisissez le dossier de CSV par image si vous utilisez la photométrie Seestar ; chaque ligne sera contrôlée.",
         "Laboratoire uniquement : étudiez le CSV récapitulatif ou les données non admissibles à l'export scientifique. Ce n'est pas un rapport AAVSO prêt à transmettre."
       ],
       [
@@ -975,8 +975,8 @@ const data = {
         "选择模式",
         "应为原始数据选择哪种模式？",
         "模式取决于已有的原始文件和目标结果。切换模式并不能使可疑测量变得可靠。",
-        "导出至 AAVSO：如果使用 Seestar 自带测光，选择逐帧 CSV 文件夹；AstroLab 检查每一行。",
         "PRO：FITS 测光：直接测量原始 FITS；没有 CSV 时选择“无 CSV（仅 FITS）”，并检查星表身份和质量。",
+        "CSV 测光：如果使用 Seestar 自带测光，选择逐帧 CSV 文件夹；AstroLab 检查每一行。",
         "仅实验室：研究汇总 CSV 或不符合科学导出条件的数据。这不是可提交的 AAVSO 报告。"
       ],
       [
@@ -1145,8 +1145,8 @@ const data = {
         "VÝBĚR REŽIMU",
         "Jaký režim vybrat pro zdrojová data?",
         "Režim závisí na uložených původních souborech a požadovaném výsledku. Změna režimu nezmění pochybné měření na spolehlivé.",
-        "Export do AAVSO: Pro vestavěnou fotometrii Seestar vyberte složku CSV po snímcích. AstroLab ověří každý řádek.",
         "PRO: FITS fotometrie: Měřte původní FITS. Pokud CSV chybí, použijte „Bez CSV (pouze FITS)“ a ověřte katalogovou identitu a kvalitu.",
+        "CSV fotometrie: Pro vestavěnou fotometrii Seestar vyberte složku CSV po snímcích. AstroLab ověří každý řádek.",
         "Pouze laboratoř: Zkoumejte souhrnný CSV nebo data nesplňující podmínky vědeckého exportu. Nejde o hotový report AAVSO."
       ],
       [

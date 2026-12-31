@@ -1,4 +1,4 @@
-name: Seestar AstroLab AAVSO v1.6.0 validation and Windows Inno installer
+name: Seestar AstroLab AAVSO v1.6.1 validation and Windows Inno installer
 
 on:
   push:
@@ -321,7 +321,7 @@ jobs:
       - name: Shared result and frame review UX regression
         if: always()
         run: python tests/run_ux_result_review_autotest.py
-      - name: V1.6.0 seasonal clock, actual UI and two approved PRO labels
+      - name: V1.6.1 seasonal clock, actual UI and two approved PRO labels
         if: always()
         run: |
           set +e
@@ -329,6 +329,7 @@ jobs:
           for z in Europe/Moscow America/Los_Angeles Asia/Tokyo; do TZ="$z" node tests/run_seasonal_clock_autotest.cjs || failed=1; done
           python tests/run_seasonal_ux_autotest.py --screenshots a9-qa-results/seasonal-ui || failed=1
           python tests/run_pro_two_labels_locale_autotest.py || failed=1
+          python tests/run_v161_input_modes_autotest.py || failed=1
           exit "$failed"
       - name: Preserve application QA evidence
         if: always()
@@ -379,10 +380,10 @@ jobs:
           .\Build_Local_Windows.ps1 -InnoSetup $env:ASTROLAB_INNO
       - name: Test actual Inno Setup language selection and upgrade on Windows
         shell: pwsh
-        run: .\tests\run_windows_installer_language_smoke.ps1 -Installer 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.0.exe'
+        run: .\tests\run_windows_installer_language_smoke.ps1 -Installer 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.1.exe'
       - name: Attempt actual installed EXE launch and Windows WebView2 capture
         shell: pwsh
-        run: .\tests\run_windows_installed_visual_smoke.ps1 -Installer 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.0.exe'
+        run: .\tests\run_windows_installed_visual_smoke.ps1 -Installer 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.1.exe'
       - name: Preserve actual installed Windows visual evidence (including limitations)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -394,16 +395,16 @@ jobs:
       - name: Verify and preserve the exact output
         shell: pwsh
         run: |
-          $p = 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.0.exe'
+          $p = 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.1.exe'
           if (-not (Test-Path $p -PathType Leaf)) { throw 'Expected installer is absent' }
           $hash=(Get-FileHash $p -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Installer SHA-256: $hash"
       - name: Upload verified build installer only (no GitHub Release)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Seestar-AstroLab-AAVSO-1.6.0-UX-V2-Inno-Windows
+          name: Seestar-AstroLab-AAVSO-1.6.1-UX-V2-Inno-Windows
           path: |
-            Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.0.exe
+            Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.1.exe
             Source_and_Build/dist_installer/SHA256SUMS.txt
             Source_and_Build/dist_installer/BUILD_DEPENDENCIES.txt
             Source_and_Build/dist_installer/SOURCE_MANIFEST.sha256.json
@@ -444,11 +445,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ARTIFACT="$RUNNER_TEMP/verified-build-installer"
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Seestar-AstroLab-AAVSO-1.6.0-UX-V2-Inno-Windows --dir "$ARTIFACT"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Seestar-AstroLab-AAVSO-1.6.1-UX-V2-Inno-Windows --dir "$ARTIFACT"
           python - "$ARTIFACT" <<'PY'
           import hashlib, json, pathlib, sys
           root = pathlib.Path(sys.argv[1])
-          installer = 'Seestar_AstroLab_Setup_v1.6.0.exe'
+          installer = 'Seestar_AstroLab_Setup_v1.6.1.exe'
           expected = {installer, 'SHA256SUMS.txt', 'SOURCE_MANIFEST.sha256.json', 'BUILD_DEPENDENCIES.txt'}
           assert {p.name for p in root.iterdir()} == expected, 'Unexpected artifact inventory'
           assert all((root / p).is_file() and (root / p).stat().st_size > 0 for p in expected), 'Missing or empty artifact file'
@@ -461,9 +462,9 @@ jobs:
           PY
 
   publish-v160:
-    name: Publish explicitly approved v1.6.0 release
+    name: Publish explicitly approved v1.6.1 release
     needs: [delivery-gate]
-    if: github.repository == 'CosmoBehemothych/Seestar-AstroLab-AAVSO' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Seestar AstroLab v1.6.0 (owner approved)'
+    if: github.repository == 'CosmoBehemothych/Seestar-AstroLab-AAVSO' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Seestar AstroLab v1.6.1 (owner approved)'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -476,37 +477,34 @@ jobs:
         run: |
           set -euo pipefail
           ARTIFACT="$RUNNER_TEMP/verified-release-installer"
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Seestar-AstroLab-AAVSO-1.6.0-UX-V2-Inno-Windows --dir "$ARTIFACT"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Seestar-AstroLab-AAVSO-1.6.1-UX-V2-Inno-Windows --dir "$ARTIFACT"
           (cd "$ARTIFACT" && sha256sum --check SHA256SUMS.txt)
-          if gh release view v1.6.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "v1.6.0 already exists; refusing to overwrite an existing release."
+          if gh release view v1.6.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.6.1 already exists; refusing to overwrite an existing release."
             exit 1
           fi
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.6.0" >/dev/null 2>&1; then
-            echo "v1.6.0 tag already exists; refusing to overwrite an existing tag."
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.6.1" >/dev/null 2>&1; then
+            echo "v1.6.1 tag already exists; refusing to overwrite an existing tag."
             exit 1
           fi
           cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
-          ## Seestar AstroLab AAVSO 1.6.0
+          ## Seestar AstroLab AAVSO 1.6.1
 
-          - Guided observation workflow and always-available PRO FITS tools.
-          - Direct catalogue connection diagnostics, radar dossier improvements and observing conditions.
-          - CSV/FITS source folder selection, improved frame review, exact frame selection and linked chart scrubbing.
-          - Stabilization and control-star chart presentation refinements.
-          - Clear the current session from the Target step while preserving the observer profile and history.
-          - Eight interface languages, updated illustrated training and desktop installer.
+          - FITS photometry is listed first; the CSV input mode is explicitly named CSV photometry.
+          - Updated localized interface and affected training/documentation. Scientific workflow and report export remain unchanged.
+          - Wi-Fi FITS/CSV import displays actual file/byte transfer and verification progress. FITS analysis reports attempted/total frames; unknown totals remain indeterminate.
+          - Local FITS/CSV folder chooser reports its waiting state, guards duplicate requests and records cancellation/failure outcomes.
 
-          **Windows:** download `Seestar_AstroLab_Setup_v1.6.0.exe`. The installer is unsigned; verify its SHA-256 against `SHA256SUMS.txt`. Source manifest and build dependency list are included. Scientific export quality gates remain in force. See the project README for workflow and limitations.
+          **Windows:** download `Seestar_AstroLab_Setup_v1.6.1.exe`. The installer is unsigned; verify its SHA-256 against `SHA256SUMS.txt`.
 
           ## Что нового
 
-          - Новый пошаговый интерфейс, доступные без активации инструменты PRO FITS.
-          - Обновлённые радар, диагностика каталогов, условия наблюдений.
-          - Выбор исходных CSV/FITS, разбор кадров, прокрутка таблицы, выбор FITS-кадра движением мыши по графику.
-          - Визуальная стабилизация, график контрольной звезды, очистка текущей сессии из вкладки «Цель».
-          - Восемь языков, обновлённое обучение и установщик для Windows.
+          - Первым расположен режим PRO: FITS-фотометрия; режим работы с CSV переименован в «CSV-фотометрия».
+          - Уточнены локализованный интерфейс и затронутые учебные материалы. Расчёты и экспорт отчёта не изменены.
+          - Реальный прогресс передачи FITS/CSV по Wi-Fi и проверки копии; при анализе FITS показываются обработанные попытки и всего кадров, неизвестный итог не превращается в процент.
+          - При выборе локальной папки FITS/CSV виден статус ожидания, предусмотрена защита от повторного открытия окна и обработка отмены/ошибок.
 
-          Установщик не подписан. Контрольная сумма SHA-256 и сведения для воспроизводимости прилагаются. Научные ограничения экспорта сохранены.
+          Установщик не подписан. Контрольная сумма SHA-256 прилагается.
           NOTES
-          gh release create v1.6.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Seestar AstroLab AAVSO v1.6.0" --notes-file "$RUNNER_TEMP/release-notes.md" --latest "$ARTIFACT/Seestar_AstroLab_Setup_v1.6.0.exe" "$ARTIFACT/SHA256SUMS.txt" "$ARTIFACT/SOURCE_MANIFEST.sha256.json" "$ARTIFACT/BUILD_DEPENDENCIES.txt"
-          gh release view v1.6.0 --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets
+          gh release create v1.6.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Seestar AstroLab AAVSO v1.6.1" --notes-file "$RUNNER_TEMP/release-notes.md" --latest "$ARTIFACT/Seestar_AstroLab_Setup_v1.6.1.exe" "$ARTIFACT/SHA256SUMS.txt" "$ARTIFACT/SOURCE_MANIFEST.sha256.json" "$ARTIFACT/BUILD_DEPENDENCIES.txt"
+          gh release view v1.6.1 --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets

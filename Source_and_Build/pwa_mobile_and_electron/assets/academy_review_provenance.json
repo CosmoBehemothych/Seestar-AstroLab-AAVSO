@@ -76,9 +76,11 @@
       "locale": "ru",
       "asset": "academy_review/ru/guide_b09.jpg",
       "kind": "interface_crop",
-      "sha256": "077cdcb0431f870d4c1718ec87cf0dd908c373953b3c693519946034e95af288",
+      "sha256": "ca821cf56da88e89710e7c0138205021ffbb4b778f66e1bcdee12ee7c4171520",
       "caption": "Первый шаг: выберите звезду и подтвердите цель в каталогах.",
-      "review": "owner_feedback_accepted_2026-12-30"
+      "review": "owner_feedback_accepted_2026-12-30",
+      "capture_revision": "v1.6.1 UI; base 76ad4852e1e5e6cd8bb235e99e2099d729740cbb",
+      "capture_method": "actual localized browser UI crop; no external requests; surrounding existing teaching artwork retained"
     },
     {
       "lesson": "b10",
@@ -126,8 +128,11 @@
       "locale": "ru",
       "asset": "academy_review/ru/guide_b15.jpg",
       "kind": "interface_crop",
-      "sha256": "a721af14736e96612d4f4ff85eb5d9c15d8d36875f19b83282a73327571d9e65",
-      "caption": "Режим зависит от исходных данных и результата проверки."
+      "sha256": "ad39d9f7dce7348f12a8da126f430b03f45c3eb1d534bf5644cab42364aa16bc",
+      "caption": "Режим зависит от исходных данных и результата проверки.",
+      "capture_revision": "v1.6.1 UI; base 76ad4852e1e5e6cd8bb235e99e2099d729740cbb",
+      "capture_method": "actual localized browser UI crop; no external requests; surrounding existing teaching artwork retained",
+      "layout_revision": "v1.6.1: original FITS and CSV teaching cards reordered to match input modes; no scientific content changed"
     },
     {
       "lesson": "b16",
@@ -248,9 +253,11 @@
       "locale": "en",
       "asset": "academy_review/en/guide_b09.jpg",
       "kind": "interface_crop",
-      "sha256": "75d688fa6f33fa45f1c94e0017e533d0f4f4f5f17e8ef04382acec1089f712e8",
+      "sha256": "cf2352f2d5eaf0cb52150726b4032c293e069d3789bb9880b3e572fcf8998554",
       "caption": "Step 1: select the star and verify the target in the catalogues.",
-      "review": "owner_feedback_accepted_2026-12-30"
+      "review": "owner_feedback_accepted_2026-12-30",
+      "capture_revision": "v1.6.1 UI; base 76ad4852e1e5e6cd8bb235e99e2099d729740cbb",
+      "capture_method": "actual localized browser UI crop; no external requests; surrounding existing teaching artwork retained"
     },
     {
       "lesson": "b10",
@@ -298,8 +305,11 @@
       "locale": "en",
       "asset": "academy_review/en/guide_b15.jpg",
       "kind": "interface_crop",
-      "sha256": "1955ea9693daf1abdc1d0e5289b3af4d69291a616f90ac7376b692de78a2f7ac",
-      "caption": "Mode depends on source data and validation."
+      "sha256": "62ecf7b51628c453d7356881e99c6e2e0bbf40b5da6bc596f960885fbe83f8ce",
+      "caption": "Mode depends on source data and validation.",
+      "capture_revision": "v1.6.1 UI; base 76ad4852e1e5e6cd8bb235e99e2099d729740cbb",
+      "capture_method": "actual localized browser UI crop; no external requests; surrounding existing teaching artwork retained",
+      "layout_revision": "v1.6.1: original FITS and CSV teaching cards reordered to match input modes; no scientific content changed"
     },
     {
       "lesson": "b16",
@@ -420,9 +430,11 @@
       "locale": "es",
       "asset": "academy_review/es/guide_b09.jpg",
       "kind": "interface_crop",
-      "sha256": "c28a60157d702b581cefdada3ffc022cf899668c9fad08dfb2a93ec794cb9669",
+      "sha256": "8a8bcf87de77fab77662f4a6e5fb31e20816403b6c08fff79b6e7bb8aa33f469",
       "caption": "Paso 1: elija la estrella y confirme el objetivo en los catálogos.",
-      "review": "owner_feedback_accepted_2026-12-30"
+      "review": "owner_feedback_accepted_2026-12-30",
+      "capture_revision": "v1.6.1 UI; base 76ad4852e1e5e6cd8bb235e99e2099d729740cbb",
+      "capture_method": "actual localized browser UI crop; no external requests; surrounding existing teaching artwork retained"
     },
     {
       "lesson": "b10",
@@ -470,8 +482,9 @@
       "locale": "es",
       "asset": "academy_review/es/guide_b15.jpg",
       "kind": "teaching_diagram",
-      "sha256": "6e499800210c03dce48ee0b224945ea840c2c9f60b5d78482c271305100972e6",
-      "caption": "El modo depende de los datos de origen y su validación."
+      "sha256": "3b8be5f844b2f897f702679b5444305db383b1bf4d70249ffcab7a98b55279d1",
+      "caption": "El modo depende de los datos de origen y su validación.",
+      "layout_revision": "v1.6.1: original FITS and CSV teaching cards reordered to match input modes; no scientific content changed"
     },
     {
       "lesson": "b16",
@@ -592,9 +605,11 @@
       "locale": "de",
       "asset": "academy_review/de/guide_b09.jpg",
       "kind": "interface_crop",
-      "sha256": "0ce632b0efd76012cb10b2e9ac25e2cc3e2e9651b346bace2ea08a772d95a0b6",
+      "sha256": "9f3048ff647dcf760723d1fa0373f774af146265c6733571135d42fc7d2daf65",
       "caption": "Schritt 1: Stern wählen und das Ziel in den Katalogen überprüfen.",
-      "review": "owner_feedback_accepted_2026-12-30"
+      "review": "owner_feedback_accepted_2026-12-30",
+      "capture_revision": "v1.6.1 UI; base 76ad4852e1e5e6cd8bb235e99e2099d729740cbb",
+      "capture_method": "actual localized browser UI crop; no external requests; surrounding existing teaching artwork retained"
     },
     {
       "lesson": "b10",
@@ -642,8 +657,9 @@
       "locale": "de",
       "asset": "academy_review/de/guide_b15.jpg",
       "kind": "teaching_diagram",
-      "sha256": "d9e27ffad8ccca93a3ae20e6748cb39a2d46e9d574899c7010269d46802055e3",
-      "caption": "Der Modus hängt von Quelldaten und Prüfung ab."
+      "sha256": "0eab7093d1bef9741c3339e364e647c8beff0e2a91c628c31d0bd688a47ef7f4",
+      "caption": "Der Modus hängt von Quelldaten und Prüfung ab.",
+      "layout_revision": "v1.6.1: original FITS and CSV teaching cards reordered to match input modes; no scientific content changed"
     },
     {
       "lesson": "b16",
@@ -764,9 +780,11 @@
       "locale": "fr",
       "asset": "academy_review/fr/guide_b09.jpg",
       "kind": "interface_crop",
-      "sha256": "a39de8440771b3d4b3b7e915d98ffaf9b0fc417f0e5bc78ac3bd24de73555e8e",
+      "sha256": "eaf9e04bee6bdab4b94f31ee59f2428bba4b5860f96fe368d22af7d6e0ad4e64",
       "caption": "Étape 1 : choisir l’étoile et vérifier la cible dans les catalogues.",
-      "review": "owner_feedback_accepted_2026-12-30"
+      "review": "owner_feedback_accepted_2026-12-30",
+      "capture_revision": "v1.6.1 UI; base 76ad4852e1e5e6cd8bb235e99e2099d729740cbb",
+      "capture_method": "actual localized browser UI crop; no external requests; surrounding existing teaching artwork retained"
     },
     {
       "lesson": "b10",
@@ -814,8 +832,9 @@
       "locale": "fr",
       "asset": "academy_review/fr/guide_b15.jpg",
       "kind": "teaching_diagram",
-      "sha256": "5a0acae7264cf9909364582fa50f7d5341a1f98a06d8ed890a24162bb4ba0255",
-      "caption": "Le mode dépend des données sources et de leur validation."
+      "sha256": "c30cc0b0d0cdd83752755f47bc10bfb064890502806f0bef3d72aa77429a6f0e",
+      "caption": "Le mode dépend des données sources et de leur validation.",
+      "layout_revision": "v1.6.1: original FITS and CSV teaching cards reordered to match input modes; no scientific content changed"
     },
     {
       "lesson": "b16",
@@ -936,9 +955,11 @@
       "locale": "zh",
       "asset": "academy_review/zh/guide_b09.jpg",
       "kind": "interface_crop",
-      "sha256": "1444076db1fb72ae0012ce8ad117ffc201ac1cc190d85d65c49942c631df08ce",
+      "sha256": "a42b5b134c83436511e75a37c5f0230f5c90300be79fb0d7c4c89a13007bce24",
       "caption": "第 1 步：选择恒星并在星表中核对目标。",
-      "review": "owner_feedback_accepted_2026-12-30"
+      "review": "owner_feedback_accepted_2026-12-30",
+      "capture_revision": "v1.6.1 UI; base 76ad4852e1e5e6cd8bb235e99e2099d729740cbb",
+      "capture_method": "actual localized browser UI crop; no external requests; surrounding existing teaching artwork retained"
     },
     {
       "lesson": "b10",
@@ -986,8 +1007,9 @@
       "locale": "zh",
       "asset": "academy_review/zh/guide_b15.jpg",
       "kind": "teaching_diagram",
-      "sha256": "1126b008fd9049e96e81fc931a5bdfc6a0b2bb4be73abfcdb315e55b55a06c7c",
-      "caption": "模式取决于原始数据及验证结果。"
+      "sha256": "cda7914b712768aba1162cc60d1fdd1b3bdf8d504e43af87fbe8f536d3768933",
+      "caption": "模式取决于原始数据及验证结果。",
+      "layout_revision": "v1.6.1: original FITS and CSV teaching cards reordered to match input modes; no scientific content changed"
     },
     {
       "lesson": "b16",
@@ -1108,9 +1130,11 @@
       "locale": "cs",
       "asset": "academy_review/cs/guide_b09.jpg",
       "kind": "interface_crop",
-      "sha256": "ad73400a714815de9fe62dcc32ba811aebb75486005387efe6fabbb1d3933aa3",
+      "sha256": "b710697755b7aa2e3ee372fb46cd23ddc1584e5f8d171ea52a069795634b60ff",
       "caption": "Krok 1: Vyberte hvězdu a ověřte cíl v katalozích.",
-      "review": "owner_feedback_accepted_2026-12-30"
+      "review": "owner_feedback_accepted_2026-12-30",
+      "capture_revision": "v1.6.1 UI; base 76ad4852e1e5e6cd8bb235e99e2099d729740cbb",
+      "capture_method": "actual localized browser UI crop; no external requests; surrounding existing teaching artwork retained"
     },
     {
       "lesson": "b10",
@@ -1158,8 +1182,9 @@
       "locale": "cs",
       "asset": "academy_review/cs/guide_b15.jpg",
       "kind": "teaching_diagram",
-      "sha256": "6d05df8878106a7fc995c84b43ef831db3ac07a3e19deaa99df888c766834467",
-      "caption": "Režim závisí na zdrojových datech a výsledku ověření."
+      "sha256": "9a1f95cb268da6585043ef603a4c8e681f8a0ee70fc6685590920224292d4c8f",
+      "caption": "Režim závisí na zdrojových datech a výsledku ověření.",
+      "layout_revision": "v1.6.1: original FITS and CSV teaching cards reordered to match input modes; no scientific content changed"
     },
     {
       "lesson": "b16",

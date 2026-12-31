@@ -67,7 +67,7 @@ with sync_playwright() as pw:
         route("settings");category("profile");q("langSelect").select_option(lang)
         route("session");q("uxSessionSteps").locator("[data-ux-step='0']").click()
         ids=p.locator("#astrolabModeSwitch [role=tab]").evaluate_all("els=>els.map(e=>e.id)")
-        assert ids==["btnModeExportAavso","btnModeProFits","btnModeLabOnly"],ids
+        assert ids==["btnModeProFits","btnModeExportAavso","btnModeLabOnly"],ids
         before=p.evaluate("document.body.classList.contains('astrolab-pro-fits')")
         q("uxSessionSteps").locator("[data-ux-step='1']").click()
         desc=q("uxSessionStageDescription").inner_text()

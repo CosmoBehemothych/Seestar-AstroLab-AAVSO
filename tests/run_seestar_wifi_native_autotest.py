@@ -90,6 +90,46 @@ def main():
         with patch.object(dl,"AstroLabDiagnosticLogger",types.SimpleNamespace(log_event=lambda *a: (_ for _ in ()).throw(AssertionError("network exception logged")),log_exception=lambda *a: (_ for _ in ()).throw(AssertionError("network exception logged")))):
             failure=bridge.backend_choose_csv_folder(check_token)
             assert failure=={"ok":False,"errorCode":"SEESTAR_UNAVAILABLE"},failure
+    # Local chooser uses an explicitly local directory, even if a redirected
+    # profile points to a network share. A selected manual UNC path is still accepted.
+    sample=r"C:\Users\Fixture"
+    with patch.dict(os.environ,{"SystemDrive":"C:","USERPROFILE":sample}),patch.object(sys,"platform","win32"):
+        import stat
+        with patch.object(dl.os,"lstat",return_value=types.SimpleNamespace(st_mode=stat.S_IFDIR,st_file_attributes=0)):
+            assert dl._local_folder_start()==sample
+            local_win=Win();local_win.chosen=[]
+            assert dl._seestar_pick_directory(local_win,20,None)==([],None)
+            assert local_win.calls[-1]=={"directory":sample}
+        with patch.object(dl.os,"lstat",return_value=types.SimpleNamespace(st_mode=stat.S_IFDIR,st_file_attributes=0x400)):
+            assert dl._local_folder_start()=="C:\\"
+    with patch.dict(os.environ,{"SystemDrive":"C:","USERPROFILE":example}):
+        assert dl._local_folder_start()=="C:\\"
+    # Concurrent requests cannot open another native modal; after cancel/failure,
+    # lock is released, and log contains lifecycle only (no selected path/IP).
+    gate=threading.Event();resume=threading.Event();calls=[];logs=[]
+    class BlockingWin:
+        def create_file_dialog(self,kind,**kwargs):
+            calls.append(kwargs);gate.set()
+            assert resume.wait(10)
+            return []
+    logger=types.SimpleNamespace(log_event=lambda *a:logs.append(a))
+    with patch.object(dl,"AstroLabDiagnosticLogger",logger):
+        result=[];t=threading.Thread(target=lambda:result.append(bridge._pick_folder_once(BlockingWin(),20,None,"fits")))
+        t.start()
+        try:
+            assert gate.wait(5)
+            assert bridge._pick_folder_once(BlockingWin(),20,None,"csv")== (None,"SEESTAR_BUSY")
+            assert len(calls)==1
+        finally:
+            resume.set();t.join(10)
+        assert not t.is_alive() and result==[([],None)] and not bridge._folder_picker_active
+        class BadWin:
+            def create_file_dialog(self,*a,**kw):raise OSError(example)
+        assert bridge._pick_folder_once(BadWin(),20,None,"fits")== (None,"PICKER_UNAVAILABLE")
+        assert not bridge._folder_picker_active
+        assert bridge._pick_folder_once(BlockingWin(),20,None,"fits")==([],None)
+    assert any(x[2]=="busy" for x in logs) and any(x[2]=="cancelled" for x in logs) and any(x[2]=="error" for x in logs)
+    assert all(example not in repr(x) and sample not in repr(x) for x in logs)
     with tempfile.TemporaryDirectory() as td:
         share=pathlib.Path(td)/"share";share.mkdir()
         root=share/"MyWorks";root.mkdir()
@@ -117,6 +157,13 @@ def main():
         assert not error and [p.name for p in pathlib.Path(snapshot).iterdir()]==["a.fit"]
         dl._seestar_cleanup(snapshot)
         (folder/"a.csv").write_bytes(csv_original)
+        # No total, percentage or success is invented for empty and zero-length inputs.
+        empty=root/"empty_sub";empty.mkdir()
+        result=dl._seestar_stage(bridge,str(root),str(empty),"fits",True,timeout=30,request_id="empty-qa")
+        assert result==(None,"SEESTAR_EMPTY",0) and bridge.backend_seestar_transfer_status("empty-qa")=={"active":False}
+        (empty/"zero.fit").write_bytes(b"")
+        result=dl._seestar_stage(bridge,str(root),str(empty),"fits",True,timeout=30,request_id="zero-qa")
+        assert result==(None,"SEESTAR_INTERRUPTED",0) and bridge.backend_seestar_transfer_status("zero-qa")=={"active":False}
         # Native timeout and cancel terminate the spawned worker before scientific use.
         snapshot,error,_=dl._seestar_stage(bridge,str(root),str(folder),"csv",timeout=0)
         assert snapshot is None and error=="SEESTAR_TIMEOUT" and bridge._seestar_transfer is None
@@ -127,6 +174,7 @@ def main():
         deadline=time.monotonic()+3
         while not bridge.backend_seestar_transfer_status("fixture-a")["active"] and time.monotonic()<deadline:time.sleep(.001)
         assert not bridge.backend_seestar_transfer_status("fixture-b")["active"]
+        assert bridge.backend_seestar_transfer_status("fixture-a")["stage"]=="scan"
         assert not bridge.backend_cancel_seestar_transfer("fixture-b")["ok"]
         assert bridge.backend_cancel_seestar_transfer("fixture-a")["ok"]
         thread.join(10);assert not thread.is_alive()
@@ -157,13 +205,42 @@ def main():
         dest=share/"partial";dest.mkdir()
         with patch.object(dl.os,"open",side_effect=OSError(example)):
             dl._seestar_copy_worker(str(root),str(folder),str(dest),"csv",False,Sink())
-        assert messages==["SEESTAR_INTERRUPTED"],messages
+        assert messages[-1]=="SEESTAR_INTERRUPTED" and all(x[0]=="PROGRESS" for x in messages[:-1]),messages
         messages.clear()
         real=dl._network_manifest(root,folder,True,{".csv"})
         with patch.object(dl,"_network_manifest",side_effect=[real,{}]):
             dl._seestar_copy_worker(str(root),str(folder),str(dest),"csv",False,Sink())
-        assert messages==["SEESTAR_INTERRUPTED"],messages
+        assert messages[-1]=="SEESTAR_INTERRUPTED" and all(x[0]=="PROGRESS" for x in messages[:-1]),messages
         assert (folder/"a.csv").read_bytes()==csv_original
+        # Actual byte/block events from the exact worker on temporary files.
+        # A controlled monotonic clock forces intermediate samples, not fake counts.
+        progress_source=root/"progress_sub";progress_source.mkdir()
+        (progress_source/"one.fit").write_bytes(b"a"*(2*1024*1024))
+        (progress_source/"two.fit").write_bytes(b"b"*(3*1024*1024))
+        progress_dest=share/"progress-dest";progress_dest.mkdir()
+        messages.clear();ticks=iter(range(10000))
+        with patch.object(time,"monotonic",side_effect=lambda:float(next(ticks))):
+            dl._seestar_copy_worker(str(root),str(progress_source),str(progress_dest),"fits",True,Sink())
+        rows=[x[1] for x in messages if isinstance(x,tuple) and x[0]=="PROGRESS"]
+        assert rows[0]=={"stage":"copy","bytesCopied":0,"bytesTotal":5*1024*1024,"filesCopied":0,"filesTotal":2}
+        assert rows[-1]=={"stage":"verify","bytesCopied":5*1024*1024,"bytesTotal":5*1024*1024,"filesCopied":2,"filesTotal":2}
+        assert any(0<x["bytesCopied"]<x["bytesTotal"] for x in rows)
+        assert [x["bytesCopied"] for x in rows]==sorted(x["bytesCopied"] for x in rows)
+        assert [x["filesCopied"] for x in rows]==sorted(x["filesCopied"] for x in rows)
+        assert messages[-1]==("OK",0) and all("progress_sub" not in repr(x) and "one.fit" not in repr(x) for x in rows)
+        assert (progress_dest/"one.fit").read_bytes()==(progress_source/"one.fit").read_bytes()
+        assert (progress_dest/"two.fit").read_bytes()==(progress_source/"two.fit").read_bytes()
+        # Real engine attempts include invalid files (no fabricated photometry counts).
+        sys.path.insert(0,str(args.launcher_dir.resolve()/"backend"))
+        import fits_photometry_engine as actual_engine
+        calls=[]
+        with patch.object(actual_engine,"read_seestar_fits",return_value={"ok":False,"reason":"fixture-invalid"}):
+            result=actual_engine.analyze_fits_folder(progress_source,ignore_csv=True,use_vsp_wcs=False,star_name_hint="QA",progress=lambda stage,**counts:calls.append((stage,counts)))
+        assert not result["ok"] and calls==[("prepare",{}),("measure",{"attempts":0,"total":2}),("measure",{"attempts":1,"total":2}),("finalize",{"attempts":2,"total":2})],calls
+        # Telemetry callback failure does not alter scientific failure or counts.
+        with patch.object(actual_engine,"read_seestar_fits",return_value={"ok":False,"reason":"fixture-invalid"}):
+            failed_callback=actual_engine.analyze_fits_folder(progress_source,ignore_csv=True,use_vsp_wcs=False,star_name_hint="QA",progress=lambda *a,**k:(_ for _ in ()).throw(RuntimeError("fixture")))
+        assert failed_callback==result
         # Reparse ancestor rejected: portable Windows attribute fixture.
         intermediate=root/"nested";intermediate.mkdir()
         leaf=intermediate/"X_sub";leaf.mkdir()
@@ -184,13 +261,41 @@ def main():
             engine_calls.append((path,kwargs))
             assert path==str(stage)
             assert not str(path).startswith("\\\\")
+            assert bridge.backend_fits_progress_status("network-qa")=={"active":True,"stage":"prepare"}
+            kwargs["progress"]("measure",attempts=0,total=1)
+            assert bridge.backend_fits_progress_status("network-qa")=={"active":True,"stage":"measure","attempts":0,"total":1}
+            assert bridge.backend_fits_progress_status("unrelated")=={"active":False}
             return {"ok":True,"frames_processed":1,"invalid_frames_count":0}
         module=types.SimpleNamespace(DEFAULT_ADU_CEILING=45000,analyze_fits_folder=analyze)
         with patch.dict(sys.modules,{"fits_photometry_engine":module,"numpy":types.SimpleNamespace()}),patch.object(dl,"_seestar_stage",return_value=(str(stage),None,0)):
             assert bridge.backend_analyze_fits_folder({"folder":r"\\8.8.8.8\x"})["errorCode"]=="SEESTAR_FOLDER"
             assert bridge.backend_analyze_fits_folder({"folder":"seestar-smb:forged"})["errorCode"]=="SEESTAR_FOLDER"
-            assert bridge.backend_analyze_fits_folder({"folder":token,"ignoreCsv":True})["ok"]
+            assert bridge.backend_analyze_fits_folder({"folder":token,"ignoreCsv":True,"progressRequestId":"network-qa"})["ok"]
+            assert bridge.backend_fits_progress_status("network-qa")=={"active":False}
             assert len(engine_calls)==1 and not stage.exists()
+        ready=threading.Event();resume=threading.Event()
+        def local_analyze(path,**kwargs):
+            assert path==str(progress_source)
+            kwargs["progress"]("measure",attempts=1,total=2)
+            ready.set()
+            assert resume.wait(10)
+            kwargs["progress"]("finalize",attempts=2,total=2)
+            return {"ok":True,"frames_processed":2}
+        module.analyze_fits_folder=local_analyze
+        with patch.dict(sys.modules,{"fits_photometry_engine":module,"numpy":types.SimpleNamespace()}):
+            result=[]
+            t=threading.Thread(target=lambda:result.append(bridge.backend_analyze_fits_folder({"folder":str(progress_source),"progressRequestId":"local-qa"})))
+            t.start()
+            try:
+                assert ready.wait(5)
+                # Independent bridge call while the analysis worker is still running.
+                assert bridge.backend_fits_progress_status("local-qa")=={"active":True,"stage":"measure","attempts":1,"total":2}
+                assert bridge.backend_fits_progress_status("unrelated")=={"active":False}
+                assert bridge.backend_cancel_seestar_transfer("local-qa")=={"ok":False}
+            finally:
+                resume.set();t.join(10)
+            assert not t.is_alive() and result[0]["ok"]
+            assert bridge.backend_fits_progress_status("local-qa")=={"active":False}
         stale_stage=share/"stale";stale_stage.mkdir()
         def stale_analyze(path,**kwargs):
             assert bridge.backend_release_seestar_source(token)["ok"]

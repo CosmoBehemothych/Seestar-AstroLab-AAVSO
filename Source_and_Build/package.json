@@ -1,6 +1,6 @@
 {
   "name": "seestar-astrolab-aavso",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "description": "WebView2/Python desktop and browser UI; former Electron package retired. See BUILD.md.",
   "license": "MIT",

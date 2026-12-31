@@ -38,7 +38,7 @@ def main():
   browser=pw.chromium.launch(executable_path=os.getenv("ASTROLAB_CHROMIUM_EXECUTABLE") or None,args=["--no-sandbox","--disable-dev-shm-usage"])
   ctx=browser.new_context(viewport={"width":1366,"height":768},reduced_motion="reduce",offline=True,service_workers="block",device_scale_factor=args.device_scale_factor)
   ctx.add_init_script(r"""(()=>{
-    const qa=window.qaWifi={saved:'',saves:[],checks:[],calls:[],active:false,requestId:null,resolve:null,fitResolve:null,probe:null,mode:'wait'};
+    const qa=window.qaWifi={saved:'',saves:[],checks:[],calls:[],active:false,telemetry:{stage:'scan'},requestId:null,resolve:null,fitResolve:null,probe:null,mode:'wait'};
     const wait=()=>new Promise(r=>qa.resolve=r);
     window.pywebview={api:{
       save_store_item:async()=>true,
@@ -48,7 +48,8 @@ def main():
       backend_choose_csv_folder:async(...a)=>{qa.calls.push(['csv',...a]);if(!a.length)return {ok:false,cancelled:true};qa.requestId=a[1];if(qa.mode==='summary')return {ok:true,networkSource:true,files:[{name:'bad-summary.csv',text:'a,b\n1,2'}],ignoredNonCsvCount:2};return wait();},
       backend_choose_fits_folder:async(...a)=>{qa.calls.push(['fits-pick',...a]);return {ok:true,folder:'seestar-smb:qa-token',networkSource:true}},
       backend_analyze_fits_folder:async p=>{qa.calls.push(['fits-analyze',p]);qa.requestId=p.seestarRequestId;qa.active=true;return new Promise(r=>qa.fitResolve=r)},
-      backend_seestar_transfer_status:async id=>({active:qa.active&&id===qa.requestId}),
+      backend_seestar_transfer_status:async id=>({active:qa.active&&id===qa.requestId,...(qa.active&&id===qa.requestId?qa.telemetry:{})}),
+      backend_fits_progress_status:async id=>({active:qa.active&&id===qa.requestId,...(qa.active&&id===qa.requestId?qa.telemetry:{})}),
       backend_cancel_seestar_transfer:async id=>{if(id!==qa.requestId)return {ok:false};qa.calls.push(['cancel',id]);qa.active=false;const result={ok:false,cancelled:true,errorCode:'SEESTAR_CANCELLED',error:'SEESTAR_CANCELLED'};(qa.fitResolve||qa.resolve)?.(result);qa.fitResolve=null;qa.resolve=null;return {ok:true}},
       backend_release_seestar_source:async token=>{qa.calls.push(['release',token]);return {ok:true}}
     }};
@@ -122,6 +123,10 @@ def main():
   page.evaluate("qaWifi.previousRequest=qaWifi.requestId;qaWifi.requestId='unrelated';qaWifi.active=true")
   page.wait_for_timeout(450);assert page.locator("#uxSeestarWifiCsv").is_disabled()
   page.evaluate("qaWifi.requestId=qaWifi.previousRequest");assert state("csv","cancel").is_enabled()
+  assert "Scanning files" in page.locator("#uxSeestarWifiCsv").inner_text()
+  page.evaluate("qaWifi.telemetry={stage:'copy',bytesCopied:1024,bytesTotal:4096,filesCopied:1,filesTotal:4}")
+  page.wait_for_function("document.getElementById('uxSeestarWifiCsv').innerText.includes('25%')")
+  assert page.locator("#uxSeestarWifiCsv progress").evaluate("e=>e.value") == .25
   click("uxSeestarWifiCsv");assert state("csv","error").is_disabled()
   assert page.evaluate("qaWifi.calls.some(a=>a[0]==='cancel'&&a[1]===qaWifi.requestId)")
   # Recheck then native read of invalid summary still hits existing scientific block.
@@ -162,6 +167,17 @@ def main():
   assert page.evaluate("qaWifi.calls.find(a=>a[0]==='fits-pick')[1]")=="verified-check-fits"
   assert page.evaluate("qaWifi.calls.find(a=>a[0]==='fits-analyze')[1].folder")=="seestar-smb:qa-token"
   assert page.evaluate("qaWifi.calls.find(a=>a[0]==='fits-analyze')[1].seestarRequestId.startsWith('wifi-')")
+  assert page.evaluate("qaWifi.calls.find(a=>a[0]==='fits-analyze')[1].progressRequestId===qaWifi.requestId")
+  page.evaluate("qaWifi.telemetry={stage:'copy',bytesCopied:1048576,bytesTotal:4194304,filesCopied:1,filesTotal:4}")
+  assert state("fits","cancel").is_enabled()
+  page.wait_for_function("document.getElementById('uxSeestarWifiFits').innerText.includes('25%')")
+  page.wait_for_function("document.querySelector('#uxOperationProgress [data-operation=fits]')?.innerText.includes('25%')")
+  assert page.locator("#uxSeestarWifiFits progress").evaluate("e=>e.value") == .25
+  shot("fits-transfer-25.png")
+  page.evaluate("qaWifi.telemetry={stage:'verify',bytesCopied:4194304,bytesTotal:4194304,filesCopied:4,filesTotal:4}")
+  page.wait_for_function("document.getElementById('uxSeestarWifiFits').innerText.includes('Verifying local copy')")
+  assert "100%" not in page.locator("#uxSeestarWifiFits").inner_text()
+  assert page.locator("#uxSeestarWifiFits progress").get_attribute("value") is None
   page.evaluate("""()=>{qaWifi.active=false;const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;
     const frame={index:0,filename:'qa.fit',jd_mid:2461360.493,mag:null,merr:null,filter:'TG',preview_jpeg:canvas.toDataURL(),registration_reference:'qa.fit',frame_shape:[128,128],r_ap_px:4,peak_adu:3000,rejected:true,overlay_stars:[],detected_stars:[],registration:{matrix:[1,0,0,1,0,0]}};
     qaWifi.fitResolve({ok:true,meta:{object:'QA UMi'},frames_read:1,frames_processed:1,frames_measured:0,frames_accepted:0,exportable_count:0,aavso_eligible:false,rejection_summary:{NO_TARGET_FLUX:1},frames:[frame],csv_text:'',bin_minutes:0});qaWifi.fitResolve=null;}""")

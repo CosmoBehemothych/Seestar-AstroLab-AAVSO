@@ -378,8 +378,8 @@ def run(browser,repo,lang,candidate,require_v_gate=False,require_limit_labels=Fa
 # Owner-approved alpha.12 course changes (defects #12/#13/#15 and
 # exact Seestar automation clarification). Historical runtime baselines,
 # old capture provenance and non-course comparisons remain intact.
-APPROVED_GUIDE_MODULE_SHA256="a55d97c4096922d0060ae18b60bf51ea6a79446b4d2ced6b8f88d375d934da75"
-APPROVED_ACADEMY_MANIFEST_SHA256="0dddd6c8dcd72606e35ba47c02f4d88ffea97cd9b13e280376702abc786d9b86"
+APPROVED_GUIDE_MODULE_SHA256="46ee372e4b3cbc59a371894e203c1e780c0688b64c28e4f8510360b3573db9bf"
+APPROVED_ACADEMY_MANIFEST_SHA256="a84634bef6f8a426e4a70a065aae8ada310b48e3f53bf238483e895a9f4af36b"
 APPROVED_DIAGRAM_MANIFEST_SHA256="b742085e44f42f27430d43092a1da751818203a826ac74299f61bc9f8393b52a"
 HISTORICAL_GUIDE_BEGINNER_SCREENSHOTS={5:"radar",7:"source",8:"quality",9:"export",12:"radar",14:"source",16:"quality",17:"lab"}
 def legacy_guide_asset(mode,n):

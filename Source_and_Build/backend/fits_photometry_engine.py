@@ -1389,6 +1389,7 @@ def analyze_fits_folder(
     target_catalog: Optional[Dict[str, Any]] = None,
     gain_e_per_adu: Optional[float] = None,
     color_calibration_verified: bool = False,
+    progress=None,
 ) -> Dict[str, Any]:
     """PRO aperture photometry. A measured frame and an AAVSO-exportable observation
     are different concepts: scientific provenance is checked independently on every row.
@@ -1399,6 +1400,12 @@ def analyze_fits_folder(
     # silently recalculate/rename formerly transformed values as TG.
     if finite_number(color_coeff_tg) not in (0., None) or color_calibration_verified is True:
         return {"ok":False,"error":"V_TRANSFORM_TEMPORARILY_DISABLED","errorCode":"V_TRANSFORM_TEMPORARILY_DISABLED"}
+    def report(stage, **counts):
+        # Callback failure must never affect the scientific calculation.
+        if progress is not None:
+            try: progress(stage, **counts)
+            except Exception: pass
+    report("prepare")
     t0=time.perf_counter(); folder=pathlib.Path(folder_path)
     if not folder.is_dir():return {"ok":False,"error":f"Folder not found: {folder_path}"}
     files=sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in (".fit",".fits"))
@@ -1464,6 +1471,8 @@ def analyze_fits_folder(
     registration_stars=None; registration_shape=None; registration_reference=None
     rcfg=reject_cfg or {}; reject_sat=bool(rcfg.get("rejectSatTarget",False)); q_fwhm=finite_number(rcfg.get("maxFwhmMult")) or 0.;q_ellip=finite_number(rcfg.get("maxEllipticity")) or 0.;q_dzp=finite_number(rcfg.get("maxDzpMag")) or 0.
     for idx,fpath in enumerate(files):
+        # idx counts completed attempts, including bad/duplicate/stacked frames.
+        report("measure", attempts=idx, total=n_total)
         started=time.perf_counter()
         try:fr=read_seestar_fits(fpath,md,mf,calibration_headers=cal_headers)
         except (ValueError,TypeError,OverflowError,OSError) as exc:
@@ -1799,6 +1808,7 @@ def analyze_fits_folder(
             r["paired_csv_provenance"]=paired_diag
             if paired_diag:r["seestar_csv_mag"]=paired_diag["mag"];r["seestar_csv_merr"]=paired_diag["merr"]
         frames_out.append(r)
+    report("finalize", attempts=n_total, total=n_total)
     if not frames_out:return {"ok":False,"error":"No valid raw FITS frames processed","rejected_stacks":stacks,"invalid_frames":invalid_frames[:20]}
     frames_out.sort(key=lambda f:f["jd_mid"] if f["jd_mid"] is not None else math.inf)
     auto_selection={"enabled":False,"method":None,"status":"disabled","comparison_ids":[],"check_id":None,"requested_check_id":None,"frames_considered":len(frames_out),"frames_with_full_set":0,"candidates":[]}

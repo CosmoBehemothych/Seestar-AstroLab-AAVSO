@@ -168,8 +168,8 @@ def test_frontend():
 
       return JSON.stringify({
         semverOk,
-        installedVersionExact:window.AstroLabUpdateStatus.localVersion==='1.6.0',
-        localizedVersionExact:['en','ru','es','de','fr','zh','cs','ber'].every(l=>String(window.I18N?.[l]?.appVersionLabel||'').includes('1.6.0')&&!String(window.I18N?.[l]?.appVersionLabel||'').includes('alpha')),
+        installedVersionExact:window.AstroLabUpdateStatus.localVersion==='1.6.1',
+        localizedVersionExact:['en','ru','es','de','fr','zh','cs','ber'].every(l=>String(window.I18N?.[l]?.appVersionLabel||'').includes('1.6.1')&&!String(window.I18N?.[l]?.appVersionLabel||'').includes('alpha')),
         noFalseBannerOnSameVer,
         bannerVisible: Boolean(banner && rect.height >= 30),
         hasVer: bannerText.includes("9.9.9"),

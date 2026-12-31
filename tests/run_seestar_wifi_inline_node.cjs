@@ -21,13 +21,13 @@ const make=(id,parent=body)=>{const e=new E("div");e.id=id;parent.append(e);retu
 const app=make("appShell");app.dataset.uxswStep="0";
 const csvRow=make("csvRow",app),fitsRow=make("fitsRow",app);
 const csv=make("btnSelectPerFrameFolder",csvRow),fits=make("btnProSelectFitsFolder",fitsRow),profile=make("uxsSettingsPanel-profile",app);
-let saved="",saveCalls=[],probeCalls=0,probePending=null,activeRequest=null,copyRequest=null,cancelCalls=[],pickerCalls=[];
+let saved="",saveCalls=[],probeCalls=0,probePending=null,activeRequest=null,telemetry={stage:"scan"},copyRequest=null,cancelCalls=[],pickerCalls=[];
 const api={
  backend_get_seestar_ip:async()=>({ok:true,ip:saved,configured:!!saved}),
  backend_save_seestar_ip:async v=>{saveCalls.push(v);saved=v;return {ok:true,configured:!!v}},
  backend_check_seestar_availability:()=>{probeCalls++;return new Promise(r=>probePending=r)},
  backend_choose_csv_folder:async()=>({}),backend_choose_fits_folder:async()=>({}),
- backend_seestar_transfer_status:async id=>({active:id===activeRequest}),
+ backend_seestar_transfer_status:async id=>({active:id===activeRequest,...(id===activeRequest?telemetry:{})}),
  backend_cancel_seestar_transfer:async id=>{cancelCalls.push(id);if(id!==activeRequest)return {ok:false};activeRequest=null;copyRequest.status("SEESTAR_CANCELLED");return {ok:true}}
 };
 for(const [kind,target] of [["csv",csv],["fits",fits]])target.addEventListener("astrolab:seestar-pick",e=>{copyRequest=e.detail;pickerCalls.push([kind,e.detail.checkToken,e.detail.requestId]);});
@@ -65,11 +65,28 @@ const watchdog=setTimeout(()=>{console.error("FAIL: unfinished module test");pro
  b.click();await flush();assert.equal(pickerCalls[0][0],"csv");assert.equal(pickerCalls[0][1],"verified-check");assert.equal(b.disabled,true);
  activeRequest="unrelated";await runTimer(300);assert.equal(b.disabled,true);
  activeRequest=copyRequest.requestId;await runTimer(300);assert.equal(b.dataset.state,"cancel");assert.equal(b.disabled,false);
+ assert.equal(b.children[1].children[1].textContent,"Scanning files");
+ telemetry={stage:"copy",bytesCopied:512,bytesTotal:1024,filesCopied:0,filesTotal:1};
+ await runTimer(300);assert.match(b.children[1].children[1].textContent,/50%/);assert.equal(b.children[1].children[2].value,.5);
+ telemetry={stage:"verify",bytesCopied:1024,bytesTotal:1024,filesCopied:1,filesTotal:1};
+ await runTimer(300);assert.match(b.children[1].children[1].textContent,/Verifying local copy/);assert.doesNotMatch(b.children[1].children[1].textContent,/100%/);
  b.click();await flush();assert.deepEqual(cancelCalls,[pickerCalls[0][2]]);assert.equal(b.disabled,true);assert.equal(b.dataset.state,"error");
  await runTimer(2500);probePending({ok:true,available:true,token:"verified-check-2"});await flush();assert.equal(b.disabled,false);
  // Different source mode uses the corresponding real native handler token.
  f.click();await flush();assert.equal(pickerCalls[1][0],"fits");assert.equal(pickerCalls[1][1],"verified-check-2");
- copyRequest.status("SEESTAR_SELECTED");copyRequest.status("SEESTAR_READ_COMPLETE");await flush();
+ copyRequest.status("SEESTAR_SELECTED");
+ html.lang="ru";activeRequest=copyRequest.requestId;telemetry={stage:"scan"};await runTimer(300);
+ assert.equal(f.children[1].children[1].textContent,"Поиск файлов");
+ telemetry={stage:"copy",bytesCopied:1048576,bytesTotal:4194304,filesCopied:1,filesTotal:4};
+ await runTimer(300);assert.match(f.children[1].children[1].textContent,/Файлов скопировано: 1 \/ 4.*25%/);
+ telemetry={stage:"verify",bytesCopied:4194304,bytesTotal:4194304,filesCopied:4,filesTotal:4};
+ await runTimer(300);assert.match(f.children[1].children[1].textContent,/Проверка локальной копии/);
+ assert.doesNotMatch(f.children[1].children[1].textContent,/100%/);
+ const progressLabels=[];
+ for(const lang of ["en","ru","es","de","fr","zh","cs","ber"]){html.lang=lang;progressLabels.push(win.AstroLabSeestarWifi.progressInfo({stage:"measure",attempts:1,total:4}).heading)}
+ assert.equal(new Set(progressLabels).size,8);
+ html.lang="en";activeRequest=null;await runTimer(300);assert.equal(f.dataset.state,"processing");
+ copyRequest.status("SEESTAR_READ_COMPLETE");await flush();
  assert.equal(f.disabled,true);
  await route("lab",0);assert.equal(f.hidden,true);assert.equal(b.hidden,true);assert.equal([...timers.values()].some(t=>t.ms===20000),false);
  const labels=[];for(const lang of ["en","ru","es","de","fr","zh","cs","ber"]){html.lang=lang;win.AstroLabSeestarWifi.refresh();labels.push(b.children[1].children[0].textContent)}

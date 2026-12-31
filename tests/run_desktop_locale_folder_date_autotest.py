@@ -83,17 +83,20 @@ def test_native_language_and_folder():
             (files / "file-link.csv").symlink_to(root / "private.csv")
             (root / "private.csv").write_text("DO_NOT_READ")
         except OSError: pass
-        fake_window = types.SimpleNamespace(create_file_dialog=lambda *_: [str(files)])
+        fake_window = types.SimpleNamespace(create_file_dialog=lambda *_, **_kwargs: [str(files)])
         fake_webview = types.SimpleNamespace(windows=[fake_window], FileDialog=types.SimpleNamespace(FOLDER=20))
         bridge = object.__new__(dl.AstroLabDiskBridge)
+        # This isolated legacy test bypasses __init__; supply its real chooser state.
+        bridge._seestar_lock = dl.threading.Lock()
+        bridge._folder_picker_active = False
         with patch.dict(sys.modules, {"webview":fake_webview}):
             res = bridge.backend_choose_csv_folder()
             assert res["ok"] and not res["cancelled"]
             assert sorted((x["name"],x["text"]) for x in res["files"]) == [("a.CSV","a,b\n1,2"),("b.csv","a,b\n3,4")]
             assert res["ignoredNonCsvCount"] >= 2
-            fake_window.create_file_dialog = lambda *_: []
+            fake_window.create_file_dialog = lambda *_, **_kwargs: []
             assert bridge.backend_choose_csv_folder()["cancelled"]
-            fake_window.create_file_dialog = lambda *_: [str(files)]
+            fake_window.create_file_dialog = lambda *_, **_kwargs: [str(files)]
             (files/"too_big.csv").write_bytes(b"x"*(8*1024*1024+1))
             assert bridge.backend_choose_csv_folder()["errorCode"] == "CSV_FOLDER_LIMIT"
         print("NATIVE_FOLDER_RECURSIVE_CSV_ONLY_CANCEL_LIMIT_PASS")

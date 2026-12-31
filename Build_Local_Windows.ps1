@@ -163,7 +163,7 @@ try {
         if (-not (Test-Path $InnoSetup)) { throw 'Inno Setup 6 is required; install from its official source' }
         & $InnoSetup 'Seestar_AstroLab_Installer.iss'
         if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
-        $ExpectedInstaller = 'dist_installer/Seestar_AstroLab_Setup_v1.6.0.exe'
+        $ExpectedInstaller = 'dist_installer/Seestar_AstroLab_Setup_v1.6.1.exe'
         if (-not (Test-Path $ExpectedInstaller -PathType Leaf)) { throw 'Expected installer is absent' }
         $Setup=Get-Item $ExpectedInstaller
         $Hash=(Get-FileHash $Setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()

@@ -33,7 +33,7 @@ def main():
    if args.screenshots:args.screenshots.mkdir(parents=True,exist_ok=True);page.screenshot(path=str(args.screenshots/name),animations="disabled")
   page.evaluate(r"""()=>{
     const wait=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {resolve,promise}};
-    const qa=window.qaProgress={identity:wait(),chart:wait(),fits:wait(),calls:0};
+    const qa=window.qaProgress={identity:wait(),chart:wait(),fits:wait(),calls:0,requestId:null,telemetry:null,folder:'synthetic-qa',picker:null,pickerCalls:0,csvPicker:null,csvCalls:0};
     const name="W UMa",ra=145.939,dec=55.953,auid='000-AAA-001';
     let chart={chartid:'QA-CHART',star:name,auid,ra,dec,photometry:[{auid:'000-BJR-416',bands:[{band:'V',mag:11.456,error:.02}]}]};
     const orig=window.fetch;
@@ -43,15 +43,17 @@ def main():
       }
       return orig(url,opts);
     };
-    qa.reset=kind=>qa[kind]=wait();
+    qa.reset=kind=>{qa[kind]=wait();if(kind==='fits'){qa.telemetry=null;qa.requestId=null;}};
     const c=document.createElement('canvas');c.width=128;c.height=128;
     const x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,128,128);x.fillStyle='#fff';x.fillRect(64,64,3,3);
     const frames=Array.from({length:3},(_,i)=>({index:i,filename:'qa_'+i+'.fit',jd_mid:2461360.493+i*.01,mag:null,merr:null,filter:'TG',preview_jpeg:c.toDataURL(),registration_reference:'qa_0.fit',frame_shape:[128,128],r_ap_px:4,peak_adu:3000,rejected:true,overlay_stars:[],detected_stars:[],registration:{matrix:[1,0,0,1,0,0]}}));
     window.pywebview={api:{...window.pywebview?.api,
       backend_query_aavso_star:async p=>{const permit=await qa.identity.promise;const chosen=p.star==="SZ Lyn"?{name:"SZ Lyn",ra:122.39896,dec:44.47156}:p.star===name?{name,ra,dec}:null;if(!permit||!chosen)return {ok:false};chart={...chart,star:chosen.name,ra:chosen.ra,dec:chosen.dec};return {ok:true,star:chosen.name,main_id:chosen.name,ra:chosen.ra,dec:chosen.dec,auid,source:'AAVSO VSX api.object',identity_retrieved_at:Date.now()/1000,identity_provenance:'official_catalog_v1',requested_identifier:p.star};},
       backend_fetch_aavso_light_curve:async()=>({ok:true,hasAavsoData:false,otherObserversPoints:[],userAavsoPoints:[],networkStatus:'no_data'}),
-      backend_choose_fits_folder:async()=>({ok:true,folder:'synthetic-qa'}),
-      backend_analyze_fits_folder:async()=>{qa.calls++;const ok=await qa.fits.promise;return ok?{ok:true,meta:{object:name},frames_read:3,frames_processed:3,frames_measured:0,frames_accepted:0,exportable_count:0,aavso_eligible:false,rejection_summary:{NO_TARGET_FLUX:3},frames,csv_text:'',bin_minutes:0}:{ok:false,error:'Synthetic failure'};},
+      backend_choose_fits_folder:async()=>{qa.pickerCalls++;return qa.picker?await qa.picker.promise:{ok:true,folder:qa.folder}},
+      backend_choose_csv_folder:async()=>{qa.csvCalls++;return qa.csvPicker?await qa.csvPicker.promise:{cancelled:true}},
+      backend_fits_progress_status:async id=>({active:qa.requestId===id&&!!qa.telemetry,...(qa.requestId===id&&qa.telemetry?qa.telemetry:{})}),
+      backend_analyze_fits_folder:async p=>{qa.calls++;qa.requestId=p.progressRequestId;const ok=await qa.fits.promise;return ok?{ok:true,meta:{object:name},frames_read:3,frames_processed:3,frames_measured:0,frames_accepted:0,exportable_count:0,aavso_eligible:false,rejection_summary:{NO_TARGET_FLUX:3},frames,csv_text:'',bin_minutes:0}:{ok:false,error:'Synthetic failure'};},
       save_store_item:async()=>true}};
   }""")
   stage(0);page.locator("#starid").fill("W UMa");click("btnFetchAll")
@@ -86,11 +88,59 @@ def main():
   # Real source-folder button, not direct renderResult.
   stage(0)
   assert vis('btnModeProFits')
-  click("btnModeProFits");stage(1);click("btnProSelectFitsFolder")
-  state("fits","processing");assert "Frame counts will appear" in row("fits").inner_text();shot("fits-processing.png")
-  stage(2);state("fits","processing");route("lab");state("fits","processing")
-  click("uxLabExpand");page.wait_for_function("document.getElementById('uxOperationProgress').parentElement.id==='fullPageLightCurveModal'");state("fits","processing");shot("fits-progress-fullscreen.png")
-  click("btnCloseFullPageLc");page.wait_for_function("document.getElementById('uxOperationProgress').parentElement.id==='appShell'");state("fits","processing")
+  click("btnModeProFits");stage(1)
+  # A genuinely pending native dialog is not a FITS analysis. Make its long-wait
+  # hint observable quickly without changing production timeout or native mock.
+  page.evaluate("""()=>{qaProgress.reset('picker');const real=setTimeout;window.setTimeout=(fn,ms,...a)=>real(fn,ms===20000?350:ms,...a)}""")
+  click("btnProSelectFitsFolder");state("folder","picker")
+  assert page.locator("#btnProSelectFitsFolder").is_disabled() and page.locator("#btnSelectPerFrameFolder").is_disabled()
+  assert not row("fits").count() and page.evaluate("qaProgress.pickerCalls")==1
+  # Disabled controls cannot open another modal, including a dispatched event.
+  page.evaluate("document.getElementById('btnProSelectFitsFolder').dispatchEvent(new MouseEvent('click'))")
+  assert page.evaluate("qaProgress.pickerCalls")==1
+  state("folder","picker_wait")
+  assert "Cancel or Esc" in row("folder").inner_text()
+  assert page.locator("#btnProSelectFitsFolder").is_disabled()
+  for w,h in ((1024,768),(1366,768),(1920,1080),(1500,1000)):
+   page.set_viewport_size({"width":w,"height":h})
+   page.wait_for_function("w=>innerWidth===w",arg=w)
+   assert row("folder").locator(".ux-operation-copy").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+  # Localised pending hints persist through navigation and language changes.
+  words=[]
+  for lang in LANGS:
+   route("settings")
+   if not vis("langSelect"):click("uxsSettingsTab-profile")
+   page.locator("#langSelect").select_option(lang)
+   page.wait_for_function("l=>document.documentElement.lang===l",arg=lang)
+   words.append(row("folder").inner_text())
+  assert len(set(words))==8
+  page.locator("#langSelect").select_option("en")
+  # Cancelling releases guard without analyzing a source.
+  page.evaluate("qaProgress.picker.resolve({cancelled:true});qaProgress.picker=null")
+  page.wait_for_function("!window.AstroLabFolderActivity.active()")
+  assert not row("folder").count() and not row("fits").count() and page.evaluate("qaProgress.calls")==0
+  stage(1);assert page.locator("#btnProSelectFitsFolder").is_enabled()
+  # A stale picker return after target change never launches photometry.
+  page.evaluate("qaProgress.reset('picker')");click("btnProSelectFitsFolder")
+  state("folder","picker");stage(0);page.locator("#starid").fill("SZ Lyn")
+  page.evaluate("qaProgress.picker.resolve({ok:true,folder:'stale-fixture'});qaProgress.picker=null")
+  page.wait_for_function("!window.AstroLabFolderActivity.active()")
+  assert page.evaluate("qaProgress.calls")==0
+  page.locator("#starid").fill("W UMa");stage(1)
+  # A subsequent fresh selection again uses the normal path.
+  click("btnProSelectFitsFolder")
+  state("fits","processing");assert "Waiting for progress data" in row("fits").inner_text();shot("fits-processing.png")
+  assert row("fits").locator("progress").get_attribute("value") is None
+  assert page.evaluate("qaProgress.requestId.startsWith('fits-')")
+  page.evaluate("qaProgress.telemetry={stage:'measure',attempts:1,total:3}")
+  state("fits","measure");assert "Frames checked: 1 / 3" in row("fits").inner_text()
+  assert "33%" in row("fits").inner_text() and row("fits").locator("progress").evaluate("e=>e.value") == 1/3
+  stage(2);state("fits","measure");route("lab");state("fits","measure")
+  click("uxLabExpand");page.wait_for_function("document.getElementById('uxOperationProgress').parentElement.id==='fullPageLightCurveModal'");state("fits","measure");shot("fits-progress-fullscreen.png")
+  click("btnCloseFullPageLc");page.wait_for_function("document.getElementById('uxOperationProgress').parentElement.id==='appShell'");state("fits","measure")
+  page.evaluate("qaProgress.telemetry={stage:'finalize',attempts:3,total:3}")
+  state("fits","finalize");assert "100%" not in row("fits").inner_text()
+  assert row("fits").locator("progress").get_attribute("value") is None
   page.evaluate("window.qaProgress.fits.resolve(true)")
   state("fits","complete",False);assert "Read: 3" in row("fits").inner_text() and "Measured: 0" in row("fits").inner_text();shot("fits-result.png")
   # All eight locales retain the same factual counters and no percent estimate.
@@ -103,8 +153,26 @@ def main():
    translated.append(row("fits").inner_text())
   assert len(set(translated))==8
   page.locator("#langSelect").select_option("en")
+  # Ordinary picker returning an UNC token still gets a fresh scoped ID.
+  first_id=page.evaluate("qaProgress.requestId")
+  page.evaluate("qaProgress.reset('fits');qaProgress.folder='seestar-smb:qa-token'");stage(1);click("btnProSelectFitsFolder");state("fits","processing")
+  assert page.evaluate("qaProgress.requestId")!=first_id
+  page.evaluate("qaProgress.telemetry={stage:'scan'}");state("fits","scan")
+  page.evaluate("qaProgress.telemetry={stage:'copy',bytesCopied:512,bytesTotal:1024,filesCopied:0,filesTotal:1}")
+  state("fits","copy");assert "50%" in row("fits").inner_text()
+  page.evaluate("qaProgress.fits.resolve(true)");state("fits","complete",False)
+  # Reanalysis of the same selected source obtains a distinct request ID.
+  first_id=page.evaluate("qaProgress.requestId")
+  page.evaluate("qaProgress.reset('fits')");stage(1)
+  if not vis("btnProReanalyzeFits"):stage(2)
+  click("btnProReanalyzeFits");state("fits","processing")
+  calls=page.evaluate("qaProgress.calls")
+  page.evaluate("document.getElementById('btnProReanalyzeFits').dispatchEvent(new MouseEvent('click'))")
+  assert page.evaluate("qaProgress.calls")==calls
+  assert page.evaluate("qaProgress.requestId")!=first_id
+  page.evaluate("qaProgress.telemetry={stage:'measure',attempts:2,total:3}");state("fits","measure")
+  assert "66%" in row("fits").inner_text()
   # Real failed native return plus dismissal.
-  page.evaluate("window.qaProgress.reset('fits')");stage(1);click("btnProSelectFitsFolder");state("fits","processing")
   page.evaluate("window.qaProgress.fits.resolve(false)");state("fits","error",False)
   row("fits").locator("button").click();assert not row("fits").count()
   # Target changes clear stale progress; a late completion cannot resurrect it.
@@ -112,6 +180,14 @@ def main():
   stage(0);page.locator("#starid").fill("SZ Lyn");assert not row("fits").count()
   page.evaluate("window.qaProgress.fits.resolve(true)");page.wait_for_timeout(200)
   assert not row("fits").count()
+  stage(0);click("btnModeExportAavso");stage(1)
+  page.evaluate("qaProgress.reset('csvPicker')")
+  click("btnSelectPerFrameFolder");state("folder","csvsource")
+  assert page.locator("#btnProSelectFitsFolder").is_disabled() and page.locator("#btnSelectPerFrameFolder").is_disabled()
+  assert page.evaluate("qaProgress.csvCalls")==1
+  page.evaluate("qaProgress.csvPicker.resolve({cancelled:true});qaProgress.csvPicker=null")
+  page.wait_for_function("!window.AstroLabFolderActivity.active()")
+  assert page.locator("#btnSelectPerFrameFolder").is_enabled() and not row("folder").count()
   assert not errors,errors
   ctx.close();browser.close();print("PASS: delayed real catalogue/FITS actions, source/quality/navigation, exact final counts, failure, stale completion, reduced motion")
 if __name__=="__main__":main()

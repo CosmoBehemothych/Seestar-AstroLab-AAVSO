@@ -1,4 +1,4 @@
-# 🔭 Seestar AstroLab AAVSO — v1.6.0 guide
+# 🔭 Seestar AstroLab AAVSO — v1.6.1 guide
 
 **Variable-star photometry with ZWO Seestar: from target selection to a scientifically reviewed AAVSO Extended report.**
 
@@ -17,7 +17,7 @@ AstroLab is a desktop workspace for variable-star observers using **Seestar S30,
 3. **Review:** inspect frames, comparison and check stars, uncertainty and light curves.
 4. **Prepare a report:** export eligible measurements in [AAVSO Extended](https://www.aavso.org/aavso-extended-file-format) format for manual submission through WebObs.
 
-Modules: Target Radar, New Observation, PRO FITS, Light Curve Lab, My Observations, Help and Learning, Settings. This guide describes the 1.6.0 interface; available installers are listed in Releases.
+Modules: Target Radar, New Observation, PRO FITS, Light Curve Lab, My Observations, Help and Learning, Settings. The five observation-step screenshots show the updated 1.6.1 interface. The download button still links to the available stable v1.6.0 installer; see Releases for available versions.
 
 <a id="system-requirements"></a>
 
@@ -54,8 +54,8 @@ Modules: Target Radar, New Observation, PRO FITS, Light Curve Lab, My Observatio
 
 ## Quick start: five observation steps
 
-1. **Target:** open New Observation, set the star and OBSCODE, and verify catalogue identity. Clear the current session here before analysing another target.
-2. **Source files:** select a FITS or per-frame CSV folder (for example, the observation folder in `MyWorks/<star>_sub`).
+1. **Target:** open New Observation, select **PRO: FITS Photometry** for raw FITS frames or **CSV photometry** for original Seestar per-frame CSV measurements, set the star and OBSCODE, and verify catalogue identity. Clear the current session here before analysing another target.
+2. **Source files:** select a FITS or per-frame CSV folder (for example, the observation folder in `MyWorks/<star>_sub`). While the Windows folder dialog is open, its waiting status is displayed; close or cancel that dialog before retrying.
 3. **Quality review:** inspect saturation, star identification, uncertainty and frame rejection reasons.
 4. **Light curves:** compare current, archived and available AAVSO observations; check passband and time scale.
 5. **Export:** if the scientific checks pass, save the AAVSO Extended report and submit it yourself through [WebObs](https://www.aavso.org/webobs).
@@ -107,15 +107,15 @@ Formats and firmware behaviour may vary across models and versions. If a format 
 
 ## Demo
 
-The 26-second interface recording shows a real W UMa FITS frame with a saturation warning and light curve, followed by a demonstration data workflow. It illustrates data review, not AAVSO eligibility; no observations were submitted.
+The 26-second interface demonstration shows a real W UMa FITS frame with a saturation warning and light curve, followed by a demonstration data workflow. It illustrates data review, not AAVSO eligibility; no observations were submitted.
 
-![AstroLab 1.6.0 demo](screenshots/v160_demo_en_real_graph.gif)
+![AstroLab interface demo with updated 1.6.1 observation steps](screenshots/v161_demo_en_real_graph.gif)
 
 <a id="gallery"></a>
 
 ## Screenshots
 
-Real stellar frame and associated chart in PRO FITS; the other screens show a demonstration session.
+Real stellar frame and associated chart in PRO FITS; the other screens show a demonstration session. Unchanged views retain their v1.6.0 captures; the five observation steps show v1.6.1.
 
 ![Home: review weather, Moon and session counters before choosing a task.](screenshots/v160_home.png)
 
@@ -125,19 +125,19 @@ Real stellar frame and associated chart in PRO FITS; the other screens show a de
 
 **Target Radar: filter catalogue targets and examine observing conditions.**
 
-![Step 1: verify target identity and reset the current session when changing stars.](screenshots/v160_target_en.png)
+![Step 1: choose PRO: FITS Photometry or CSV photometry, verify target identity and reset the session when changing stars.](screenshots/v161_target_en.png)
 
-**Step 1: verify target identity and reset the current session when changing stars.**
+**Step 1: choose PRO: FITS Photometry or CSV photometry, verify target identity and reset the session when changing stars.**
 
-![Step 2: choose the FITS or CSV folder; Wi-Fi availability is shown at the source selector.](screenshots/v160_source.png)
+![Step 2: choose the FITS or CSV folder; the Wi-Fi option is available when the telescope is configured and reachable.](screenshots/v161_source_en.png)
 
-**Step 2: choose the FITS or CSV folder; Wi-Fi availability is shown at the source selector.**
+**Step 2: choose the FITS or CSV folder; the Wi-Fi option is available when the telescope is configured and reachable.**
 
-![Step 3: inspect quality warnings and reasons why a frame cannot be exported.](screenshots/v160_quality.png)
+![Step 3: inspect quality warnings and reasons why a frame cannot be exported.](screenshots/v161_quality_en.png)
 
 **Step 3: inspect quality warnings and reasons why a frame cannot be exported.**
 
-![Step 4: inspect the light curve and choose compatible series and passbands.](screenshots/v160_curves.png)
+![Step 4: inspect the light curve and choose compatible series and passbands.](screenshots/v161_curves_en.png)
 
 **Step 4: inspect the light curve and choose compatible series and passbands.**
 
@@ -149,7 +149,7 @@ Real stellar frame and associated chart in PRO FITS; the other screens show a de
 
 **PRO FITS: real W UMa frame and light curve; inspect the saturation warning before using measurements.**
 
-![Step 5: review scientific export criteria; prepare a report only when eligible.](screenshots/v160_export.png)
+![Step 5: review scientific export criteria; prepare a report only when eligible.](screenshots/v161_export_en.png)
 
 **Step 5: review scientific export criteria; prepare a report only when eligible.**
 
@@ -197,7 +197,11 @@ A GitHub star, feedback, a bug report or telling other observers about AstroLab 
 
 [Email the author](mailto:CosmoBehemothych@gmail.com) · [Issues and ideas](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues) · [AAVSO](https://www.aavso.org/) · [Seestar](https://www.seestar.com/) · [Security](SECURITY.md)
 
-## What changed in v1.6.0
+## What changed in v1.6.1
+
+- At the Target step, PRO: FITS Photometry is listed first; the CSV photometry mode is listed second. Report export remains the fifth step.
+
+### v1.6.0
 
 - Redesigned interface with unified navigation and five observation steps.
 - PRO FITS tools available without a separate toggle; FITS and CSV folder selection, and target-step session reset.
@@ -224,4 +228,4 @@ Academic citation: [Zenodo DOI 10.5281/zenodo.24402803](https://doi.org/10.5281/
 
 ### Audio Asset License (`jackpot_track.mp3`)
 
-As stated by the original repository author, `Source_and_Build/pwa_mobile_and_electron/assets/jackpot_track.mp3` is author-created AI-generated audio distributed under the repository MIT License. The v1.6.0 GIF above is silent.
+As stated by the original repository author, `Source_and_Build/pwa_mobile_and_electron/assets/jackpot_track.mp3` is author-created AI-generated audio distributed under the repository MIT License. The GIF above is silent.
