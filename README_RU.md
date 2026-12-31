@@ -6,7 +6,7 @@
 
 Windows 10/11 x64 · [English](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/blob/main/README.md) / Русский
 
-**[⬇️ Скачать v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/Seestar_AstroLab_Setup_v1.6.0.exe)** · [Все релизы](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) · [🎬 Демо](#demo) · [🔐 SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/SHA256SUMS.txt) · [🐞 Сообщить об ошибке](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md) · [История изменений](CHANGELOG_RU.md)
+**[⬇️ Скачать v1.6.1](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/Seestar_AstroLab_Setup_v1.6.1.exe)** · [Все релизы](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) · [🎬 Демо](#demo) · [🔐 SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/SHA256SUMS.txt) · [🐞 Сообщить об ошибке](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md) · [История изменений](CHANGELOG_RU.md)
 
 ## Что это и что умеет
 
@@ -17,7 +17,7 @@ AstroLab — настольная лаборатория для наблюдат
 3. **Проверка:** разбор кадров, опорных и контрольной звёзд, погрешности и кривых блеска.
 4. **Подготовка отчёта:** экспорт пригодных измерений в [AAVSO Extended](https://www.aavso.org/aavso-extended-file-format) для самостоятельной загрузки в WebObs.
 
-Модули: Радар целей, Новое наблюдение, PRO FITS, Лаборатория кривых блеска, Мои наблюдения, Справка и обучение, Настройки. На скриншотах пяти шагов наблюдения показан обновлённый интерфейс 1.6.1. Кнопка скачивания пока ведёт на доступный стабильный установщик v1.6.0; другие версии перечислены в Releases.
+Модули: Радар целей, Новое наблюдение, PRO FITS, Лаборатория кривых блеска, Мои наблюдения, Справка и обучение, Настройки. На скриншотах пяти шагов наблюдения показан обновлённый интерфейс 1.6.1. Кнопка скачивания ведёт непосредственно на опубликованный установщик v1.6.1; предыдущие версии доступны в Releases.
 
 <a id="system-requirements"></a>
 
@@ -36,16 +36,16 @@ AstroLab — настольная лаборатория для наблюдат
 
 ## Установка и проверка
 
-1. Скачайте [Windows-установщик v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/Seestar_AstroLab_Setup_v1.6.0.exe) и сверьте его [SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/SHA256SUMS.txt). Другие версии доступны в разделе [все релизы](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases).
+1. Скачайте [Windows-установщик v1.6.1](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/Seestar_AstroLab_Setup_v1.6.1.exe) и сверьте его [SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/SHA256SUMS.txt). Другие версии доступны в разделе [все релизы](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases).
 2. В PowerShell, открытом в папке загрузки, выполните команду. Замените имя файла на имя скачанного установщика, если выбрана другая версия:
 
    ```powershell
-   Get-FileHash .\Seestar_AstroLab_Setup_v1.6.0.exe -Algorithm SHA256
+   Get-FileHash .\Seestar_AstroLab_Setup_v1.6.1.exe -Algorithm SHA256
    ```
 
    Сравните весь хэш со значением из релиза. При несовпадении не запускайте файл.
 3. Запустите проверенный установщик из официального репозитория. Windows SmartScreen может предупредить об отсутствии репутации или подписи: установщик не имеет коммерческой цифровой подписи. Совпадение хэша подтверждает целостность, но не безопасность или личность издателя. Не отключайте защиту Windows; продолжайте только если доверяете источнику и файлу.
-4. Выберите язык и пройдите мастер. В версии 1.6.0 после запуска откроется главная с условиями наблюдений.
+4. Выберите язык и пройдите мастер. В версии 1.6.1 после запуска откроется главная с условиями наблюдений.
 5. **Обновление:** закройте AstroLab, скопируйте папку профиля `%APPDATA%\Seestar_AstroLab` (путь по умолчанию) в отдельную папку резервных копий вне папки установки и сохраните отдельно экспортированные отчёты и исходные кадры. Установите новую версию в привычную папку. Профиль и локальная история хранятся отдельно от программы.
 
 **Откат:** закройте программу; сохраните текущую копию профиля; удалите новую версию через «Параметры → Приложения» и установите предыдущую из [Releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases). При необходимости восстановите резервную копию профиля, сделанную для предыдущей версии. Не перезаписывайте единственную копию данных.
@@ -200,6 +200,8 @@ AstroLab — настольная лаборатория для наблюдат
 ## Что изменилось в v1.6.1
 
 - На шаге «Цель» первым указан режим PRO: FITS-фотометрия, вторым — CSV-фотометрия. Экспорт отчёта остаётся пятым шагом.
+- Фактический прогресс передачи файлов и байтов по Wi-Fi; число обработанных попыток и общее количество FITS-кадров.
+- Выбор папки показывает ожидание Windows, предотвращает параллельные операции и игнорирует устаревшие результаты.
 
 ### v1.6.0
 

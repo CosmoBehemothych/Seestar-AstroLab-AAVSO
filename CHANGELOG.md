@@ -1,10 +1,11 @@
 # Changelog
 
-## v1.6.1 (release candidate)
+## v1.6.1 (2026-12-31)
 
 - At the Target step, PRO: FITS Photometry is listed first; the former Export to AAVSO mode is named CSV photometry and listed second. Report export remains the fifth step.
 - Wi-Fi FITS/CSV imports now show actual transfer progress: scanning, file/byte counts, and local-copy verification. FITS processing reports attempted/total frames for local and network folders and reanalysis; unknown-total stages remain indeterminate. Measured/eligible counts remain separate scientific outcomes.
 - Folder selection now shows Windows waiting states, prevents overlapping native dialogs and analyses, and discards stale selections. The local picker starts in a checked local profile or system-drive root; lifecycle diagnostics omit paths.
+- Synchronized archive reads with writes to prevent a Windows file-sharing race; prevented stale automatic panel closure after returning to Target.
 
 
 ## v1.6.0

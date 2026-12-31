@@ -6,7 +6,7 @@ An independent project, not affiliated with ZWO or AAVSO. Observations are proce
 
 Windows 10/11 x64 · English / [Русский](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/blob/main/README_RU.md)
 
-**[⬇️ Download v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/Seestar_AstroLab_Setup_v1.6.0.exe)** · [All releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) · [🎬 Demo](#demo) · [🔐 SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/SHA256SUMS.txt) · [🐞 Report a bug](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md) · [Changelog](CHANGELOG.md)
+**[⬇️ Download v1.6.1](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/Seestar_AstroLab_Setup_v1.6.1.exe)** · [All releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases) · [🎬 Demo](#demo) · [🔐 SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/SHA256SUMS.txt) · [🐞 Report a bug](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/issues/new?template=bug_report.md) · [Changelog](CHANGELOG.md)
 
 ## What it is and what it does
 
@@ -17,7 +17,7 @@ AstroLab is a desktop workspace for variable-star observers using **Seestar S30,
 3. **Review:** inspect frames, comparison and check stars, uncertainty and light curves.
 4. **Prepare a report:** export eligible measurements in [AAVSO Extended](https://www.aavso.org/aavso-extended-file-format) format for manual submission through WebObs.
 
-Modules: Target Radar, New Observation, PRO FITS, Light Curve Lab, My Observations, Help and Learning, Settings. The five observation-step screenshots show the updated 1.6.1 interface. The download button still links to the available stable v1.6.0 installer; see Releases for available versions.
+Modules: Target Radar, New Observation, PRO FITS, Light Curve Lab, My Observations, Help and Learning, Settings. The five observation-step screenshots show the updated 1.6.1 interface. The download button links directly to the published v1.6.1 installer; earlier versions remain available under Releases.
 
 <a id="system-requirements"></a>
 
@@ -36,16 +36,16 @@ Modules: Target Radar, New Observation, PRO FITS, Light Curve Lab, My Observatio
 
 ## Installation and verification
 
-1. Download the [Windows installer v1.6.0](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/Seestar_AstroLab_Setup_v1.6.0.exe) and check its [SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.0/SHA256SUMS.txt). Other versions are available under [all releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases).
+1. Download the [Windows installer v1.6.1](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/Seestar_AstroLab_Setup_v1.6.1.exe) and check its [SHA-256](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/download/v1.6.1/SHA256SUMS.txt). Other versions are available under [all releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases).
 2. In PowerShell, opened in your downloads folder, run the following command. Substitute the actual installer filename if you selected a different version:
 
    ```powershell
-   Get-FileHash .\Seestar_AstroLab_Setup_v1.6.0.exe -Algorithm SHA256
+   Get-FileHash .\Seestar_AstroLab_Setup_v1.6.1.exe -Algorithm SHA256
    ```
 
    Compare the entire hash with the value in the release. If it differs, do not run the file.
 3. Run the verified installer from the official repository. Windows SmartScreen may warn about reputation or signing: the installer is not commercially code-signed. A matching checksum establishes file integrity, not safety or publisher identity. Do not disable Windows protection; proceed only if you trust the source and file.
-4. Choose the language and complete setup. In 1.6.0, Home displays observing conditions at launch.
+4. Choose the language and complete setup. In 1.6.1, Home displays observing conditions at launch.
 5. **Upgrade:** close AstroLab, copy the profile folder `%APPDATA%\Seestar_AstroLab` (default path) to a separate backup folder outside the installation directory, and back up exported reports and original frames separately. Install over the existing installation. The profile and local history are stored outside the program directory.
 
 **Rollback:** close AstroLab, back up the current profile, uninstall through Windows Settings → Apps, then install the previous version from [Releases](https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases). Restore the backup made for that version if needed. Never overwrite your only data copy.
@@ -200,6 +200,8 @@ A GitHub star, feedback, a bug report or telling other observers about AstroLab 
 ## What changed in v1.6.1
 
 - At the Target step, PRO: FITS Photometry is listed first; the CSV photometry mode is listed second. Report export remains the fifth step.
+- Actual file/byte progress for Wi-Fi imports and attempted/total FITS frames.
+- Folder selection shows the Windows waiting state, prevents overlapping operations and ignores stale selections.
 
 ### v1.6.0
 
