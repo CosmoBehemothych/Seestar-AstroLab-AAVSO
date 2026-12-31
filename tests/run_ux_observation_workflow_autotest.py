@@ -64,6 +64,19 @@ def main():
         p.wait_for_function("!!window.AstroLabUXSession && !!window.AstroLabUXShell")
         def click(id):
             p.locator("#"+id).click()
+        def click_fits_allow_replacement():
+            # Some target changes invalidate the old CSV before the next pick;
+            # only handle the optional confirmation emitted by this exact click.
+            # A dormant once('dialog') must never approve a subsequent action.
+            seen=[]
+            def reply(d):
+                seen.append(d.message)
+                if 'Выбрать новую папку FITS?' in d.message:d.accept()
+                else:d.dismiss()
+            p.on("dialog",reply)
+            try:click("btnProSelectFitsFolder")
+            finally:p.remove_listener("dialog",reply)
+            assert all('Выбрать новую папку FITS?' in m for m in seen),seen
         def vis(id):
             return p.locator("#"+id).is_visible() and p.locator("#"+id).evaluate("(e)=>!e.closest('[inert]')&&getComputedStyle(e).visibility!=='hidden'")
         def stage(n):
@@ -127,11 +140,15 @@ def main():
         assert p.locator("#starid").input_value()=="W UMa"
         assert p.locator("#btnConvert").is_disabled()==gate
         check("actual synthetic CSV source→quality→curves→export (no save or WebObs), original gate/state retained")
-        # Loaded CSV: first cancel direct folder choice, then cancel mode transfer, then accept without replacing data.
+        # Loaded CSV: only matching source buttons; return to target, change
+        # mode explicitly, dismiss replacement, then test sidebar transfer.
         stage(1);before=p.evaluate("window.getAstroLabScientificDatasetState()")
-        p.once("dialog",lambda d:d.dismiss());click("uxSessionChooseFitsFolder")
+        assert not vis("btnProSelectFitsFolder") and p.locator("#uxSessionChooseFitsFolder").count()==0
+        stage(0);click("btnModeProFits");stage(1)
+        assert vis("btnProSelectFitsFolder") and not vis("btnSelectPerFrameFolder")
+        p.once("dialog",lambda d:d.dismiss());click("btnProSelectFitsFolder")
         assert p.evaluate("window.getAstroLabScientificDatasetState()")==before
-        stage(0)
+        stage(0);click("btnModeExportAavso")
         before=p.evaluate("window.getAstroLabScientificDatasetState()")
         p.once("dialog",lambda d:d.dismiss());click("uxNav-fits")
         assert p.evaluate("window.AstroLabUXShell.currentRoute")== "session"
@@ -174,7 +191,7 @@ def main():
             p.evaluate("result=>{window.__publicFitsResult=result}",public)
             p.locator("#chkProIgnoreCsv").check()
             p.locator("#chkProUseVspWcs").uncheck()
-            click("btnProSelectFitsFolder")
+            click_fits_allow_replacement()
             p.wait_for_function("window.AstroLabProFits?._getState?.()?.previewFrames?.length===5",timeout=30000)
             stage(2);assert vis("proFitsPlayerBox") and vis("btnProReanalyzeFits")
             assert p.locator("#proFitsCanvas").evaluate("(e)=>e.width>0&&e.height>0")
@@ -217,7 +234,7 @@ def main():
           const rows=frames.map(f=>['W UMa','Non-reference star','145.939','55.953','3','/',f.mag.toFixed(6),'0.02','100','100','20s','2026.11.15 23:50:00',f.jd_mid-.000115741,'','2026.11.15 23:50:20',f.jd_mid+.000115741,'','true','20','FITS_RELATIVE',f.jd_mid.toFixed(6),'TG','STD','NO','NO'].join(','));
           window.__publicFitsResult={ok:true,meta:{object:'W UMa'},frames_read:3,frames_measured:3,exportable_count:0,aavso_eligible:false,rejection_summary:{},frames,csv_text:header+'\\n'+rows.join('\\n')+'\\n',bin_minutes:0};
         }""")
-        stage(1);click("btnProSelectFitsFolder")
+        stage(1);click_fits_allow_replacement()
         p.wait_for_function("window.AstroLabProFits._getState().result?.frames_measured===3")
         stage(2);p.wait_for_function("!document.querySelector('#previewEmptyState').dataset.fitsNoMeasurementsCount")
         assert vis("previewTable") and not vis("previewEmptyTitle")

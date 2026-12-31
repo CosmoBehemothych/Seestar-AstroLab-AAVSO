@@ -91,13 +91,21 @@ def main():
   click("btnModeProFits");stage(1)
   # A genuinely pending native dialog is not a FITS analysis. Make its long-wait
   # hint observable quickly without changing production timeout or native mock.
-  page.evaluate("""()=>{qaProgress.reset('picker');const real=setTimeout;window.setTimeout=(fn,ms,...a)=>real(fn,ms===20000?350:ms,...a)}""")
+  # Park only the 20-second hint callback until the initial picker state has
+  # actually been observed. A fixed 350 ms shortcut races on loaded CI workers.
+  page.evaluate("""()=>{qaProgress.reset('picker');const real=setTimeout;let scheduled=null;
+    window.setTimeout=(fn,ms,...a)=>{if(ms!==20000||scheduled)return real(fn,ms,...a);
+      const handle=real(()=>{},60000);scheduled={fn,a,handle};return handle};
+    qaProgress.firePickerWait=()=>{if(!scheduled)throw Error('hint not scheduled');
+      clearTimeout(scheduled.handle);window.setTimeout=real;scheduled.fn(...scheduled.a);};
+  }""")
   click("btnProSelectFitsFolder");state("folder","picker")
   assert page.locator("#btnProSelectFitsFolder").is_disabled() and page.locator("#btnSelectPerFrameFolder").is_disabled()
   assert not row("fits").count() and page.evaluate("qaProgress.pickerCalls")==1
   # Disabled controls cannot open another modal, including a dispatched event.
   page.evaluate("document.getElementById('btnProSelectFitsFolder').dispatchEvent(new MouseEvent('click'))")
   assert page.evaluate("qaProgress.pickerCalls")==1
+  page.evaluate("qaProgress.firePickerWait()")
   state("folder","picker_wait")
   assert "Cancel or Esc" in row("folder").inner_text()
   assert page.locator("#btnProSelectFitsFolder").is_disabled()

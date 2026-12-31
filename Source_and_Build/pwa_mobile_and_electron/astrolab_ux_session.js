@@ -111,7 +111,7 @@
   if(pro){
     add(pro.querySelector(".pro-fits-hero-bar"),[1]);
     add(pro.querySelector(".pro-fits-controls-row"),[1,2,4]);
-    add($("btnProSelectFitsFolder"),[1]);add($("uxSeestarFitsPair"),[1]);add($("btnProReanalyzeFits"),[1,2]);
+    add($("btnProSelectFitsFolder"),[1]);add($("uxSeestarFitsPair"),[1]);add($("uxSessionFitsDesktopNotice"),[1]);add($("btnProReanalyzeFits"),[1,2]);
     add($("btnProSendToLabAndAavso"),[2,4]);add($("btnProDirectConvertAavso"),[4]);
     add(pro.querySelector(".pro-fits-toggles-row"),[1]);add(advanced,[1,2]);
     add($("proFitsProToolsDetails"),[1,2]);add($("proFitsStatusBanner"),[2,4]);add($("proFitsKpiStrip"),[2,4]);
@@ -229,7 +229,12 @@
     if(id==="btnClearAll"&&active())queueMicrotask(()=>selectStep(0,{focus:false}));
     if(id==="btnCritModalOpenInputs")queueMicrotask(()=>{if(active())selectStep(0,{focus:false});});
     if(id==="btnLabReminderPrepare")queueMicrotask(()=>{if(active())selectStep(4,{focus:false});});
-    if(id==="btnEmptyStateSelectCsv"||id==="btnEmptyStateLoadDemo")queueMicrotask(()=>{if(active())selectStep(1,{focus:false});});
+    // The existing empty-state action dispatches a real source-picker click.
+    // Finish this intended stage change before its native picker captures the
+    // selection context, including programmatic clicks without a microtask
+    // checkpoint between capture and the original target listener.
+    if(id==="btnEmptyStateSelectCsv"&&active())selectStep(1,{focus:false});
+    if(id==="btnEmptyStateLoadDemo")queueMicrotask(()=>{if(active())selectStep(1,{focus:false});});
     if(id==="btnPullStarToConverterModal"||id==="btnAcceptUniverseLuckTarget")queueMicrotask(()=>{if(active())selectStep(0,{focus:false});});
   },true);
   window.addEventListener("astrolab:routechange",e=>{refreshVisibility();refreshLabels();if(active())redraw();});

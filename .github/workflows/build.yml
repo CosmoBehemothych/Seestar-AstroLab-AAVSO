@@ -331,6 +331,12 @@ jobs:
           python tests/run_seasonal_ux_autotest.py --screenshots a9-qa-results/seasonal-ui || failed=1
           python tests/run_pro_two_labels_locale_autotest.py || failed=1
           python tests/run_v161_input_modes_autotest.py || failed=1
+          python tests/run_hotfix_picker_owner_autotest.py || failed=1
+          python tests/run_hotfix_picker_ui_autotest.py || failed=1
+          python tests/run_hotfix_native_chooser_matrix_independent.py || failed=1
+          python tests/run_hotfix_workflow_cornercases_independent.py || failed=1
+          python tests/run_hotfix_empty_state_shortcut_independent.py || failed=1
+          python tests/run_hotfix_other_dialogs_independent.py || failed=1
           exit "$failed"
       - name: Preserve application QA evidence
         if: always()

@@ -16,7 +16,7 @@ $profile=Join-Path $env:APPDATA 'Seestar_AstroLab'
 $target=Join-Path $env:RUNNER_TEMP 'AstroLabVisualSmokeInstalled'
 if ((Test-Path $profile) -or (Test-Path $target) -or (Test-Path $outputFull)) {throw 'Existing profile/install/output: refusing to overwrite.'}
 New-Item $outputFull -ItemType Directory | Out-Null
-$manifest=[ordered]@{status='BLOCKED';reason='not run';installerSha256=(Get-FileHash $installerPath -Algorithm SHA256).Hash.ToLowerInvariant();exeSha256='';windowTitle='';captures=@();routes=@();localeRestart='NOT RUN';requestedResolutions=@('1920x1080','1366x768');source='actual installed EXE/Windows WebView2';network='isolated local proxy';}
+$manifest=[ordered]@{status='BLOCKED';reason='not run';installerSha256=(Get-FileHash $installerPath -Algorithm SHA256).Hash.ToLowerInvariant();exeSha256='';windowTitle='';captures=@();routes=@();localeRestart='NOT RUN';hotfixJourney=[ordered]@{status='NOT RUN';reason='Native source journey not attempted';steps=@();pickers=@();blankExport='NOT VERIFIED';observerCodePreserved='NOT VERIFIED'};requestedResolutions=@('1920x1080','1366x768');source='actual installed EXE/Windows WebView2';network='isolated local proxy';}
 $appProcess=$null;$windowProcess=$null;$installed=$false;$profileCreated=$false
 $priorEnv=@{};foreach($n in @('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','NO_PROXY','WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS','ASTROLAB_ENABLE_LOOPBACK_RPC','ASTROLAB_STORAGE_DIR','ASTROLAB_LOG_DIR')){$priorEnv[$n]=[Environment]::GetEnvironmentVariable($n,'Process')}
 function Save-Evidence {
@@ -55,6 +55,181 @@ function Invoke-VerifiedControl($node,[IntPtr]$hWnd) {
  [AstroLabVisualInterop]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
  return $true
 }
+# Hotfix acceptance uses the same installed EXE and real Windows picker. No
+# debug bridge, test hooks or fixture edit in the application. UIA absence is
+# BLOCKED, never PASS. Only an observed behavior can become FAIL.
+function Find-HotfixControl([IntPtr]$hWnd,[string]$id,[string]$pattern,[bool]$allowDisabled=$false) {
+ $root=[System.Windows.Automation.AutomationElement]::FromHandle($hWnd)
+ if($null -eq $root){return $null}
+ $fallback=$null
+ $nodes=$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
+ for($i=0;$i -lt $nodes.Count;$i++){
+  $node=$nodes.Item($i);$c=$node.Current
+  if($c.IsOffscreen -or (-not $allowDisabled -and -not $c.IsEnabled)){continue}
+  if($id -and $c.AutomationId -eq $id){return $node}
+  if($pattern -and $c.Name -match $pattern -and $null -eq $fallback){
+   $type=$c.ControlType
+   if($type -eq [System.Windows.Automation.ControlType]::Button -or $type -eq [System.Windows.Automation.ControlType]::TabItem -or $type -eq [System.Windows.Automation.ControlType]::Header -or $type -eq [System.Windows.Automation.ControlType]::Text){$fallback=$node}
+  }
+ }
+ return $fallback
+}
+function Wait-HotfixControl([IntPtr]$hWnd,[string]$id,[string]$pattern,[bool]$allowDisabled=$false,[int]$seconds=10) {
+ $deadline=(Get-Date).AddSeconds($seconds)
+ do {try{$node=Find-HotfixControl $hWnd $id $pattern $allowDisabled;if($null -ne $node){return $node}}catch{};Start-Sleep -Milliseconds 250}while((Get-Date) -lt $deadline)
+ return $null
+}
+function Invoke-HotfixControl($node,[IntPtr]$hWnd) {
+ if($null -eq $node -or -not $node.Current.IsEnabled -or $node.Current.IsOffscreen){return $false}
+ # The old smoke uses actual mouse clicks; for picker testing also verify that
+ # the foreground and hit-test belong to the intended window, not the runner UI.
+ [AstroLabVisualInterop]::SetForegroundWindow($hWnd)|Out-Null
+ Start-Sleep -Milliseconds 150
+ if([AstroLabVisualInterop]::GetForegroundWindow() -ne $hWnd){return $false}
+ $rect=$node.Current.BoundingRectangle
+ if($rect.Width -le 0 -or $rect.Height -le 0){return $false}
+ $point=[AstroLabVisualInterop+POINT]::new();$point.X=[int]($rect.X+$rect.Width/2);$point.Y=[int]($rect.Y+$rect.Height/2)
+ if([AstroLabVisualInterop]::GetAncestor([AstroLabVisualInterop]::WindowFromPoint($point),2) -ne $hWnd){return $false}
+ return (Invoke-VerifiedControl $node $hWnd)
+}
+function Wait-HotfixDialog([IntPtr]$owner,[int]$seconds=15) {
+ $deadline=(Get-Date).AddSeconds($seconds)
+ do {
+  $dialogs=@([AstroLabVisualInterop]::OwnedCommonDialogs($owner))
+  if($dialogs.Count -eq 1){return [IntPtr]$dialogs[0]}
+  if($dialogs.Count -gt 1){return [IntPtr](-1)}
+  Start-Sleep -Milliseconds 200
+ }while((Get-Date) -lt $deadline)
+ return [IntPtr]::Zero
+}
+function Fail-Hotfix([string]$why) {
+ $manifest.hotfixJourney.status='FAIL';$manifest.hotfixJourney.reason=$why
+ $manifest.status='FAIL';$manifest.reason=$why;throw $why
+}
+function Block-Hotfix([string]$why) {
+ $manifest.hotfixJourney.status='BLOCKED';$manifest.hotfixJourney.reason=$why
+}
+function Check-HotfixWindow([IntPtr]$hWnd) {
+ if(-not [AstroLabVisualInterop]::IsWindow($hWnd)){Fail-Hotfix 'Installed app window disappeared during source selection.'}
+ if([AstroLabVisualInterop]::IsHungAppWindow($hWnd)){Fail-Hotfix 'Installed app window became unresponsive after source selection.'}
+}
+function Check-HotfixStep([IntPtr]$hWnd,[int]$step) {
+ $tabLabels=@('Цель','Исходные файлы','Проверка качества','Кривые блеска','Экспорт')
+ $headLabels=@('Выберите цель','Выберите исходные файлы','Проверьте качество данных','Изучите кривые блеска','Проверьте и подготовьте экспорт')
+ $idx=$step-1
+ $node=Wait-HotfixControl $hWnd "uxStep-$idx" ("^\s*$step\s*"+[regex]::Escape($tabLabels[$idx])+"\s*$") $false 8
+ if(-not (Invoke-HotfixControl $node $hWnd)){Block-Hotfix "Cannot verify actual Step $step mouse click through WebView2 UIA.";return $false}
+ # The heading's ID does not change between steps; require its actual name,
+ # not merely existence of that ID. A wrong positive heading is evidence.
+ $deadline=(Get-Date).AddSeconds(8);$seen='';$matched=$false
+ do {
+  try {$n=Find-HotfixControl $hWnd 'uxSessionStageHeading' ('^'+[regex]::Escape($headLabels[$idx])+'$') $true;if($n){$seen=$n.Current.Name;if($seen -eq $headLabels[$idx]){$matched=$true;break}}}catch{}
+  Start-Sleep -Milliseconds 200
+ }while((Get-Date) -lt $deadline)
+ Check-HotfixWindow $hWnd
+ if(-not $matched){
+  if($seen -in $headLabels){Fail-Hotfix "Actual Step $step click left wrong stage '$seen'."}
+  Block-Hotfix "Actual Step $step heading unavailable through UIA.";return $false
+ }
+ $manifest.hotfixJourney.steps+=@{step=$step;heading=$seen}
+ if($step -eq 5){
+  # Blank session: prove export remains blocked if control is visible via UIA.
+  # Never invoke export. An inaccessible control is explicitly NOT VERIFIED.
+  $export=Wait-HotfixControl $hWnd 'btnConvert' 'Сконвертировать данные для загрузки на AAVSO' $true 2
+  $fitsExport=Find-HotfixControl $hWnd 'btnProDirectConvertAavso' '' $true
+  if(($export -and $export.Current.IsEnabled) -or ($fitsExport -and $fitsExport.Current.IsEnabled)){Fail-Hotfix 'Scientific export control was enabled in an untouched blank session.'}
+  $manifest.hotfixJourney.blankExport=if($export -or $fitsExport){'VISIBLE_DISABLED'}else{'NOT_VERIFIED_CONTROL_NOT_EXPOSED'}
+ }
+ return $true
+}
+function Close-HotfixDialog([IntPtr]$dialog,[string]$method) {
+ if(-not [AstroLabVisualInterop]::IsWindow($dialog)){return $false}
+ [AstroLabVisualInterop]::SetForegroundWindow($dialog)|Out-Null
+ Start-Sleep -Milliseconds 150
+ if([AstroLabVisualInterop]::GetForegroundWindow() -ne $dialog){return $false}
+ switch($method){
+  'Cancel' {
+   # Prefer the visible, enabled native IDCANCEL control; fallback to native
+   # UIA Cancel name. Only an actual mouse click counts.
+   $hCancel=[AstroLabVisualInterop]::GetDlgItem($dialog,2)
+   $cancel=$null
+   if($hCancel -ne [IntPtr]::Zero){try{$cancel=[System.Windows.Automation.AutomationElement]::FromHandle($hCancel)}catch{}}
+   if(-not $cancel){$cancel=Wait-HotfixControl $dialog '2' '^Cancel$|^Отмена$' $false 3}
+   return (Invoke-HotfixControl $cancel $dialog)
+  }
+  'Esc' {
+   # Foreground was confirmed above; issue real press and release of Escape.
+   [AstroLabVisualInterop]::keybd_event(0x1B,0,0,[UIntPtr]::Zero)
+   [AstroLabVisualInterop]::keybd_event(0x1B,0,2,[UIntPtr]::Zero)
+   return $true
+  }
+  'X' {
+   # Use the actual title-bar close button exposed by Windows UIA. Do not
+   # substitute WM_CLOSE or Escape, which would not exercise the requested X.
+   $close=Wait-HotfixControl $dialog 'Close' '^Close$|^Закрыть$' $false 3
+   return (Invoke-HotfixControl $close $dialog)
+  }
+ }
+ return $false
+}
+function Test-HotfixJourney([IntPtr]$hWnd) {
+ $manifest.hotfixJourney.status='BLOCKED';$manifest.hotfixJourney.reason='Not all native routes were observed.'
+ # Exercise exact requested arbitrary order before selecting a mode or file.
+ foreach($step in @(3,5,1,4,2)){if(-not (Check-HotfixStep $hWnd $step)){return}}
+ foreach($source in @('FITS','CSV')){
+  if(-not (Check-HotfixStep $hWnd 1)){return}
+  $modeId=if($source -eq 'FITS'){'btnModeProFits'}else{'btnModeExportAavso'}
+  $modePattern=if($source -eq 'FITS'){'PRO\s*:\s*FITS-фотометрия'}else{'CSV-фотометрия'}
+  $mode=Wait-HotfixControl $hWnd $modeId $modePattern $false 8
+  if(-not (Invoke-HotfixControl $mode $hWnd)){Block-Hotfix "Cannot verify actual $source mode mouse click.";return}
+  if(-not (Check-HotfixStep $hWnd 2)){return}
+  $pickerId=if($source -eq 'FITS'){'btnProSelectFitsFolder'}else{'btnSelectPerFrameFolder'}
+  $pickerPattern=if($source -eq 'FITS'){'Выбрать папку с FITS'}else{'Папка покадровых CSV'}
+  $oppositeId=if($source -eq 'FITS'){'btnSelectPerFrameFolder'}else{'btnProSelectFitsFolder'}
+  $oppositePattern=if($source -eq 'FITS'){'Папка покадровых CSV'}else{'Выбрать папку с FITS'}
+  $picker=Wait-HotfixControl $hWnd $pickerId $pickerPattern $false 10
+  if($null -eq $picker){Block-Hotfix "The expected $source Step 2 picker is not accessible through UIA.";return}
+  if((Find-HotfixControl $hWnd $oppositeId $oppositePattern $true) -or (Find-HotfixControl $hWnd 'uxSessionChooseFitsFolder' 'Выбрать папку FITS' $true)){
+   Fail-Hotfix "An incompatible or duplicate source chooser was visible in actual $source Step 2."
+  }
+  # Last Cancel is a fresh modal opening after X, not just checking button state.
+  $attempt=0
+  foreach($method in @('Cancel','Esc','X','Cancel')){
+   $attempt++
+   $picker=Wait-HotfixControl $hWnd $pickerId $pickerPattern $false 10
+   if(-not (Invoke-HotfixControl $picker $hWnd)){Block-Hotfix "Cannot verify $source picker click $attempt.";return}
+   $dialog=Wait-HotfixDialog $hWnd 15
+   Check-HotfixWindow $hWnd
+   if($dialog -eq [IntPtr](-1)){Fail-Hotfix "Multiple simultaneously visible owned Windows common dialogs for $source."}
+   if($dialog -eq [IntPtr]::Zero){Block-Hotfix "No uniquely owned native Windows common dialog was observed for $source click $attempt.";return}
+   $row=[ordered]@{source=$source;attempt=$attempt;dismissal=$method;ownedNativeDialog=$true;closed=$false;pickerEnabledAfter=$false;reopened=($attempt -gt 1);status='NOT_VERIFIED'}
+   $manifest.hotfixJourney.pickers+=$row
+   if(-not (Close-HotfixDialog $dialog $method)){
+    # Clean up only the already verified owned dialog, never send keys to an
+    # unrelated foreground window. Cleanup does not count as a tested method.
+    Close-HotfixDialog $dialog 'Esc'|Out-Null
+    Block-Hotfix "Actual $method dismissal could not be verified for $source.";return
+   }
+   $deadline=(Get-Date).AddSeconds(15)
+   do {if(-not [AstroLabVisualInterop]::IsWindowVisible($dialog)){break};Start-Sleep -Milliseconds 200}while((Get-Date) -lt $deadline)
+   if([AstroLabVisualInterop]::IsWindowVisible($dialog)){Fail-Hotfix "Owned $source native dialog remained visible after actual $method dismissal."}
+   $row.closed=$true
+   $deadline=(Get-Date).AddSeconds(15)
+   do {if([AstroLabVisualInterop]::IsWindowEnabled($hWnd)){break};Start-Sleep -Milliseconds 200}while((Get-Date) -lt $deadline)
+   Check-HotfixWindow $hWnd
+   if(-not [AstroLabVisualInterop]::IsWindowEnabled($hWnd)){Fail-Hotfix "Main app remained disabled after owned $source dialog closed."}
+   $again=Wait-HotfixControl $hWnd $pickerId $pickerPattern $false 12
+   if($null -eq $again){
+    $disabled=Find-HotfixControl $hWnd $pickerId $pickerPattern $true
+    if($disabled -and -not $disabled.Current.IsEnabled){Fail-Hotfix "Visible $source picker stayed disabled after $method and native dialog closed."}
+    Block-Hotfix "$source picker not exposed through UIA after $method; re-enabled state unverified.";return
+   }
+   $row.pickerEnabledAfter=$true;$row.status='PASS'
+  }
+ }
+ $manifest.hotfixJourney.status='PASS';$manifest.hotfixJourney.reason='Observed five arbitrary stage transitions and eight owned real Windows folder-dialog openings/dismissals; picker visibly re-enabled after each, no incompatible visible source picker.'
+}
+
 function Capture-Window([IntPtr]$hWnd,[string]$file,[int]$requestW,[int]$requestH) {
  $screen=[System.Windows.Forms.Screen]::FromHandle($hWnd).Bounds
  $w=[Math]::Min($requestW,$screen.Width);$h=[Math]::Min($requestH,$screen.Height)
@@ -89,6 +264,8 @@ try {
  Add-Type @'
 using System;
 using System.Runtime.InteropServices;
+using System.Collections.Generic;
+using System.Text;
 public static class AstroLabVisualInterop {
  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left,Top,Right,Bottom; }
  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
@@ -97,6 +274,34 @@ public static class AstroLabVisualInterop {
  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int cx,int cy,uint flags);
  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
  [DllImport("user32.dll")] public static extern void mouse_event(uint flags,uint dx,uint dy,uint data,UIntPtr info);
+ [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X,Y; }
+ [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+ [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT p);
+ [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h,uint flags);
+ [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
+ [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+ [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr h);
+ [DllImport("user32.dll")] public static extern bool IsHungAppWindow(IntPtr h);
+ [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
+ [DllImport("user32.dll")] public static extern void keybd_event(byte key,byte scan,uint flags,UIntPtr extra);
+ [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr h,uint cmd);
+ [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h,out uint id);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr h,StringBuilder name,int max);
+ private delegate bool EnumProc(IntPtr h,IntPtr data);
+ [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc fn,IntPtr data);
+ public static IntPtr[] OwnedCommonDialogs(IntPtr owner) {
+  var result = new List<IntPtr>(); uint expectedPid; GetWindowThreadProcessId(owner,out expectedPid);
+  EnumWindows(delegate(IntPtr h,IntPtr ignore) {
+   if(h==owner || !IsWindowVisible(h)) return true;
+   uint pid; GetWindowThreadProcessId(h,out pid); if(pid!=expectedPid || pid==0) return true;
+   var cls = new StringBuilder(128); GetClassName(h,cls,cls.Capacity); if(cls.ToString()!="#32770") return true;
+   IntPtr p=GetWindow(h,4); for(int i=0; i<16 && p!=IntPtr.Zero; i++,p=GetWindow(p,4)) {
+    if(p==owner) { result.Add(h); break; }
+   } return true;
+  },IntPtr.Zero);
+  return result.ToArray();
+ }
+
 }
 '@
  if(-not [Environment]::UserInteractive){$manifest.reason='Runner session is not interactive; Windows visual verification blocked.';Save-Evidence;return}
@@ -113,6 +318,7 @@ public static class AstroLabVisualInterop {
  }while((Get-Date) -lt $deadline)
  if(-not $windowProcess){if($appProcess.HasExited -and $appProcess.ExitCode -ne 0){$manifest.status='FAIL';$manifest.reason="Installed binary exited with $($appProcess.ExitCode) before opening";throw $manifest.reason};$manifest.reason='No installed EXE window accessible from runner desktop; screenshot and interaction not verified.';Save-Evidence;return}
  $hWnd=[IntPtr]$windowProcess.MainWindowHandle;$manifest.windowTitle=$windowProcess.MainWindowTitle
+ if($manifest.windowTitle -notmatch '\(v1\.6\.2\)$'){$manifest.status='FAIL';$manifest.reason='Installed application title does not report v1.6.2';throw $manifest.reason}
  [AstroLabVisualInterop]::SetForegroundWindow($hWnd)|Out-Null
  $start=Wait-UIAControl $hWnd 'btnCloseSplash' 'Начать научную работу|Start scientific work' $true 15
  if($start -and -not(Invoke-VerifiedControl $start $hWnd)){$manifest.reason='Welcome window accessible but actual Start cannot be verified.';Save-Evidence;return}
@@ -134,6 +340,13 @@ public static class AstroLabVisualInterop {
    $manifest.captures+=Capture-Window $hWnd ("$($page[0])-$($size[0])x$($size[1]).png") $size[0] $size[1]
   }
  }
+ # Native hotfix paths run in the real installed app, before restart. A runner/UIA
+ # limitation remains separately reported; do not suppress a functional failure.
+ Test-HotfixJourney $hWnd
+ Write-Host ('WINDOWS_HOTFIX_JOURNEY_STATUS '+$manifest.hotfixJourney.status+': '+$manifest.hotfixJourney.reason)
+ # If UIA was blocked while a native dialog remained open, dismiss only confirmed
+ # owned dialogs before attempting the original restart coverage.
+ foreach($dlg in [AstroLabVisualInterop]::OwnedCommonDialogs($hWnd)){Close-HotfixDialog $dlg 'Esc'|Out-Null}
  # Second native launch without changing or reseeding the persisted profile.
  $windowProcess.CloseMainWindow()|Out-Null
  if(-not $windowProcess.WaitForExit(10000)){$manifest.reason='Actual window could not close normally for restart verification';$manifest.localeRestart='BLOCKED';Save-Evidence;return}
@@ -142,6 +355,8 @@ public static class AstroLabVisualInterop {
  if(-not(Test-Path $profileFile -PathType Leaf)){$manifest.status='FAIL';$manifest.reason='Native profile missing after normal exit';throw $manifest.reason}
  $localeStore=Get-Content $profileFile -Raw|ConvertFrom-Json
  $manifest.persistedLocale=@{lang=$localeStore.lang;seestar_lang=$localeStore.seestar_lang;seestar_user_lang=$localeStore.seestar_user_lang}
+ if($localeStore.obscode -ne 'QA'){$manifest.hotfixJourney.observerCodePreserved='FAIL';Fail-Hotfix 'Seeded QA observer code was not preserved after dialog cancellation and navigation.'}
+ $manifest.hotfixJourney.observerCodePreserved='PASS'
  if($localeStore.seestar_user_lang -ne 'ru' -or $localeStore.seestar_lang -ne 'ru' -or $localeStore.lang -ne 'ru'){$manifest.status='FAIL';$manifest.localeRestart='FAIL';$manifest.reason='Russian language keys changed after actual exit';throw $manifest.reason}
  $launchTime=Get-Date;$windowProcess=$null
  $appProcess=Start-Process -FilePath $exe -WorkingDirectory $target -PassThru
@@ -160,8 +375,8 @@ public static class AstroLabVisualInterop {
  if(-not $heading){$manifest.localeRestart='BLOCKED';$manifest.status='PARTIAL';$manifest.reason='Actual restart heading inaccessible';Save-Evidence;return}
  if($heading.Current.Name -ne 'Главная'){$manifest.localeRestart='FAIL';$manifest.status='FAIL';$manifest.reason='Actual installed app lost Russian on second launch';throw $manifest.reason}
  $manifest.localeRestart='PASS';$manifest.captures+=Capture-Window $hWnd 'home-russian-after-restart-1366x768.png' 1366 768
- if(@($manifest.captures|Where-Object {$_.status -ne 'CAPTURED'}).Count -eq 0){$manifest.status='PASS';$manifest.reason='Actual installed EXE launched twice; Russian locale persisted. Home/session screenshots captured at both requested window sizes. Manual visual review still required.'}
- else{$manifest.status='PARTIAL';$manifest.reason='Actual installed EXE navigated; one or more requested screenshot resolutions or pixels unavailable.'}
+ if($manifest.hotfixJourney.status -eq 'PASS' -and @($manifest.captures|Where-Object {$_.status -ne 'CAPTURED'}).Count -eq 0){$manifest.status='PASS';$manifest.reason='Actual installed EXE launched twice; Russian locale persisted. Home/session screenshots captured at both requested window sizes. Manual visual review still required.'}
+ else{$manifest.status='PARTIAL';$manifest.reason='Actual installed EXE navigated; one or more requested visual or native hotfix checks were unavailable.'}
  Save-Evidence
 } catch {
  if($manifest.status -eq 'FAIL'){Save-Evidence;throw}

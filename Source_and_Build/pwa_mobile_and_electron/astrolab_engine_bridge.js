@@ -4363,7 +4363,7 @@ window.AstroLabDesktopUX = (() => {
     return "";
   }
   function explainScientificBlock(code){return window.AstroLabUX.text(code);}
-  window.refreshScientificExportGate=function(){const btn=document.getElementById("btnConvert");if(!btn)return;const reason=scientificSourceBlockReason(),guard=Boolean(window.AstroLabCalibrationGuard?.isLocked?.()),target=currentVerifiedTarget(),obs=String(document.getElementById("obscode")?.value||"").trim();const blocked=Boolean(reason||guard||!target||!obs||STATE.isConversionBlockedByMismatch||scientificExportBusy||document.body.classList.contains("astrolab-lab-only"));btn.disabled=blocked;btn.setAttribute("aria-disabled",String(blocked));btn.title=reason?explainScientificBlock(reason):!target?window.AstroLabUX.text("verifyTarget"):"" ;};
+  window.refreshScientificExportGate=function(){const btn=document.getElementById("btnConvert");if(!btn)return;const reason=scientificSourceBlockReason(),guard=Boolean(window.AstroLabCalibrationGuard?.isLocked?.()),target=currentVerifiedTarget(),obs=String(document.getElementById("obscode")?.value||"").trim();const blocked=Boolean(reason||guard||!target||!obs||STATE.isConversionBlockedByMismatch||scientificExportBusy||window.AstroLabFolderActivity?.active?.()||document.body.classList.contains("astrolab-lab-only"));btn.disabled=blocked;btn.setAttribute("aria-disabled",String(blocked));btn.title=reason?explainScientificBlock(reason):!target?window.AstroLabUX.text("verifyTarget"):"" ;};
   window.refreshAstroLabAfterJournalDelete = () => {
     const d=activePhotometryDataset;
     if(d?.journalDuplicate && d.lastBlock==="NO_ELIGIBLE_ROWS")delete d.lastBlock;
@@ -4419,26 +4419,36 @@ window.AstroLabDesktopUX = (() => {
   // A native folder chooser can wait while Windows opens or enumerates folders.
   // Never unlock a pending modal on a timer or pretend a second click started one.
   const folderActivity=(()=>{
-    let current=null,serial=0;
+    let current=null,auxiliary=null,serial=0;
     const log=(state,kind)=>{try{window.AstroLabDiagBridge?.log?.("INFO","SOURCE_PICKER",state,{kind});}catch(_){};};
-    const active=()=>Boolean(current);
+    const active=()=>Boolean(current||auxiliary);
+    const exportBusy=()=>window.isAstroLabScientificExportBusy?.()===true;
+    const controls=()=>["btnProSelectFitsFolder","btnSelectPerFrameFolder","uxSessionChooseFitsFolder","btnProPickDark","btnProPickFlat","btnChooseDiagLogDir"].map(id=>document.getElementById(id)).filter(Boolean);
+    const remember=()=>controls().map(n=>[n,n.disabled,n.getAttribute("aria-busy")]);
+    const lock=old=>{for(const [n] of old){n.disabled=true;n.setAttribute("aria-busy","true");}};
+    const restore=old=>{for(const [n,disabled,aria] of old){n.disabled=disabled;if(aria===null)n.removeAttribute("aria-busy");else n.setAttribute("aria-busy",aria);}};
+    const refresh=()=>{
+      // Optional presentation or export-gate refresh must never strand a lock.
+      try{window.AstroLabSeestarWifi?.refresh?.();}catch(_){}
+      try{window.refreshScientificExportGate?.();}catch(_){}
+    };
     function begin(kind,stage=kind==="csv"?"csvsource":"picker"){
-      if(current){log("frontend_busy",kind);return null;}
-      const token=++serial,controls=["btnProSelectFitsFolder","btnSelectPerFrameFolder"].map(id=>document.getElementById(id)).filter(Boolean);
-      const old=controls.map(n=>[n,n.disabled,n.getAttribute("aria-busy")]);
-      for(const n of controls){n.disabled=true;n.setAttribute("aria-busy","true");}
-      const row=operationProgress.begin("folder","",stage);
-      current={token,row,stage,old,timer:null};
-      if(stage==="picker"||stage==="csvsource"){
-        current.timer=setTimeout(()=>{
-          if(current?.token!==token||current.stage!==stage)return;
-          current.stage=stage==="picker"?"picker_wait":"csv_wait";
-          operationProgress.update("folder",row,{stage:current.stage});
-        },20000);
-      }
-      window.AstroLabSeestarWifi?.refresh?.();
-      log("frontend_started",kind);
-      return token;
+      if(active()||exportBusy()){log("frontend_busy",kind);return null;}
+      const token=++serial;
+      current={token,kind,row:null,stage,old:remember(),timer:null};
+      try{
+        lock(current.old);
+        const row=operationProgress.begin("folder","",stage);current.row=row;
+        if(stage==="picker"||stage==="csvsource"){
+          current.timer=setTimeout(()=>{
+            if(current?.token!==token||current.stage!==stage)return;
+            current.stage=stage==="picker"?"picker_wait":"csv_wait";
+            operationProgress.update("folder",row,{stage:current.stage});
+          },20000);
+        }
+        refresh();log("frontend_started",kind);
+        return token;
+      }catch(_){end(token);log("frontend_failed",kind);return null;}
     }
     function working(token){
       if(current?.token!==token)return;
@@ -4447,13 +4457,29 @@ window.AstroLabDesktopUX = (() => {
     }
     function end(token){
       if(current?.token!==token)return;
-      const done=current;current=null;clearTimeout(done.timer);
-      for(const [n,disabled,aria] of done.old){n.disabled=disabled;if(aria===null)n.removeAttribute("aria-busy");else n.setAttribute("aria-busy",aria);}
-      operationProgress.clear("folder");
-      window.AstroLabSeestarWifi?.refresh?.();
+      const done=current;current=null;
+      try{clearTimeout(done.timer);restore(done.old);}
+      finally{operationProgress.clear("folder");refresh();log("frontend_finished",done.kind);}
     }
+    // Calibration and diagnostic directory are native pickers as well; they
+    // share the busy gate but have no scientific-source progress row.
+    function beginAuxiliary(kind){
+      if(active()||exportBusy()){log("frontend_busy",kind);return null;}
+      const token=++serial;
+      auxiliary={token,kind,old:remember()};
+      try{lock(auxiliary.old);refresh();log("frontend_started",kind);return token;}
+      catch(_){endAuxiliary(token);log("frontend_failed",kind);return null;}
+    }
+    function endAuxiliary(token){
+      if(auxiliary?.token!==token)return;
+      const done=auxiliary;auxiliary=null;
+      try{restore(done.old);}finally{refresh();log("frontend_finished",done.kind);}
+    }
+    // Navigation alone in the same observation is valid while a native
+    // source selection/read finishes. Do not silently drop it just because
+    // the user opened another wizard stage or a different display route.
     const context=()=>JSON.stringify([String(document.getElementById("starid")?.value||"").trim(),document.body.classList.contains("astrolab-pro-fits"),document.body.classList.contains("astrolab-lab-only")]);
-    return Object.freeze({begin,working,end,active,context});
+    return Object.freeze({begin,working,end,active,context,beginAuxiliary,endAuxiliary});
   })();
   window.AstroLabFolderActivity=folderActivity;
   document.getElementById("starid")?.addEventListener("input",()=>{
@@ -5816,7 +5842,7 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
 
     if (btnConvert) {
       const guardLocked = Boolean(window.AstroLabCalibrationGuard && typeof window.AstroLabCalibrationGuard.isLocked === "function" && window.AstroLabCalibrationGuard.isLocked());
-      const finalDisabled = Boolean(isCritical || guardLocked || scientificSourceBlockReason() || !currentVerifiedTarget() || scientificExportBusy);
+      const finalDisabled = Boolean(isCritical || guardLocked || scientificSourceBlockReason() || !currentVerifiedTarget() || scientificExportBusy || window.AstroLabFolderActivity?.active?.());
       btnConvert.disabled = finalDisabled;
       btnConvert.setAttribute("aria-disabled", finalDisabled ? "true" : "false");
       btnConvert.classList.toggle("btn-locked-critical", Boolean(isCritical));
@@ -7181,7 +7207,7 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
   }
 
   async function processFile() {
-    if(scientificExportBusy) return;
+    if(scientificExportBusy||window.AstroLabFolderActivity?.active?.()) return;
     dismissNextObservation();
     const ru=String(currentLang).startsWith("ru");
     const block=scientificSourceBlockReason(), target=currentVerifiedTarget();
@@ -7747,8 +7773,8 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
       const selectionGeneration = activePhotometryGeneration,selectionContext=folderActivity.context();
       try {
         const res = wifi ? await bridge.backend_choose_csv_folder(wifi.checkToken,wifi.requestId) : await bridge.backend_choose_csv_folder();
-        if (selectionGeneration !== activePhotometryGeneration||selectionContext!==folderActivity.context()) {status("SEESTAR_STALE");return;}
         if (res?.cancelled) {status(res.errorCode || "SEESTAR_PICK_CANCELLED");return;}
+        if (selectionGeneration !== activePhotometryGeneration||selectionContext!==folderActivity.context()) {status("SEESTAR_STALE");return;}
         const errKeys = {CSV_FOLDER_LIMIT:"csvFolderLimit", CSV_FOLDER_READ:"csvFolderRead", PICKER_UNAVAILABLE:"csvPickerUnavailable"};
         if (!res?.ok || !Array.isArray(res.files)) {
           if(wifi) status(res?.errorCode || "CSV_FOLDER_READ");
@@ -27218,8 +27244,11 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
   async function chooseExportDir() {
     const lang = (document.getElementById("langSelect")?.value || (typeof STATE !== "undefined" && STATE && STATE.lang) || "en");
     const tPack = DIAG_I18N[lang] || DIAG_I18N.en;
+    let token=null;
     try {
       if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.backend_choose_diagnostic_log_dir === "function") {
+        token=window.AstroLabFolderActivity.beginAuxiliary("diagnostic");
+        if(token===null){window.showIosNotification?.(tPack.btnChooseDiagLogDir,window.AstroLabSeestarWifi?.message?.("SEESTAR_BUSY")||window.AstroLabDesktopUX.text("diagFailed"),"","warn");return {ok:false,errorCode:"SEESTAR_BUSY"};}
         const res = await window.pywebview.api.backend_choose_diagnostic_log_dir();
         if (res && res.ok) {
           if (res.exportDir) _updateDiagExportDirLabel(res.exportDir);
@@ -27235,7 +27264,7 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
     } catch (e) {
       window.showIosNotification?.(tPack.btnExportDiagnosticLog,window.AstroLabDesktopUX.text("diagFailed"),"","warn");
       return { ok: false, error: String(e.message || e) };
-    }
+    }finally{if(token!==null)window.AstroLabFolderActivity.endAuxiliary(token);}
   }
 
   window.AstroLabDiagBridge = {
@@ -30803,6 +30832,9 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
 
       async function pickCalibration(kind) {
         if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.backend_choose_calibration_path === "function") {
+          const token=folderActivity.beginAuxiliary("calibration");
+          if(token===null){showIosNotification(window.AstroLabUX.text("fitsFailed"),window.AstroLabSeestarWifi?.message?.("SEESTAR_BUSY")||proUi(3),"","warn");return;}
+          try{
           const picked = await window.pywebview.api.backend_choose_calibration_path(kind, false);
           if (picked && picked.ok && picked.path) {
             markProResultStale();
@@ -30819,7 +30851,11 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
               if (lbl) lbl.textContent = "✓ " + picked.path.split(/[\\/]/).pop();
               if (clr) clr.style.display = "";
             }
+          } else if(!picked?.cancelled){
+            showIosNotification(window.AstroLabUX.text("fitsFailed"),window.AstroLabSeestarWifi?.message?.(picked?.errorCode)||proUi(3),"","warn");
           }
+          }catch(_){showIosNotification(window.AstroLabUX.text("fitsFailed"),window.AstroLabSeestarWifi?.message?.("PICKER_UNAVAILABLE")||proUi(3),"","warn");}
+          finally{folderActivity.endAuxiliary(token);}
         }
       }
 
@@ -30840,6 +30876,7 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
           fitsChooserBusy=true;
           try {
             const picked = wifi?await window.pywebview.api.backend_choose_fits_folder(wifi.checkToken):await window.pywebview.api.backend_choose_fits_folder();
+            if(picked?.cancelled){status("SEESTAR_PICK_CANCELLED");return;}
             if(choiceGeneration!==proAnalysisGeneration||sourceGeneration!==window.getAstroLabScientificDatasetState().generation||selectionContext!==folderActivity.context()){
               window.AstroLabDiagBridge?.log?.("INFO","SOURCE_PICKER","stale_selection",{kind:"fits"});
               status("SEESTAR_STALE");return;
@@ -30853,15 +30890,12 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
               folderActivity.working(sourceToken);
               const result=await analyzePath(picked.folder,wifi?.requestId,sourceToken);
               status(result?.ok?"SEESTAR_READ_COMPLETE":result?.errorCode||"SEESTAR_INTERRUPTED");
-            } else if (picked?.cancelled) {
-              status("SEESTAR_PICK_CANCELLED");
-            } else if(picked){
-              const code=picked.errorCode||"PICKER_UNAVAILABLE";
+            } else {
+              // A missing/malformed result is terminal too. Otherwise the Wi-Fi
+              // state machine remains permanently in its picker/polling phase.
+              const code=picked?.errorCode||"PICKER_UNAVAILABLE";
               if(wifi)status(code);
-              else if(picked.error||picked.errorCode){
-                const translated=picked.errorCode?window.AstroLabSeestarWifi?.message?.(picked.errorCode):null;
-                showIosNotification(window.AstroLabUX.text("fitsFailed"),translated||picked.error||picked.errorCode,"","warn");
-              }
+              else showIosNotification(window.AstroLabUX.text("fitsFailed"),(picked?.errorCode?window.AstroLabSeestarWifi?.message?.(picked.errorCode):null)||picked?.error||window.AstroLabSeestarWifi?.message?.(code)||proUi(3),"","warn");
             }
           } catch (err) {
             if(wifi)status("SEESTAR_INTERRUPTED");

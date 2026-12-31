@@ -536,7 +536,7 @@
     ['#starid','#btnFetchAll','#uxStep-0','#uxNav-session'],
     ['#btnSelectPerFrameFolder','#btnProSelectFitsFolder','#uxStep-1','#uxNav-session'],
     ['#uxLabExpand','#starImageBox','#uxNav-lab'],
-    ['#btnProSelectFitsFolder','#proCatalogStarsMini','#uxSessionChooseFitsFolder','#uxNav-fits'],
+    ['#btnProSelectFitsFolder','#proCatalogStarsMini','#uxNav-fits'],
     ['#btnObsTabConversions','#uxNav-observations','#btnOpenObsTracker']
   ];
   let tourIndex=-1,tourAnchor=null,tourOpener=null,tourFrame=0,autoTourSuppressed=false;

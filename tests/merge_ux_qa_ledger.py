@@ -160,7 +160,7 @@ GROUPS['run_ux_observation_workflow_autotest.py']=[
  ('real rail steps show only appropriate original panels; target, file, quality, curves, gate retained via navigation',
   ['uxStep-0','uxStep-1','uxStep-2','uxStep-3','uxStep-4','uxSessionNext','starid','obscode','btnModeExportAavso','btnSelectPerFrameFolder','uxNav-session','uxNav-radar']),
  ('FITS entry confirmation preserves source/generation and cancel keeps previous mode; opens original tools',
-  ['uxNav-fits','uxFitsSession','uxSessionChooseFitsFolder','btnModeProFits','btnModeLabOnly','uxSessionFitsParams:summary']),
+  ['uxNav-fits','uxFitsSession','btnProSelectFitsFolder','btnModeProFits','btnModeLabOnly','uxSessionFitsParams:summary']),
  ('eight actual localized headings; original controls survive navigation',['langSelect','uxNav-settings'])
 ]
 GROUPS['run_ux_secondary_pages_autotest.py']=[

@@ -389,17 +389,21 @@
     cs:"Výběr složky FITS je dostupný v desktopové aplikaci AstroLab.",
     ber:"Afran n ukaram FITS yella deg usnas AstroLab n uselkim."
   };
-  Object.entries(fitsEntryCopy).forEach(([lg,c])=>{packs[lg].chooseFits=c[0];packs[lg].fitsDesktopOnly=fitsDesktopCopy[lg];});
-  const sourceWrap=$("accFileSelect")?.querySelector(".file-select-unified-wrap");
-  const sourceFitsButton=sourceWrap?button(sourceWrap,"uxSessionChooseFitsFolder","chooseFits",chooseFitsFromSession,"primary"):null;
-  const sourceFitsNotice=sourceWrap?word(element("small","uxSessionFitsDesktopNotice","ux-muted",sourceWrap),"fitsDesktopOnly"):null;
-  if(sourceFitsNotice){sourceFitsNotice.hidden=true;sourceFitsNotice.setAttribute("role","status");sourceFitsNotice.setAttribute("aria-live","polite");}
-  if(sourceFitsButton){sourceFitsButton.classList.add("ux-source-fits-button");const csvRow=$("btnSelectPerFrameFolder")?.parentElement;if(csvRow?.parentElement===sourceWrap)csvRow.after(sourceFitsButton);if(sourceFitsNotice)sourceFitsButton.after(sourceFitsNotice);}
-  let sessionFitsPicking=false;
+  Object.entries(fitsDesktopCopy).forEach(([lg,c])=>{packs[lg].fitsDesktopOnly=c;});
+  // Step 2 follows the mode already chosen on Step 1. There is only one FITS
+  // source action: the engine's original picker (and its existing Wi-Fi peer).
+  // Keep the former shortcut's desktop-only explanation and loaded-source
+  // confirmation on that action; do not inject another button into CSV/Lab.
+  const primaryFitsButton=$("btnProSelectFitsFolder");
+  const sourceFitsNotice=primaryFitsButton?word(element("small","uxSessionFitsDesktopNotice","ux-muted"),"fitsDesktopOnly"):null;
+  if(sourceFitsNotice){
+    primaryFitsButton.parentElement.after(sourceFitsNotice);
+    sourceFitsNotice.hidden=true;sourceFitsNotice.setAttribute("role","status");sourceFitsNotice.setAttribute("aria-live","polite");
+  }
   function fitsEntryBusy(){
     return !!(window.isAstroLabScientificExportBusy?.()||window.AstroLabProFits?.isChoosing?.()||
       window.AstroLabOperationProgress?.snapshot?.().some(row=>row.active&&row.kind==="fits")||
-      $("btnSelectPerFrameFolder")?.disabled||sessionFitsPicking);
+      $("btnSelectPerFrameFolder")?.disabled);
   }
   function hasCurrentSource(){
     const d=window.getAstroLabScientificDatasetState?.(),fit=window.AstroLabProFits?._getState?.();
@@ -412,27 +416,28 @@
     if(fitsEntryBusy()){window.showIosNotification?.(text("fits"),c[3],"","warn");return false;}
     return !hasCurrentSource()||window.confirm(c[kind==="choose"?2:1]);
   }
-  async function chooseFitsFromSession(){
-    // The existing browser input has no raw-FITS reader. Preserve the current
-    // session and show an explicit status (even if global toasts are disabled).
+  primaryFitsButton?.addEventListener("click",event=>{
+    // The browser input has no raw-FITS reader. Preserve the session and show
+    // an explicit status instead of opening a non-functional browser dialog.
     if(typeof window.pywebview?.api?.backend_choose_fits_folder!=="function"){
       if(sourceFitsNotice)sourceFitsNotice.hidden=false;
+      event.stopImmediatePropagation();
       return;
     }
     if(sourceFitsNotice)sourceFitsNotice.hidden=true;
-    if(!askFitsEntry("choose")||typeof window.AstroLabProFits?.chooseAndAnalyze!=="function")return;
-    const mode=modeKey(),route=navState.route;
-    sessionFitsPicking=true;sourceFitsButton.disabled=true;
-    try{
-      await window.AstroLabProFits.chooseAndAnalyze(null,()=>{
-        if(navState.route!==route||modeKey()!==mode||window.isAstroLabScientificExportBusy?.())return false;
-        window.setAstrolabWorkflowMode?.("pro_fits");
-        if(modeKey()!=="modePro")return false;
-        navigate("fits",{origin:"selected-fits-source"});
-        return true;
-      });
-    }finally{sessionFitsPicking=false;sourceFitsButton.disabled=false;}
-  }
+    // The direct Step-1 mode selection does not replace existing CSV/Lab data.
+    // Preserve the formerly cross-mode shortcut's confirmation before the user
+    // replaces that source. The engine owns native selection/analysis and all
+    // busy, stale-selection, cancellation and scientific export gates.
+    const source=window.getAstroLabScientificDatasetState?.()?.source;
+    const hasNonFitsSource=source&&source!=="unknown"?source!=="fits_pro":
+      !!(window._STATE_CURVES?.currentSessionPoints?.some(p=>p?.source==="LAB_IMPORT")||
+         $("csvFile")?.files?.length||$("csvFolderInput")?.files?.length);
+    // Unknown after a failed/stale FITS operation is not a CSV source; do not
+    // introduce a new replacement prompt when merely retrying a FITS picker.
+    if(navState.route==="session"&&modeKey()==="modePro"&&
+       hasNonFitsSource&&!askFitsEntry("choose"))event.stopImmediatePropagation();
+  },true);
   const stepsBar=element("nav","uxSessionSteps","ux-session-steps",panels.session);
   stepsBar.setAttribute("aria-label",text("stepsTitle"));
   const steps=["stepTarget","stepSource","stepQuality","stepCurves","stepExport"];

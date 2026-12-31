@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 INDEX=Path(__file__).resolve().parents[1]/'Source_and_Build/pwa_mobile_and_electron/index.html'
 LANGS=('ru','en','es','de','fr','cs','zh','ber')
 ROUTES=('radar','radar','radar','radar','session','session','lab','session','observations')
-ANCHORS=('#v6ScopeSelectorBox,#headerScopeSelect','.v6-vis-checkboxes-row,#v6ChkVisCity','.v6-target-coords-bar,#v6RadarSearch','.exp-highlight-pill,#v6RadarSearch','#starid,#btnFetchAll,#uxStep-0','#btnSelectPerFrameFolder,#btnProSelectFitsFolder,#uxStep-1','#uxLabExpand,#starImageBox,#uxNav-lab','#btnProSelectFitsFolder,#proCatalogStarsMini,#uxSessionChooseFitsFolder,#uxNav-fits','#btnObsTabConversions,#uxNav-observations,#btnOpenObsTracker')
+ANCHORS=('#v6ScopeSelectorBox,#headerScopeSelect','.v6-vis-checkboxes-row,#v6ChkVisCity','.v6-target-coords-bar,#v6RadarSearch','.exp-highlight-pill,#v6RadarSearch','#starid,#btnFetchAll,#uxStep-0','#btnSelectPerFrameFolder,#btnProSelectFitsFolder,#uxStep-1','#uxLabExpand,#starImageBox,#uxNav-lab','#btnProSelectFitsFolder,#proCatalogStarsMini,#uxNav-fits','#btnObsTabConversions,#uxNav-observations,#btnOpenObsTracker')
 with sync_playwright() as pw:
     opts={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage']}
     if os.getenv('ASTROLAB_CHROMIUM_EXECUTABLE'):opts['executable_path']=os.environ['ASTROLAB_CHROMIUM_EXECUTABLE']

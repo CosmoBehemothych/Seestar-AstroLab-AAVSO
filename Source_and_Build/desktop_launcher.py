@@ -333,13 +333,89 @@ def _local_folder_start():
     return drive + "\\"
 
 
+# pywebview 5.4 invokes JS API methods on Python worker threads, but its
+# WinForms file-dialog implementation calls the Windows COM / ShowDialog APIs
+# directly. A dialog owned by the application window must execute on that
+# window's STA UI thread (including Cancel/X/Escape cleanup). Keep directory
+# validation on the worker so an inaccessible SMB path never blocks the UI
+# before the Windows dialog is displayed. All dialog types share one gate.
+_NATIVE_DIALOG_GATE = threading.Lock()
+
+
+def _create_native_dialog(win, dialog_type, **kwargs):
+    gui = getattr(win, "gui", None)
+    if sys.platform != "win32" or getattr(gui, "__name__", "") != "webview.platforms.winforms":
+        return win.create_file_dialog(dialog_type, **kwargs)
+    shown = getattr(getattr(win, "events", None), "shown", None)
+    if shown is None or not shown.wait(20):
+        raise RuntimeError("Native dialog owner not shown")
+    owner = getattr(win, "native", None)
+    if owner is None or owner.IsDisposed or not owner.IsHandleCreated:
+        raise RuntimeError("Native dialog owner unavailable")
+    # Mirror the pinned pywebview Window.create_file_dialog argument contract;
+    # call its WinForms implementation only after marshalling, not the public
+    # wrapper which would repeat filesystem checks on the UI. The user's
+    # explicit UNC root is already scoped by the Seestar availability token;
+    # let the cancellable Windows dialog resolve it rather than synchronously
+    # stat'ing a potentially disconnected network share before it opens.
+    from webview.util import parse_file_type
+    dialog_type = getattr(dialog_type, "value", dialog_type)
+    if dialog_type not in (10, 20, 30):
+        raise ValueError("Invalid native dialog type")
+    file_types = kwargs.get("file_types", ())
+    for spec in file_types:
+        parse_file_type(spec)
+    directory = kwargs.get("directory", "")
+    if directory and not _unc_path(directory) and not os.path.exists(directory):
+        directory = ""
+    args = (dialog_type, directory, kwargs.get("allow_multiple", False),
+            kwargs.get("save_filename", ""), file_types, win.uid)
+    if not owner.InvokeRequired:
+        return gui.create_file_dialog(*args)
+    from System import Action
+    result, errors = [], []
+    finished = threading.Event()
+
+    def show_on_owner_thread():
+        try:
+            if owner.IsDisposed or not owner.IsHandleCreated:
+                raise RuntimeError("Native dialog owner closed")
+            result.append(gui.create_file_dialog(*args))
+        except Exception as exc:
+            errors.append(exc)
+        finally:
+            finished.set()
+
+    # Queue the delegate, then wait using Python's Event (which releases the
+    # worker's GIL). Synchronous Invoke on a Python delegate can otherwise
+    # introduce a cross-thread GIL wait. The native modal pumps the owner's
+    # Windows message loop; do not time out and permit a second live modal.
+    owner.BeginInvoke(Action(show_on_owner_thread))
+    while not finished.wait(0.25):
+        if owner.IsDisposed:
+            raise RuntimeError("Native dialog owner closed")
+    if errors:
+        raise errors[0]
+    if not result:
+        raise RuntimeError("Native dialog result unavailable")
+    return result[0]
+
+
+def _selected_dialog_path(chosen):
+    # WinForms Save returns a string; Open and Folder return a tuple (or None).
+    # Keep cancellation distinct from a filename and never use string[0].
+    first = chosen if isinstance(chosen, str) else chosen[0] if chosen else None
+    raw = str(first) if first is not None else ""
+    return raw if raw.strip() else ""
+
+
 def _seestar_pick_directory(win, dialog_type, address):
     if not address:
         # pywebview 5.4 accepts a directory argument. Preserve manual navigation
         # to any valid folder, but do not start a local picker on a network share.
         if sys.platform == "win32":
-            return win.create_file_dialog(dialog_type, directory=_local_folder_start()), None
-        return win.create_file_dialog(dialog_type), None
+            return _create_native_dialog(win, dialog_type, directory=_local_folder_start()), None
+        return _create_native_dialog(win, dialog_type), None
     if sys.platform != "win32":
         return None, "SEESTAR_WINDOWS_ONLY"
     try:
@@ -349,10 +425,10 @@ def _seestar_pick_directory(win, dialog_type, address):
     # Windows owns its modal network picker. Do not separately probe the host
     # or open the share on the application/UI thread.
     try:
-        selected = win.create_file_dialog(dialog_type, directory=root)
-        if not selected or not str(selected[0]).strip():
+        selected = _create_native_dialog(win, dialog_type, directory=root)
+        if not _selected_dialog_path(selected):
             return None, None
-        if not _seestar_selected_sub(root, selected[0]):
+        if not _seestar_selected_sub(root, _selected_dialog_path(selected)):
             return None, "SEESTAR_FOLDER"
         return selected, None
     except Exception:
@@ -773,8 +849,11 @@ class AstroLabDiskBridge:
             import webview as _wv
             fd_enum = getattr(_wv, "FileDialog", None)
             dialog_type = getattr(fd_enum, "SAVE", None) if fd_enum is not None else getattr(_wv, "SAVE_DIALOG", 30)
-            chosen = win.create_file_dialog(dialog_type, save_filename=suggested, file_types=("CSV (*.csv)",))
-            if not chosen:
+            chosen, pick_error = self._pick_dialog_once("save", "local", lambda: (
+                _create_native_dialog(win, dialog_type, save_filename=suggested, file_types=("CSV (*.csv)",)), None))
+            if pick_error:
+                return {"ok": False, "errorCode": "SEESTAR_BUSY" if pick_error == "SEESTAR_BUSY" else "SAVE_FAILED"}
+            if not chosen or not _selected_dialog_path(chosen):
                 return {"ok": False, "cancelled": True}
             path = pathlib.Path(chosen if isinstance(chosen, str) else chosen[0])
             # Keep the exact path confirmed by the native dialog; appending an
@@ -993,9 +1072,12 @@ class AstroLabDiskBridge:
                 return {"ok": False, "error": "Window unavailable", "exportDir": AstroLabDiagnosticLogger.get_export_dir()}
             init_dir = AstroLabDiagnosticLogger.get_export_dir()
             dialog_type = getattr(_wv, "FOLDER_DIALOG", 20)
-            chosen = win.create_file_dialog(dialog_type, directory=init_dir)
-            if chosen and len(chosen) > 0 and str(chosen[0]).strip():
-                folder = str(chosen[0]).strip()
+            chosen, pick_error = self._pick_dialog_once("diagnostic", "local", lambda: (
+                _create_native_dialog(win, dialog_type, directory=init_dir), None))
+            if pick_error:
+                return {"ok": False, "errorCode": pick_error, "exportDir": init_dir}
+            if _selected_dialog_path(chosen):
+                folder = _selected_dialog_path(chosen).strip()
                 res = AstroLabDiagnosticLogger.set_export_dir(folder)
                 res["cancelled"] = False
                 return res
@@ -1055,12 +1137,18 @@ class AstroLabDiskBridge:
             fd_enum = getattr(_wv, "FileDialog", None)
             if pick_folder:
                 dialog_type = getattr(fd_enum, "FOLDER", None) if fd_enum is not None else getattr(_wv, "FOLDER_DIALOG", 20)
-                chosen = win.create_file_dialog(dialog_type)
+                file_types = ()
             else:
                 dialog_type = getattr(fd_enum, "OPEN", None) if fd_enum is not None else getattr(_wv, "OPEN_DIALOG", 10)
-                chosen = win.create_file_dialog(dialog_type, file_types=("FITS files (*.fit;*.fits)", "All files (*.*)"))
-            if chosen and len(chosen) > 0 and str(chosen[0]).strip():
-                return {"ok": True, "cancelled": False, "path": str(chosen[0]).strip(), "kind": kind}
+                file_types = ("FITS files (*.fit;*.fits)", "All files (*.*)")
+            if dialog_type is None:
+                dialog_type = getattr(_wv, "FOLDER_DIALOG", 20) if pick_folder else getattr(_wv, "OPEN_DIALOG", 10)
+            chosen, pick_error = self._pick_dialog_once("calibration", "local", lambda: (
+                _create_native_dialog(win, dialog_type, file_types=file_types), None))
+            if pick_error:
+                return {"ok": False, "cancelled": False, "errorCode": pick_error, "kind": kind}
+            if _selected_dialog_path(chosen):
+                return {"ok": True, "cancelled": False, "path": _selected_dialog_path(chosen).strip(), "kind": kind}
             return {"ok": False, "cancelled": True, "kind": kind}
         except Exception as e:
             return {"ok": False, "cancelled": False, "error": str(e), "kind": kind}
@@ -1168,13 +1256,16 @@ class AstroLabDiskBridge:
             return {"active": True, **row} if row is not None else {"active": False}
 
     def _pick_folder_once(self, win, dialog_type, address, kind):
-        """One native modal at a time; log lifecycle only, never paths or credentials.
+        return self._pick_dialog_once(kind, "wifi" if address else "local",
+                                      lambda: _seestar_pick_directory(win, dialog_type, address))
 
-        The OS owns the modal. Never release the guard on a timer: doing so
-        could open a second dialog while the original is still blocked.
+    def _pick_dialog_once(self, kind, origin, choose):
+        """One process-wide native modal; log lifecycle only, never paths.
+
+        A completed modal (success, cancel, close, exception) releases the gate.
+        A timer only reports a wait: never release an open Windows modal.
         """
         import time
-        origin = "wifi" if address else "local"
         def log(level, state, elapsed=None):
             if AstroLabDiagnosticLogger:
                 try:
@@ -1184,18 +1275,15 @@ class AstroLabDiskBridge:
                     AstroLabDiagnosticLogger.log_event(level, "SOURCE_PICKER", state, details)
                 except Exception:
                     pass
-        with self._seestar_lock:
-            busy = getattr(self, "_folder_picker_active", False)
-            if not busy:
-                self._folder_picker_active = True
-        if busy:
-            log("WARNING", "busy")
-            return None, "SEESTAR_BUSY"
         started = time.monotonic()
         done = threading.Event()
         timer = None
         outcome = "error"
+        if not _NATIVE_DIALOG_GATE.acquire(blocking=False):
+            log("WARNING", "busy")
+            return None, "SEESTAR_BUSY"
         try:
+            self._folder_picker_active = True
             log("INFO", "opened_request")
             def pending():
                 if not done.is_set():
@@ -1203,18 +1291,20 @@ class AstroLabDiskBridge:
             timer = threading.Timer(20, pending)
             timer.daemon = True
             timer.start()
-            selected, error = _seestar_pick_directory(win, dialog_type, address)
-            outcome = "error" if error else "selected" if selected and str(selected[0]).strip() else "cancelled"
+            selected, error = choose()
+            outcome = "error" if error else "selected" if _selected_dialog_path(selected) else "cancelled"
             return selected, error
         except Exception:
-            return None, "SEESTAR_UNAVAILABLE" if address else "PICKER_UNAVAILABLE"
+            return None, "SEESTAR_UNAVAILABLE" if origin == "wifi" else "PICKER_UNAVAILABLE"
         finally:
-            done.set()
-            if timer is not None:
-                timer.cancel()
-            with self._seestar_lock:
+            try:
+                done.set()
+                if timer is not None:
+                    timer.cancel()
+                log("WARNING" if outcome == "error" else "INFO", outcome, time.monotonic()-started)
+            finally:
                 self._folder_picker_active = False
-            log("WARNING" if outcome == "error" else "INFO", outcome, time.monotonic()-started)
+                _NATIVE_DIALOG_GATE.release()
 
     def backend_choose_csv_folder(self, seestar_check_token=None, seestar_request_id=None):
         """Read only CSV files from a user-selected native folder into the local UI.
@@ -1239,9 +1329,9 @@ class AstroLabDiskBridge:
             chosen, pick_error = self._pick_folder_once(win, dialog_type, seestar_address, "csv")
             if pick_error:
                 return {"ok": False, "errorCode": pick_error}
-            if not chosen or not str(chosen[0]).strip():
+            if not _selected_dialog_path(chosen):
                 return {"ok": False, "cancelled": True}
-            folder = os.path.abspath(str(chosen[0]))
+            folder = os.path.abspath(_selected_dialog_path(chosen))
             network = network or _unc_path(folder)
             if network:
                 try:
@@ -1312,8 +1402,8 @@ class AstroLabDiskBridge:
             chosen, pick_error = self._pick_folder_once(win, dialog_type, seestar_address, "fits")
             if pick_error:
                 return {"ok": False, "errorCode": pick_error}
-            if chosen and len(chosen) > 0 and str(chosen[0]).strip():
-                folder = str(chosen[0]).strip()
+            if _selected_dialog_path(chosen):
+                folder = _selected_dialog_path(chosen).strip()
                 network = network or _unc_path(folder)
                 if network:
                     import secrets
