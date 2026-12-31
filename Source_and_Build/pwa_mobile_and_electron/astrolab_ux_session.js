@@ -173,7 +173,12 @@
     if(advanced&&fitParams){advanced.hidden=false;if(fitParams.parentNode!==advanced)advanced.append(fitParams);}
     for(const [node,cfg] of stages){
       const on=shouldShow(cfg);park(node,!on);
-      if(on&&keepOpen.has(node.id)&&!node.open)node.open=true;
+      if(on&&keepOpen.has(node.id)){
+        // A legacy close may have started while this stage was parked.
+        // Re-entering the stage supersedes that pending animation.
+        if(node.classList.contains("accordion-collapsing"))window.smoothToggleAccordion?.(node,true);
+        if(!node.open)node.open=true;
+      }
     }
   }
   function displayMode(){const btn=app.querySelector('#astrolabModeSwitch [aria-selected="true"]')||app.querySelector("#astrolabModeSwitch .active");return btn?.textContent?.trim()||text("none");}

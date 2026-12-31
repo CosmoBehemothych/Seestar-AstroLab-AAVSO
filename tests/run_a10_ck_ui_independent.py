@@ -3,7 +3,7 @@
 Synthetic images/catalogue only; native folder chooser and network response isolated.
 No external upload. All UI actions are real Playwright locators.
 '''
-import argparse, io, json, os, sys, tempfile
+import argparse, io, json, os, sys, tempfile,threading
 from pathlib import Path
 from unittest.mock import patch
 from playwright.sync_api import sync_playwright
@@ -17,7 +17,11 @@ def main():
     with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,{'ASTROLAB_STORAGE_DIR':td,'ASTROLAB_LOG_DIR':td}),sync_playwright() as pw:
         folder=Path(td)/'frames';folder.mkdir()
         for i in range(5):fixture.fits(folder/f'f{i}.fit',i)
-        bridge=object.__new__(AstroLabDiskBridge);bridge._credentials={};calls=[];responses=[];missing_catalog=[False]
+        # Isolated fixture bypasses __init__ to avoid persistent user-profile writes.
+        # Preserve real native synchronization/progress state used by FITS analysis.
+        bridge=object.__new__(AstroLabDiskBridge);bridge._credentials={}
+        bridge._seestar_lock=threading.Lock();bridge._fits_progress={};bridge._seestar_transfer=None;bridge._seestar_fits_source=None
+        calls=[];responses=[];missing_catalog=[False]
         def native_query(payload):
             def response(req,*a,**kw):
                 if 'view=api.object' in req.full_url:return io.BytesIO(b'<VSXObject><Name>QA Synthetic</Name><AUID>QA-T</AUID><RA2000>100</RA2000><Declination2000>20</Declination2000><VariabilityType>VAR</VariabilityType></VSXObject>')

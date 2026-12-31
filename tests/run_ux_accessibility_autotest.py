@@ -74,12 +74,19 @@ def main():
             page.locator("#btnModeExportAavso").wait_for(state='visible')
             page.locator("#btnModeExportAavso").focus()
             try:
+                assert page.evaluate("[...document.querySelectorAll('#astrolabModeSwitch [role=tab]')].map(e=>e.id)")==["btnModeProFits","btnModeExportAavso","btnModeLabOnly"]
                 page.wait_for_function("document.activeElement.id==='btnModeExportAavso'",timeout=5000)
-                page.keyboard.press("ArrowRight")
+                # The approved v1.6.1 visual order is FITS, CSV, Laboratory.
+                # From default CSV, Left reaches FITS; Right returns to CSV.
+                page.keyboard.press("ArrowLeft")
                 page.wait_for_function("document.querySelector('#btnModeProFits').getAttribute('aria-selected')==='true'",timeout=5000)
                 page.wait_for_function("document.activeElement.id==='btnModeProFits'",timeout=5000)
                 page.keyboard.press("ArrowRight")
+                page.wait_for_function("document.querySelector('#btnModeExportAavso').getAttribute('aria-selected')==='true'",timeout=5000)
+                page.wait_for_function("document.activeElement.id==='btnModeExportAavso'",timeout=5000)
+                page.keyboard.press("ArrowRight")
                 page.wait_for_function("document.querySelector('#btnModeLabOnly').getAttribute('aria-selected')==='true'",timeout=5000)
+                page.wait_for_function("document.activeElement.id==='btnModeLabOnly'",timeout=5000)
             except Exception as err:
                 raise AssertionError(f'Actual mode keyboard/focus failed: {focus_diagnostic()}') from err
             assert page.locator("#btnModeLabOnly").get_attribute("aria-selected")=="true"

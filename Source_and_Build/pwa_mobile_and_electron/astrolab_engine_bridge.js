@@ -11758,9 +11758,21 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
   }
 
   // ПУНКТ 7: Плавное раскрытие/сворачивание разделов 1 -> 2 -> 3 без резких скачков
+  const accordionCloseTimers=new WeakMap();
+  function cancelAccordionClose(accEl){
+    const pending=accordionCloseTimers.get(accEl);
+    if(pending!==undefined){clearTimeout(pending);accordionCloseTimers.delete(accEl);}
+    accEl.classList.remove("accordion-collapsing");
+  }
+  // An explicit disclosure click supersedes a pending automatic close.
+  document.addEventListener("click",ev=>{
+    const acc=ev.target?.closest?.("summary")?.parentElement;
+    if(acc&&accordionCloseTimers.has(acc))cancelAccordionClose(acc);
+  },true);
   window.smoothToggleAccordion = function(accEl, shouldOpen) {
     if (!accEl) return;
     if (shouldOpen) {
+      cancelAccordionClose(accEl);
       if (!accEl.open) {
         accEl.classList.remove("accordion-collapsing");
         accEl.classList.add("accordion-expanding");
@@ -11769,12 +11781,17 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
       }
     } else {
       if (accEl.open) {
+        cancelAccordionClose(accEl);
         accEl.classList.remove("accordion-expanding");
         accEl.classList.add("accordion-collapsing");
-        setTimeout(() => {
+        const timer=setTimeout(() => {
+          if(accordionCloseTimers.get(accEl)!==timer)return;
+          accordionCloseTimers.delete(accEl);
+          if(!accEl.classList.contains("accordion-collapsing"))return;
           accEl.open = false;
           accEl.classList.remove("accordion-collapsing");
         }, 460);
+        accordionCloseTimers.set(accEl,timer);
       }
     }
   };

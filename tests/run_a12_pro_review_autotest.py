@@ -2,7 +2,7 @@
 """Actual Chromium PRO review/focus/K/source regression; synthetic external catalogues.
 Fully synthetic data, no owner observation files or external upload.
 """
-import argparse,io,json,os,sys,tempfile
+import argparse,io,json,os,sys,tempfile,threading
 from pathlib import Path
 from unittest.mock import patch
 from playwright.sync_api import sync_playwright
@@ -18,7 +18,11 @@ def check(cond,label,ev=None):
 with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,{'ASTROLAB_STORAGE_DIR':td,'ASTROLAB_LOG_DIR':td}),sync_playwright() as pw:
  folder=Path(td)/'frames';folder.mkdir()
  for i in range(5):F.fits(folder/f'f{i}.fit',i)
- bridge=object.__new__(AstroLabDiskBridge);bridge._credentials={};calls=[];responses=[];missing=[False];chosen=[str(folder)];star=['QA Synthetic']
+ # Isolated fixture bypasses __init__ to avoid persistent user-profile writes.
+ # Preserve real native synchronization/progress state used by FITS analysis.
+ bridge=object.__new__(AstroLabDiskBridge);bridge._credentials={}
+ bridge._seestar_lock=threading.Lock();bridge._fits_progress={};bridge._seestar_transfer=None;bridge._seestar_fits_source=None
+ calls=[];responses=[];missing=[False];chosen=[str(folder)];star=['QA Synthetic']
  def native_query(payload):
   def response(req,*args,**kwargs):
    if 'view=api.object' in req.full_url:

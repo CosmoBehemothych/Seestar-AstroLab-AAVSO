@@ -94,4 +94,103 @@ def main():
   bridge=AstroLabDiskBridge(str(html))
   assert len(json.loads(bridge._store['seestar_converted_photometry_db_v1'])['points'])==10
   print('NATIVE_LEGACY_IMPORT_ACTUAL_PICKER_RESTART_DUPLICATES_RACE_ATOMIC_FAILURE_PASS')
-if __name__=='__main__':main()
+def windows_read_sharing_regression():
+ """Model Win32 replace/delete sharing conflict for the authoritative DB.
+
+ Hold a real Python read handle in a separate thread. Linux permits rename
+ while open; inject the Windows-style sharing violation only when that handle
+ is live. A writer must wait for the service read lock, not return success
+ with guessed counts nor lose data. No timing assumption about Windows host.
+ """
+ import builtins,contextlib,threading
+ with tempfile.TemporaryDirectory() as td, patch.dict(os.environ, {'ASTROLAB_STORAGE_DIR':str(Path(td)/'archive'),'ASTROLAB_PROFILE_DIR':str(Path(td)/'profile')}):
+  existing=HEADER+row('SS Cyg','TG','.04',2461300.1)
+  incoming=HEADER+row('RW Tau','B','.03',2461352.1)
+  assert S.import_legacy_archive(existing,'seed.csv')['added']==1
+  db_path=os.path.abspath(S.get_storage_db_path())
+  held=threading.Event();released=threading.Event();reader_closed=threading.Event();writer_attempt=threading.Event();replace_attempt=threading.Event();reader_lock_entered=threading.Event()
+  failures=[];results={};real_open=builtins.open;real_replace=os.replace
+
+  @contextlib.contextmanager
+  def held_reader(*args,**kwargs):
+   try:
+    with real_open(*args,**kwargs) as f:
+     held.set()
+     if not released.wait(10):raise TimeoutError('regression did not release reader')
+     yield f
+   finally:
+    reader_closed.set()
+
+  def model_open(path,*args,**kwargs):
+   if threading.current_thread().name=='archive-bridge-reader' and os.path.abspath(path)==db_path:
+    return held_reader(path,*args,**kwargs)
+   return real_open(path,*args,**kwargs)
+
+  def model_replace(src,dst,*args,**kwargs):
+   if os.path.abspath(dst)==db_path:
+    if held.is_set() and not reader_closed.is_set():
+     failures.append('replace attempted during live Windows-style read handle')
+     replace_attempt.set()
+     raise PermissionError(13,'simulated Windows sharing violation',dst)
+    replace_attempt.set()
+   return real_replace(src,dst,*args,**kwargs)
+
+  def read():
+   try:results['snapshot']=S.load_storage_db()
+   except BaseException as e:results['read_error']=repr(e)
+
+  # Instrument the actual write transaction lock so the test observes it
+  # requesting ownership; this is not a substituted lock implementation.
+  service_lock=S._lock
+  class ObservedLock:
+   def __enter__(self):
+    if threading.current_thread().name=='archive-writer':writer_attempt.set()
+    acquired=service_lock.__enter__()
+    if threading.current_thread().name=='archive-bridge-reader':reader_lock_entered.set()
+    return acquired
+   def __exit__(self,*args):return service_lock.__exit__(*args)
+  def write():
+   try:results['import']=S.import_legacy_archive(incoming,'new.csv')
+   except BaseException as e:results['write_error']=repr(e)
+
+  with patch.object(core,'open',side_effect=model_open,create=True),patch.object(core.os,'replace',side_effect=model_replace),patch.object(S,'_lock',ObservedLock()):
+   reader=threading.Thread(target=read,name='archive-bridge-reader',daemon=True)
+   writer=threading.Thread(target=write,name='archive-writer',daemon=True)
+   reader.start()
+   try:
+    assert held.wait(5),'reader did not hold an open archive handle'
+    writer.start()
+    assert writer_attempt.wait(5),'writer did not attempt archive transaction'
+    # Windows would reject replacement before the reader is closed. For an
+    # actually locked reader we have also observed the writer waiting on
+    # that lock; release promptly without waiting for its completion.
+    if not reader_lock_entered.is_set():
+     assert replace_attempt.wait(5),'unlocked reader did not expose replace attempt'
+    else:
+     assert not service_lock.acquire(blocking=False),'reader did not retain the service lock'
+   finally:
+    released.set()
+   reader.join(10);writer.join(10)
+   assert not reader.is_alive() and not writer.is_alive(),'lock-order deadlock'
+  assert not failures,(failures,results)
+  assert results.get('import',{}).get('ok') and results['import']['added']==1,results
+  assert results['snapshot']['points'][0]['star']=='SS Cyg' and len(results['snapshot']['points'])==1,results
+  after=S.load_storage_db()
+  assert len(after['points'])==2 and [p['star'] for p in after['points']]==['SS Cyg','RW Tau'],after
+  baseline=Path(db_path).read_bytes()
+  replay=S.import_legacy_archive(incoming,'duplicate.csv')
+  assert replay['ok'] and replay['added']==0 and replay['duplicates']==1,replay
+  assert Path(db_path).read_bytes()==baseline
+  # Reentrant lock must not deadlock when existing save opens history under
+  # the writer lock (duplicate-session path).
+  seed=S.save_converted_session('SZ Lyn','TEST','S50','seed.csv',HEADER+row('SZ Lyn','TG','.04',2461320.1))
+  assert seed['ok'],seed
+  session_result={}
+  def retry_session():session_result.update(S.save_converted_session('SZ Lyn','TEST','S50','duplicate.csv',HEADER+row('SZ Lyn','TG','.04',2461320.1)))
+  retry=threading.Thread(target=retry_session,daemon=True);retry.start();retry.join(10)
+  assert not retry.is_alive(),'nested duplicate-session read deadlocked'
+  assert session_result.get('ok') and session_result['sessionId']==seed['sessionId'],session_result
+  print('NATIVE_ARCHIVE_WINDOWS_READ_SHARING_AND_REENTRANT_DUPLICATES_PASS')
+if __name__=='__main__':
+ main()
+ windows_read_sharing_regression()

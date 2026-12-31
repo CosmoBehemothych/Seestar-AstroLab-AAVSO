@@ -119,10 +119,36 @@ def main():
   page.evaluate("qaProgress.picker.resolve({cancelled:true});qaProgress.picker=null")
   page.wait_for_function("!window.AstroLabFolderActivity.active()")
   assert not row("folder").count() and not row("fits").count() and page.evaluate("qaProgress.calls")==0
+  stage(0)
+  if not page.locator("#accObserverStar").evaluate("e=>e.open"):page.locator("#accObserverStar > summary").click()
   stage(1);assert page.locator("#btnProSelectFitsFolder").is_enabled()
   # A stale picker return after target change never launches photometry.
   page.evaluate("qaProgress.reset('picker')");click("btnProSelectFitsFolder")
-  state("folder","picker");stage(0);page.locator("#starid").fill("SZ Lyn")
+  state("folder","picker")
+  # Freeze only the existing 460ms legacy automatic accordion-close callback.
+  # Actual user navigation to Target must cancel that parked-stage close.
+  page.evaluate("""()=>{const prevSet=window.setTimeout,prevClear=window.clearTimeout;
+    qaProgress.legacyClose=null;qaProgress.restoreClose=()=>{window.setTimeout=prevSet;window.clearTimeout=prevClear};
+    window.setTimeout=(fn,ms,...args)=>{
+      if(ms!==460)return prevSet(fn,ms,...args);
+      const handle=prevSet(()=>{},60000);
+      qaProgress.legacyClose={handle,fn,args,cancelled:false};
+      return handle;
+    };
+    window.clearTimeout=id=>{if(qaProgress.legacyClose?.handle===id)qaProgress.legacyClose.cancelled=true;return prevClear(id)};
+    window.smoothToggleAccordion(document.getElementById('accObserverStar'),false);
+  }""")
+  assert page.locator("#accObserverStar").evaluate("e=>e.classList.contains('accordion-collapsing')")
+  stage(0)
+  page.evaluate("""()=>{const p=qaProgress.legacyClose;p.cancelledByRoute=p.cancelled;if(!p.cancelled)p.fn(...p.args);window.clearTimeout(p.handle);qaProgress.restoreClose()}""")
+  assert page.evaluate("qaProgress.legacyClose.cancelledByRoute") and page.locator("#accObserverStar").evaluate("e=>e.open")
+  assert page.locator("#starid").is_visible()
+  # A real explicit disclosure click is still respected on the active stage.
+  page.locator("#accObserverStar > summary").click()
+  assert not page.locator("#accObserverStar").evaluate("e=>e.open")
+  page.locator("#accObserverStar > summary").click()
+  assert page.locator("#accObserverStar").evaluate("e=>e.open")
+  page.locator("#starid").fill("SZ Lyn")
   page.evaluate("qaProgress.picker.resolve({ok:true,folder:'stale-fixture'});qaProgress.picker=null")
   page.wait_for_function("!window.AstroLabFolderActivity.active()")
   assert page.evaluate("qaProgress.calls")==0

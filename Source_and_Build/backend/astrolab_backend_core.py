@@ -2091,7 +2091,10 @@ class AavsoNativeAndStorageService:
     4. Строгий запрет на выдумывание данных: если данных в базе AAVSO или в
        локальном хранилище нет, возвращает явный статус ошибки без генерации фейковых точек.
     """
-    _lock = threading.Lock()
+    # Windows atomic replacement fails while another thread has the database
+    # open for reading. Serialize all database reads with existing writers.
+    # Writers already call load_storage_db() while holding this same lock.
+    _lock = threading.RLock()
     _journal_undo = {}
 
     @classmethod
@@ -2101,14 +2104,15 @@ class AavsoNativeAndStorageService:
 
     @classmethod
     def load_storage_db(cls) -> Dict[str, Any]:
-        db_path = cls.get_storage_db_path()
-        if not os.path.exists(db_path):
-            return {"version": APP_VERSION, "sessions": [], "points": []}
-        with open(db_path, encoding="utf-8") as f:
-            data = json.load(f)
-        if not isinstance(data, dict) or not isinstance(data.get("sessions"), list) or not isinstance(data.get("points"), list):
-            raise ValueError("Observation database is malformed; preserved without overwriting")
-        return data
+        with cls._lock:
+            db_path = cls.get_storage_db_path()
+            if not os.path.exists(db_path):
+                return {"version": APP_VERSION, "sessions": [], "points": []}
+            with open(db_path, encoding="utf-8") as f:
+                data = json.load(f)
+            if not isinstance(data, dict) or not isinstance(data.get("sessions"), list) or not isinstance(data.get("points"), list):
+                raise ValueError("Observation database is malformed; preserved without overwriting")
+            return data
 
     @staticmethod
     def _point_key(pt: Dict[str, Any]) -> Tuple:
