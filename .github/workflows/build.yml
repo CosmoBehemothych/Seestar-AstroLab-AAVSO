@@ -1,4 +1,4 @@
-name: Seestar AstroLab AAVSO v1.6.1 validation and Windows Inno installer
+name: Seestar AstroLab AAVSO v1.6.2 validation and Windows Inno installer
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: |
-          python -m pip install numpy==2.2.6 pillow==11.2.1 certifi==2026.1.4 playwright==1.51.0 pyyaml==6.0.2
+          python -m pip install numpy==2.2.6 pillow==13.0.0 certifi==2026.11.20 playwright==1.51.0 pyyaml==6.0.2
           python -m playwright install --with-deps chromium
       - name: Mandatory original regression tests
         env:
@@ -35,6 +35,7 @@ jobs:
         run: |
           set +e
           failed=0
+          python tests/run_security_dependency_autotest.py || failed=1
           echo "=== python tests/run_converter_edge_cases_autotest.py ==="
           python tests/run_converter_edge_cases_autotest.py || failed=1
           echo "=== python tests/run_vsx_schema_autotest.py ==="
@@ -163,7 +164,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: |
-          python -m pip install numpy==2.2.6 pillow==11.2.1 certifi==2026.1.4 playwright==1.51.0 pyyaml==6.0.2
+          python -m pip install numpy==2.2.6 pillow==13.0.0 certifi==2026.11.20 playwright==1.51.0 pyyaml==6.0.2
           python -m playwright install --with-deps chromium
       - name: Guidance controller unit test
         if: always()
@@ -253,7 +254,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: |
-          python -m pip install playwright==1.51.0 pillow==11.2.1
+          python -m pip install playwright==1.51.0 pillow==13.0.0
           python -m playwright install --with-deps chromium
       - name: Original controls, text and assets comparison
         run: python tests/ux_content_audit/inventory.py . --compare tests/ux_content_audit/baseline.json --require-approved-new-locales --approved-a9-mode-order --approved-geometry-fixture tests/ux_content_audit/approved_geometry_inventory.json --out ux-content-inventory.json
@@ -283,7 +284,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: |
-          python -m pip install numpy==2.2.6 pillow==11.2.1 certifi==2026.1.4 playwright==1.51.0 pyyaml==6.0.2
+          python -m pip install numpy==2.2.6 pillow==13.0.0 certifi==2026.11.20 playwright==1.51.0 pyyaml==6.0.2
           python -m playwright install --with-deps chromium
       - name: Independent direct user feedback scenarios
         run: python tests/run_a9_user_feedback_qa.py --out a9-qa-results
@@ -321,7 +322,7 @@ jobs:
       - name: Shared result and frame review UX regression
         if: always()
         run: python tests/run_ux_result_review_autotest.py
-      - name: V1.6.1 seasonal clock, actual UI and two approved PRO labels
+      - name: V1.6.2 seasonal clock, actual UI and two approved PRO labels
         if: always()
         run: |
           set +e
@@ -380,10 +381,10 @@ jobs:
           .\Build_Local_Windows.ps1 -InnoSetup $env:ASTROLAB_INNO
       - name: Test actual Inno Setup language selection and upgrade on Windows
         shell: pwsh
-        run: .\tests\run_windows_installer_language_smoke.ps1 -Installer 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.1.exe'
+        run: .\tests\run_windows_installer_language_smoke.ps1 -Installer 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.2.exe'
       - name: Attempt actual installed EXE launch and Windows WebView2 capture
         shell: pwsh
-        run: .\tests\run_windows_installed_visual_smoke.ps1 -Installer 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.1.exe'
+        run: .\tests\run_windows_installed_visual_smoke.ps1 -Installer 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.2.exe'
       - name: Preserve actual installed Windows visual evidence (including limitations)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -395,16 +396,16 @@ jobs:
       - name: Verify and preserve the exact output
         shell: pwsh
         run: |
-          $p = 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.1.exe'
+          $p = 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.2.exe'
           if (-not (Test-Path $p -PathType Leaf)) { throw 'Expected installer is absent' }
           $hash=(Get-FileHash $p -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Installer SHA-256: $hash"
       - name: Upload verified build installer only (no GitHub Release)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Seestar-AstroLab-AAVSO-1.6.1-UX-V2-Inno-Windows
+          name: Seestar-AstroLab-AAVSO-1.6.2-UX-V2-Inno-Windows
           path: |
-            Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.1.exe
+            Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.2.exe
             Source_and_Build/dist_installer/SHA256SUMS.txt
             Source_and_Build/dist_installer/BUILD_DEPENDENCIES.txt
             Source_and_Build/dist_installer/SOURCE_MANIFEST.sha256.json
@@ -445,11 +446,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ARTIFACT="$RUNNER_TEMP/verified-build-installer"
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Seestar-AstroLab-AAVSO-1.6.1-UX-V2-Inno-Windows --dir "$ARTIFACT"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Seestar-AstroLab-AAVSO-1.6.2-UX-V2-Inno-Windows --dir "$ARTIFACT"
           python - "$ARTIFACT" <<'PY'
           import hashlib, json, pathlib, sys
           root = pathlib.Path(sys.argv[1])
-          installer = 'Seestar_AstroLab_Setup_v1.6.1.exe'
+          installer = 'Seestar_AstroLab_Setup_v1.6.2.exe'
           expected = {installer, 'SHA256SUMS.txt', 'SOURCE_MANIFEST.sha256.json', 'BUILD_DEPENDENCIES.txt'}
           assert {p.name for p in root.iterdir()} == expected, 'Unexpected artifact inventory'
           assert all((root / p).is_file() and (root / p).stat().st_size > 0 for p in expected), 'Missing or empty artifact file'
@@ -458,13 +459,15 @@ jobs:
           actual_digest = hashlib.sha256((root / installer).read_bytes()).hexdigest()
           assert expected_digest == actual_digest, 'Installer checksum mismatch'
           assert json.loads((root / 'SOURCE_MANIFEST.sha256.json').read_text(encoding='utf-8-sig')) == json.loads(pathlib.Path('SOURCE_MANIFEST.sha256.json').read_text(encoding='utf-8-sig')), 'Artifact source manifest differs from exact checked-out commit'
+          resolved = dict(line.strip().lower().split('==', 1) for line in (root / 'BUILD_DEPENDENCIES.txt').read_text(encoding='ascii').splitlines() if '==' in line)
+          assert resolved.get('certifi') == '2026.11.20' and resolved.get('pillow') == '13.0.0', 'Security dependency versions differ from approved release'
           print('DELIVERY_GATE_PASS installer SHA-256:', actual_digest)
           PY
 
-  publish-v160:
-    name: Publish explicitly approved v1.6.1 release
+  publish-v162:
+    name: Publish explicitly approved v1.6.2 release
     needs: [delivery-gate]
-    if: github.repository == 'CosmoBehemothych/Seestar-AstroLab-AAVSO' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Seestar AstroLab v1.6.1 (owner approved)'
+    if: github.repository == 'CosmoBehemothych/Seestar-AstroLab-AAVSO' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Seestar AstroLab v1.6.2 (owner approved)'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -477,34 +480,34 @@ jobs:
         run: |
           set -euo pipefail
           ARTIFACT="$RUNNER_TEMP/verified-release-installer"
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Seestar-AstroLab-AAVSO-1.6.1-UX-V2-Inno-Windows --dir "$ARTIFACT"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Seestar-AstroLab-AAVSO-1.6.2-UX-V2-Inno-Windows --dir "$ARTIFACT"
           (cd "$ARTIFACT" && sha256sum --check SHA256SUMS.txt)
-          if gh release view v1.6.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "v1.6.1 already exists; refusing to overwrite an existing release."
+          if gh release view v1.6.2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.6.2 already exists; refusing to overwrite an existing release."
             exit 1
           fi
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.6.1" >/dev/null 2>&1; then
-            echo "v1.6.1 tag already exists; refusing to overwrite an existing tag."
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.6.2" >/dev/null 2>&1; then
+            echo "v1.6.2 tag already exists; refusing to overwrite an existing tag."
             exit 1
           fi
           cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
-          ## Seestar AstroLab AAVSO 1.6.1
+          ## Seestar AstroLab AAVSO 1.6.2 — security maintenance
 
-          - FITS photometry is listed first; the CSV input mode is explicitly named CSV photometry.
-          - Updated localized interface and affected training/documentation. Scientific workflow and report export remain unchanged.
-          - Wi-Fi FITS/CSV import displays actual file/byte transfer and verification progress. FITS analysis reports attempted/total frames; unknown totals remain indeterminate.
-          - Local FITS/CSV folder chooser reports its waiting state, guards duplicate requests and records cancellation/failure outcomes.
+          - Updated the bundled TLS certificate authority package to certifi 2026.11.20 (addresses CVE-2026-144304 / GHSA-6q48-6c7w-9gw2).
+          - Updated Pillow to 13.0.0 to address known image-library security issues. The application uses NumPy-derived arrays for JPEG previews; no photometry formulas, quality thresholds, or export eligibility changed.
+          - Security regression checks cover the bundled certificate fingerprint, verified TLS settings, credential routing, FITS measurement and JPEG output. Some Pillow ImageMath advisories remain; that API is not used by AstroLab.
+          - Existing system-trust fallback is unchanged: keep your operating system and trusted roots up to date. A package update is not evidence that a compromise occurred, nor a guarantee of absolute security.
 
-          **Windows:** download `Seestar_AstroLab_Setup_v1.6.1.exe`. The installer is unsigned; verify its SHA-256 against `SHA256SUMS.txt`.
+          **Windows:** download Seestar_AstroLab_Setup_v1.6.2.exe. The installer is unsigned; verify its SHA-256 against SHA256SUMS.txt.
 
-          ## Что нового
+          ## Что нового — обновление безопасности
 
-          - Первым расположен режим PRO: FITS-фотометрия; режим работы с CSV переименован в «CSV-фотометрия».
-          - Уточнены локализованный интерфейс и затронутые учебные материалы. Расчёты и экспорт отчёта не изменены.
-          - Реальный прогресс передачи FITS/CSV по Wi-Fi и проверки копии; при анализе FITS показываются обработанные попытки и всего кадров, неизвестный итог не превращается в процент.
-          - При выборе локальной папки FITS/CSV виден статус ожидания, предусмотрена защита от повторного открытия окна и обработка отмены/ошибок.
+          - Обновлён пакет доверенных сертификатов TLS certifi до 2026.11.20 (исправление CVE-2026-144304 / GHSA-6q48-6c7w-9gw2).
+          - Библиотека обработки изображений Pillow обновлена до 13.0.0. Формулы фотометрии, пороги качества и условия допуска к экспорту не изменены; превью JPEG строятся из массивов NumPy.
+          - Добавлены регрессионные проверки встроенных сертификатов, проверки TLS, маршрутизации авторизованных запросов, измерения FITS и формирования JPEG. Остаются отдельные предупреждения Pillow об ImageMath; приложение эту функцию не использует.
+          - При резервной проверке через системное хранилище доверенных сертификатов важно установить обновления ОС. Обновление зависимости не означает, что произошла утечка данных, и не гарантирует абсолютную безопасность.
 
           Установщик не подписан. Контрольная сумма SHA-256 прилагается.
           NOTES
-          gh release create v1.6.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Seestar AstroLab AAVSO v1.6.1" --notes-file "$RUNNER_TEMP/release-notes.md" --latest "$ARTIFACT/Seestar_AstroLab_Setup_v1.6.1.exe" "$ARTIFACT/SHA256SUMS.txt" "$ARTIFACT/SOURCE_MANIFEST.sha256.json" "$ARTIFACT/BUILD_DEPENDENCIES.txt"
-          gh release view v1.6.1 --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets
+          gh release create v1.6.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Seestar AstroLab AAVSO v1.6.2" --notes-file "$RUNNER_TEMP/release-notes.md" --latest "$ARTIFACT/Seestar_AstroLab_Setup_v1.6.2.exe" "$ARTIFACT/SHA256SUMS.txt" "$ARTIFACT/SOURCE_MANIFEST.sha256.json" "$ARTIFACT/BUILD_DEPENDENCIES.txt"
+          gh release view v1.6.2 --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets

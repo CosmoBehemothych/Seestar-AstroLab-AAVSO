@@ -4,8 +4,8 @@
 ; ============================================================================
 #define MyAppName "Seestar AstroLab AAVSO"
 #define MyAppFullTitle "Seestar AstroLab AAVSO — Радар целей и фотометрия"
-#define MyAppVersion "1.6.1"
-#define MyAppNumericVersion "1.6.1.0"
+#define MyAppVersion "1.6.2"
+#define MyAppNumericVersion "1.6.2.0"
 #define MyAppPublisher "CosmoBehemothych AstroLab"
 #define MyAppCopyright "Copyright (C) 2026 CosmoBehemothych. MIT License. Fingerprint: CBH-ASTROLAB-AAVSO-2026-9F8E4A21-7C3D-B601"
 #define MyAppRepoURL "https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO"

@@ -21,7 +21,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-APP_MONITOR_VERSION = "1.6.1"
+APP_MONITOR_VERSION = "1.6.2"
 
 # Share the backend redaction implementation while retaining stdlib-only operation.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "backend"))
@@ -196,7 +196,7 @@ def export_full_error_report(probe_results=None, captured_lines=None, out_dir=No
         except Exception as e:
             log_lines = [f"[Ошибка чтения лога: {e}]\n"]
     else:
-        log_lines = [f"[Файл лога пока не создан: {log_path} — запустите AstroLab v1.6.1]\n"]
+        log_lines = [f"[Файл лога пока не создан: {log_path} — запустите AstroLab v1.6.2]\n"]
 
     certifi_info = "not-installed"
     try:

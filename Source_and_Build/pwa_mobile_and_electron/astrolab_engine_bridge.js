@@ -11317,7 +11317,7 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
     const decodedText = decodeCosmoBehemothychSeal();
     const proofObj = {
       verified: true,
-      application: "Seestar AstroLab AAVSO v1.6.1",
+      application: "Seestar AstroLab AAVSO v1.6.2",
       author: "CosmoBehemothych",
       github: "https://github.com/CosmoBehemothych",
       boosty: "https://boosty.to/cosmobehemothych",
@@ -20181,7 +20181,7 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
     }
     // Desktop archive is cleared by the service above. In the actual browser
     // mode the converted registry is local to this browser only.
-    writeLocalConvertedDbSync({version:"1.6.1",sessions:[],points:[]});
+    writeLocalConvertedDbSync({version:"1.6.2",sessions:[],points:[]});
     window.AstroLabConversionJournal?.afterReset();
     window.clearObsTrackerDisplay?.();
     _cachedCsvPtsKey = null;
@@ -22887,7 +22887,7 @@ function applyCriticalMismatchState(isCritical, reasons, showModalNow = false) {
       bar.querySelector("#btnCloseGithubUpdate")?.addEventListener("click", () => bar.remove());
     };
 
-    const LOCAL_VER = "1.6.1";
+    const LOCAL_VER = "1.6.2";
     const REPO_API = "https://api.github.com/repos/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/latest";
     const REPO_RELEASES = "https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/latest";
     function safeGithubReleaseUrl(value) {
@@ -31817,7 +31817,7 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
 // Historical tutorial image captions and the original locale dictionaries remain
 // available for audited content comparison; the rendered version is authoritative.
 (function installStableReleaseVersionLabels(){
-  const target="1.6.1", keys=["appVersionLabel","actAppStarted"],dict=window.I18N;
+  const target="1.6.2", keys=["appVersionLabel","actAppStarted"],dict=window.I18N;
   if(!dict)return;
   for(const pack of Object.values(dict))if(pack&&typeof pack==="object"){
     for(const key of keys)if(typeof pack[key]==="string")pack[key]=pack[key].replace(/1\.6\.0-alpha(?:\.\d+)?/g,target);
@@ -31837,7 +31837,7 @@ T₀ (${ru ? "середина группы точек провала" : "midpoi
   for(const [lang,label] of Object.entries(labels)){ if(window.I18N?.[lang])window.I18N[lang].modeExportAavso="📤 "+label; }
   if(window.I18N?.be)window.I18N.be.modeExportAavso="📤 "+labels.ber;
   if(csv)csv.textContent="📤 "+(labels[window.AstroLabUX?.lang?.()]||labels.en);
-  const badge=document.querySelector(".pro-fits-badge"); if(badge && badge.textContent.trim()==="v1.6.0 PRO")badge.textContent="v1.6.1 PRO";
+  const badge=document.querySelector(".pro-fits-badge"); if(badge && badge.textContent.trim()==="v1.6.0 PRO")badge.textContent="v1.6.2 PRO";
 })();
 
 // Presentation-only controller shared by the existing modes and modal windows.

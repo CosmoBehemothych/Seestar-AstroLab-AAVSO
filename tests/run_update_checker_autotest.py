@@ -69,7 +69,7 @@ def test_backend():
            ("1.6.0","1.6.0-rc.3",True),("1.6.0-rc.1","1.6.0-beta.9",True),
            ("1.6.0-beta.1","1.6.0-alpha.99",True),("1.6.0-alpha.11","1.6.0-alpha.10",True),
            ("1.6.0-alpha11","1.6.0-alpha.11",False),("1.6.0-rc.2","1.6.0-rc.3",False),
-           ("1.5.9","1.6.0-alpha.1",False),("1.6.1-alpha.1","1.6.0",True)]
+           ("1.5.9","1.6.0-alpha.1",False),("1.6.1-alpha.1","1.6.0",True),("1.6.2","1.6.1",True),("1.6.1","1.6.2",False),("1.6.2","1.6.2",False)]
     for remote,local,expected in cases:
         with patch("urllib.request.urlopen",return_value=_FakeResp(url="https://github.com/CosmoBehemothych/Seestar-AstroLab-AAVSO/releases/tag/v"+remote)):
             r=core.AavsoNativeAndStorageService.check_github_latest_release(local)
@@ -108,7 +108,10 @@ def test_frontend():
         window.isRemoteVersionNewer("1.6.0-alpha11","1.6.0-alpha.11") === false &&
         window.isRemoteVersionNewer("1.6.0-rc.2","1.6.0-rc.3") === false &&
         window.isRemoteVersionNewer("1.5.9","1.6.0-alpha.1") === false &&
-        window.isRemoteVersionNewer("1.6.1-alpha.1","1.6.0") === true
+        window.isRemoteVersionNewer("1.6.1-alpha.1","1.6.0") === true &&
+        window.isRemoteVersionNewer("1.6.2","1.6.1") === true &&
+        window.isRemoteVersionNewer("1.6.1","1.6.2") === false &&
+        window.isRemoteVersionNewer("1.6.2","1.6.2") === false
       );
 
       let fetchCalls = 0;
@@ -168,8 +171,8 @@ def test_frontend():
 
       return JSON.stringify({
         semverOk,
-        installedVersionExact:window.AstroLabUpdateStatus.localVersion==='1.6.1',
-        localizedVersionExact:['en','ru','es','de','fr','zh','cs','ber'].every(l=>String(window.I18N?.[l]?.appVersionLabel||'').includes('1.6.1')&&!String(window.I18N?.[l]?.appVersionLabel||'').includes('alpha')),
+        installedVersionExact:window.AstroLabUpdateStatus.localVersion==='1.6.2',
+        localizedVersionExact:['en','ru','es','de','fr','zh','cs','ber'].every(l=>String(window.I18N?.[l]?.appVersionLabel||'').includes('1.6.2')&&!String(window.I18N?.[l]?.appVersionLabel||'').includes('alpha')),
         noFalseBannerOnSameVer,
         bannerVisible: Boolean(banner && rect.height >= 30),
         hasVer: bannerText.includes("9.9.9"),

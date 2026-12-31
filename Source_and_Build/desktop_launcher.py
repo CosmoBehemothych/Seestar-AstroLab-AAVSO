@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 r"""
 ==============================================================================
-Seestar AstroLab by CosmoBehemothych – Native Desktop Runner (v1.6.0-alpha)
+Seestar AstroLab by CosmoBehemothych – Native Desktop Runner (v1.6.2)
 ==============================================================================
 """
 
@@ -48,8 +48,8 @@ except ImportError:
         AstroLabDiagnosticLogger = None
 
 
-APP_VERSION = "1.6.1"
-APP_TITLE = "Seestar AstroLab AAVSO by CosmoBehemothych – Фотометрия и Радар целей (v1.6.1)"
+APP_VERSION = "1.6.2"
+APP_TITLE = "Seestar AstroLab AAVSO by CosmoBehemothych – Фотометрия и Радар целей (v1.6.2)"
 APP_USER_MODEL_ID = "CosmoBehemothych.SeestarAstroLab.Desktop.1.0"
 
 

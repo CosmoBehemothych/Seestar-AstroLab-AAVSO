@@ -1,8 +1,8 @@
 """Production version invariants. Test exact markers, not alpha comments/history."""
 import json,re
 from pathlib import Path
-STABLE="1.6.1"
-WINDOWS_BUILD="1.6.1.0"  # monotonic PE numeric build, greater than alpha.11
+STABLE="1.6.2"
+WINDOWS_BUILD="1.6.2.0"  # monotonic PE numeric build, greater than alpha.11
 
 def assert_stable_version_markers(root):
     root=Path(root)
@@ -21,7 +21,7 @@ def assert_stable_version_markers(root):
     installer=read("Source_and_Build/Seestar_AstroLab_Installer.iss");versioninfo=read("Source_and_Build/version_info.txt")
     assert re.findall(r'^#define MyAppNumericVersion\s+"([^"]+)"',installer,re.M)==[WINDOWS_BUILD]
     assert re.findall(r"StringStruct\(u'FileVersion',\s*u'([^']+)'\)",versioninfo)==[WINDOWS_BUILD]
-    assert re.search(r'filevers=\(1,\s*6,\s*1,\s*0\)',versioninfo) and re.search(r'prodvers=\(1,\s*6,\s*1,\s*0\)',versioninfo)
+    assert re.search(r'filevers=\(1,\s*6,\s*2,\s*0\)',versioninfo) and re.search(r'prodvers=\(1,\s*6,\s*2,\s*0\)',versioninfo)
     assert '#define MyAppId "SeestarAstroLab_is1"' in installer
     assert json.loads(read("Source_and_Build/package.json"))["version"]==STABLE
     for rel in ("Converted_Photometry_Storage/user_converted_photometry_db.json","Source_and_Build/Converted_Photometry_Storage/user_converted_photometry_db.json"):
@@ -30,14 +30,14 @@ def assert_stable_version_markers(root):
     # historical alpha note somewhere in the document.
     for rel in ("README.md","VERIFY.txt","BUILD.md"):
         heading=read(rel).splitlines()[0]
-        assert re.search(r'(?<![\d.])v?1\.6\.1(?![\d.-])',heading),(rel,heading)
+        assert re.search(r'(?<![\d.])v?1\.6\.2(?![\d.-])',heading),(rel,heading)
     bridge=read("Source_and_Build/pwa_mobile_and_electron/astrolab_engine_bridge.js")
-    assert 'application: "Seestar AstroLab AAVSO v1.6.1"' in bridge
+    assert 'application: "Seestar AstroLab AAVSO v1.6.2"' in bridge
     html=read("Source_and_Build/pwa_mobile_and_electron/index.html")
-    assert re.search(r'<title[^>]*>[^<]*\bv1\.6\.1</title>',html)
-    assert 'astrolab_engine_bridge.js?v=1.6.1"' in html
-    assert not re.search(r'\?v=1\.6\.1-alpha',html)
+    assert re.search(r'<title[^>]*>[^<]*\bv1\.6\.2</title>',html)
+    assert 'astrolab_engine_bridge.js?v=1.6.2"' in html
+    assert not re.search(r'\?v=1\.6\.2-alpha',html)
     for rel in ("Build_Local_Windows.ps1",".github/workflows/build.yml","VERIFY.txt"):
         txt=read(rel)
-        assert "Seestar_AstroLab_Setup_v1.6.1.exe" in txt and not re.search(r'Seestar_AstroLab_Setup_v1\.6\.1-alpha',txt),rel
-    assert "Seestar-AstroLab-AAVSO-1.6.1-UX-V2-Inno-Windows" in read(".github/workflows/build.yml")
+        assert "Seestar_AstroLab_Setup_v1.6.2.exe" in txt and not re.search(r'Seestar_AstroLab_Setup_v1\.6\.2-alpha',txt),rel
+    assert "Seestar-AstroLab-AAVSO-1.6.2-UX-V2-Inno-Windows" in read(".github/workflows/build.yml")

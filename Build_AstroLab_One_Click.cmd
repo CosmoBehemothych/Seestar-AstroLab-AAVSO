@@ -3,7 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0" || goto :fail
 title Seestar AstroLab - local verified build
 echo =====================================================
-echo   Seestar AstroLab AAVSO 1.6.1 - local source build
+echo   Seestar AstroLab AAVSO 1.6.2 - local source build
 echo =====================================================
 echo This builds a Windows installer; it does not install AstroLab,
 echo publish code, change global execution policy or upload observations.
@@ -46,7 +46,7 @@ echo.
 echo Starting all mandatory checks and source build...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop';$code=0;Start-Transcript -LiteralPath $env:ASTROLAB_BUILD_LOG -Force;try { & (Join-Path $env:ASTROLAB_BUILD_ROOT 'Build_Local_Windows.ps1') -Python $env:ASTROLAB_BUILD_PYTHON -InnoSetup $env:ASTROLAB_BUILD_INNO } catch { Write-Host $_ -ForegroundColor Red;$code=1 } finally { Stop-Transcript }; exit $code"
 if errorlevel 1 goto :build_failed
-if not exist "%ASTROLAB_BUILD_ROOT%Source_and_Build\dist_installer\Seestar_AstroLab_Setup_v1.6.1.exe" goto :build_failed
+if not exist "%ASTROLAB_BUILD_ROOT%Source_and_Build\dist_installer\Seestar_AstroLab_Setup_v1.6.2.exe" goto :build_failed
 echo.
 echo Build succeeded. The installer is unsigned and needs separate installation testing.
 echo Output: "%ASTROLAB_BUILD_ROOT%Source_and_Build\dist_installer"

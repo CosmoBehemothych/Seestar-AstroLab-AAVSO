@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Seestar AstroLab AAVSO v1.6.0 — Original Pure-NumPy PRO FITS Aperture Photometry Engine.
+Seestar AstroLab AAVSO v1.6.2 — Original Pure-NumPy PRO FITS Aperture Photometry Engine.
 
 Zero external astronomy library dependencies (no astropy/scipy required):
 - Native FITS reader supporting 16-bit signed + BZERO/BSCALE and 32-bit float frames.
@@ -337,7 +337,7 @@ def resolve_star_name_by_coords(ra_deg: float, dec_deg: float, radius_arcsec: fl
             f"ORDER BY dist ASC"
         )
         url = "https://simbad.cds.unistra.fr/simbad/sim-tap/sync?request=doQuery&lang=adql&format=json&query=" + urllib.parse.quote(adql)
-        req = urllib.request.Request(url, headers={"User-Agent": "Seestar-AstroLab-AAVSO/1.6.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Seestar-AstroLab-AAVSO/1.6.2"})
         with _urlopen_safe(req, timeout=4.5) as resp:
             data = json.loads(resp.read().decode("utf-8", errors="replace"))
         rows = data.get("data") or []
@@ -377,7 +377,7 @@ def fetch_aavso_vsp_stars(
             f"https://app.aavso.org/vsp/api/chart/?format=json"
             f"&ra={ra_deg:.6f}&dec={dec_deg:.6f}&fov={fov_arcmin:.1f}&maglimit={mag_limit:.1f}"
         )
-        req = urllib.request.Request(url, headers={"User-Agent": "Seestar-AstroLab-AAVSO/1.6.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Seestar-AstroLab-AAVSO/1.6.2"})
         with _urlopen_safe(req, timeout=5.5) as resp:
             data = json.loads(resp.read().decode("utf-8", errors="replace"))
         phot = data.get("photometry") or []

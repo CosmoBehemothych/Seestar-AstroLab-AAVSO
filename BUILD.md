@@ -1,4 +1,4 @@
-# Build Seestar AstroLab AAVSO from source (1.6.1)
+# Build Seestar AstroLab AAVSO from source (1.6.2)
 
 This is the reviewed **source-only** working snapshot. It contains no stale
 installer or GitHub updater. Building it never pushes, uploads or creates a
@@ -53,3 +53,8 @@ CI runs mandatory scientific and UI acceptance tests independently of packaging.
 ## Public export safeguard
 
 The production source, UI and installer contain no diagnostic generator or preview export bypass. Production builds cannot activate such tools. The packer checks the actual PyInstaller archive for absence of their marker, generator module, and UI controls. Previously generated marked private files are rejected even if renamed. Lab-only inspection of frames and plots remains available; saturated or otherwise invalid measurements cannot be prepared as scientific AAVSO Extended files. The app opens the official WebObs page only after a successful local scientific save; it never submits measurements.
+
+The 1.6.2 security build pins certifi 2026.11.20 and Pillow 13.0.0.
+The mandatory dependency regression checks the bundled CA fingerprint, TLS
+verification flags, authorized routing and FITS preview/measurement. Keep Windows
+and its trust store updated because the existing system-CA fallback is retained.
