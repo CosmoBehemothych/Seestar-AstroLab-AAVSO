@@ -1,14 +1,30 @@
 """Actual app UX with Playwright's injected local clock. No live catalogues, files,
 photometry or uploads; seasonal UI must not mutate the existing scientific state."""
-import argparse, datetime as dt, json, os, sys
+import argparse, datetime as dt, json, os, re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from capture_home_states import verify_reviewed_asset_files, verify_original_brand_and_photo, assert_r8_poster, assert_season_off_home
 TZ='Europe/Moscow'; Z=dt.timezone(dt.timedelta(hours=3))  # Fixed Moscow offset for these 2026/2027 fixtures, no Windows tzdata dependency
 ROOT=Path(__file__).resolve().parents[1]
 SEASONAL_MODE='astrolab_seasonal_mode_v1'; YEAR='astrolab_seasonal_newyear_year_v1'
 
 def local(y,m,d,h=12,mi=0,s=0,ms=0):return dt.datetime(y,m,d,h,mi,s,ms*1000,tzinfo=Z)
+# Chromium sometimes serializes equivalent opaque computed colors as RGB or
+# RGBA with alpha 1 (e.g. after a transition completes). Canonicalize only
+# numeric CSS RGB(A) tokens. No rounding/tolerance; preserve real alpha and all
+# non-color text, geometry, gradients, shadows, borders, and state attributes.
+_RGB_COLOR=re.compile(r'\brgba?\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)(?:\s*,\s*([0-9.]+))?\s*\)')
+def canonical_computed_color(value):
+    from decimal import Decimal
+    def norm(m):
+        nums=[Decimal(x) for x in m.groups()[:3]]+[Decimal(m.group(4) or '1')]
+        return 'rgba('+','.join(format(x.normalize(),'f') for x in nums)+')'
+    return _RGB_COLOR.sub(norm,value)
+assert canonical_computed_color('rgb(1,2,3)')==canonical_computed_color('rgba(1, 2, 3, 1)')
+assert canonical_computed_color('rgba(1,2,3,.99999)')!=canonical_computed_color('rgb(1,2,3)')
+assert canonical_computed_color('rgb(1,2,4)')!=canonical_computed_color('rgb(1,2,3)')
 def run(site,shots):
+    verify_reviewed_asset_files(site)
     errors=[]; outcomes=[]
     with sync_playwright() as pw:
         opts={'args':['--no-sandbox','--disable-dev-shm-usage']}
@@ -38,7 +54,9 @@ def run(site,shots):
             assert rail.locator('button').count()==5
         def rail_signature(p):
             plain_rail(p)
-            return p.evaluate('''()=>{const r=document.getElementById('uxSessionSteps');const sig=e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return [b.width,b.height,s.padding,s.gap,s.background,s.border,s.color,s.boxShadow,s.borderRadius]};return {rail:sig(r),buttons:[...r.querySelectorAll('button')].map(sig)}}''')
+            raw=p.evaluate('''()=>{const r=document.getElementById('uxSessionSteps');const sig=e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return [b.width,b.height,s.padding,s.gap,s.background,s.border,s.color,s.boxShadow,s.borderRadius]};return {rail:sig(r),buttons:[...r.querySelectorAll('button')].map(sig)}}''')
+            def canon(x):return [canonical_computed_color(v) if isinstance(v,str) else v for v in x]
+            return {'rail':canon(raw['rail']),'buttons':[canon(x) for x in raw['buttons']]}
         def state(p):return p.evaluate('''()=>({science:window.getAstroLabScientificDatasetState(),star:document.getElementById('starid').value,obs:document.getElementById('obscode').value,mode:document.body.classList.contains('astrolab-pro-fits')?'PRO':document.body.classList.contains('astrolab-lab-only')?'LAB':'CSV',exportDisabled:document.getElementById('btnConvert').disabled})''')
         def hit(p,sel):
             box=p.locator(sel).bounding_box();assert box,sel
@@ -257,7 +275,7 @@ def run(site,shots):
         # Four-season art playback and real local assets. Keep the approved panel
         # geometry, actual text DOM, all 8 locales and arbitrary wizard routes.
         season_ids={"winter":"uxSeasonalCozyArt","spring":"uxSeasonalSpringArt","summer":"uxSeasonalSummerArt","autumn":"uxSeasonalAutumnArt"}
-        c,p=make(local(2028,2,29),True,legacy='off');baseline_state=state(p)
+        c,p=make(local(2028,2,29),True,legacy='off');baseline_state=state(p);verify_original_brand_and_photo(p)
         measurements={}
         for date,season in [(local(2028,2,29),'winter'),(local(2028,3,1),'spring'),(local(2028,6,1),'summer'),(local(2028,9,1),'autumn')]:
             p.clock.set_system_time(date);p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
@@ -266,6 +284,7 @@ def run(site,shots):
             assert p.locator('#uxCurrentSession > .ux-seasonal-scene').count()==1
             assert scene.get_attribute('aria-hidden')=='true' and scene.get_attribute('inert')==''
             p.wait_for_function("(id)=>document.querySelector('#'+id+' img')?.naturalWidth===1040&&document.querySelector('#'+id+' img')?.naturalHeight===370",arg=sid)
+            assert_r8_poster(p,season)
             assert video.get_attribute('src') is None  # reduced motion never loads a new clip
             assert scene.get_attribute('data-running')=='false'
             assert p.evaluate("(id)=>{const a=document.getElementById(id);return getComputedStyle(a).pointerEvents==='none'&&a.querySelector('video').muted&&a.querySelector('video').loop&&a.querySelector('video').playsInline}",sid)
@@ -285,13 +304,14 @@ def run(site,shots):
                 p.locator('#uxThemeToggle').click();shot(p,f'r8-{season}-static-light-{w}x{h}');p.locator('#uxThemeToggle').click()
             p.set_viewport_size({'width':1366,'height':768});p.emulate_media(reduced_motion='no-preference');
             p.wait_for_function("(id)=>{const e=document.getElementById(id),v=e?.querySelector('video');return e?.dataset.running==='true'&&e?.dataset.playing==='true'&&v?.readyState>=2&&!v.paused&&v.videoWidth===1040&&v.videoHeight===370}",arg=sid,timeout=14000)
-            assert video.get_attribute('src').endswith(('.mp4','.webm')) and ('seasonal_scene_'+season+'_r8') in video.get_attribute('src')
+            assert video.get_attribute('src') in ('assets/seasonal_scene_'+season+'_r8.mp4','assets/seasonal_scene_'+season+'_r8.webm')
+            assert video.evaluate('(v)=>v.currentSrc')==p.evaluate('r=>new URL(r,document.baseURI).href',video.get_attribute('src'))
             t=video.evaluate('(v)=>v.currentTime');p.wait_for_timeout(650);assert video.evaluate('(v)=>v.currentTime')!=t,'media not advancing'
             shot(p,f'r8-{season}-playing')
             for route in ['session','lab','settings','home','radar','home']:
                 nav(p,route);plain_rail(p);assert state(p)==baseline_state
                 assert scene.get_attribute('data-running')==str(route=='home').lower()
-                if route!='home':assert video.evaluate('(v)=>v.paused')
+                if route!='home':assert video.evaluate('(v)=>v.paused');assert_season_off_home(p)
                 if route=='session':
                     for n in (3,1,4,0,2,4,0):step(p,n);assert state(p)==baseline_state;plain_rail(p)
             p.evaluate("()=>{window.qaSeasonHidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.qaSeasonHidden});document.dispatchEvent(new Event('visibilitychange'));}")

@@ -5,18 +5,20 @@ Uses synthetic local records, no outbound requests. Optional QA_SCREENSHOTS dire
 import os, hashlib, base64, datetime
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from capture_home_states import verify_reviewed_asset_files, verify_original_brand_and_photo, assert_r8_poster, assert_season_off_home
 INDEX=Path(__file__).resolve().parents[1]/'Source_and_Build/pwa_mobile_and_electron/index.html'
 EXPECTED='8d0ec37f998cd5a0cf50fc5a16aa0def30a8dbf54d6d06ef4554e4c8fa0d728c'
 
 def main():
+  verify_reviewed_asset_files(INDEX.parent)
   with sync_playwright() as pw:
     opts=dict(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
     if os.getenv('ASTROLAB_CHROMIUM_EXECUTABLE'):opts['executable_path']=os.environ['ASTROLAB_CHROMIUM_EXECUTABLE']
     with pw.chromium.launch(**opts) as b:
-      c=b.new_context(viewport={'width':1920,'height':1080},reduced_motion='reduce')
+      c=b.new_context(viewport={'width':1920,'height':1080},timezone_id='UTC',reduced_motion='reduce')
       c.route('https://**/*',lambda r:r.abort());c.route('http://**/*',lambda r:r.abort())
       p=c.new_page(); p.set_default_timeout(12000);errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
-      # Non-winter calendar fixture for original-photo baseline, not a bypass of the automatic seasonal policy.
+      # Fixed late autumn; all-year Home art intentionally replaces the old empty welcome.
       p.clock.set_fixed_time(datetime.datetime(2026,11,30,12,tzinfo=datetime.timezone.utc))
       p.goto(INDEX.as_uri(),wait_until='domcontentloaded');p.wait_for_function('!!window.AstroLabUXShell')
       if p.locator('#btnCloseSplash').is_visible():p.locator('#btnCloseSplash').click()
@@ -26,13 +28,11 @@ def main():
       assert hashlib.sha256(base64.b64decode(blob)).hexdigest()==EXPECTED,'Logo raster changed'
       dims=logo.evaluate('''async el=>{const img=new Image();img.src=getComputedStyle(el).backgroundImage.slice(5,-2);await img.decode();return [img.naturalWidth,img.naturalHeight,el.clientWidth,el.clientHeight]}''')
       assert dims[:2]==[256,256] and min(dims[2:])>=32,dims
-      assert p.locator('#uxSeasonalPromo').count()==0
-      hero=p.locator('#uxCurrentSession').evaluate("el=>getComputedStyle(el,'::before').backgroundImage")
-      import re
-      raw=re.search(r'data:image/jpeg;base64,([A-Za-z0-9+/=]+)',hero)
-      assert raw and hashlib.sha256(base64.b64decode(raw.group(1))).hexdigest()=='081c7354589d5f11255538be8e5c3be19609d7e9b0a28294a9ff00b96a7c6189','Exact original prototype hero photograph missing'
+      verify_original_brand_and_photo(p);assert_r8_poster(p,'autumn')
       def route(r):
         p.locator('#uxNav-'+r).click();p.wait_for_function('(x)=>window.AstroLabUXShell.currentRoute===x',arg=r)
+        if r!='home':assert_season_off_home(p)
+        else:assert_r8_poster(p,'autumn')
       p.evaluate("""()=>{window.addObsTrackerRecord('W UMa','2026-11-16',30,30,'S50');const r=window.addObsTrackerRecord('SZ Lyn','2026-11-24',60,40,'S30');Object.assign(r,{status:'lab_unsubmitted',aavsoEligible:true,aavsoPoints:[[2461370.1,10.2,.03]]})}""")
       def bounds(id,limit):
         el=p.locator('#'+id);el.wait_for(state='visible');box=el.bounding_box();assert box and box['x']>=-2 and box['x']+box['width']<=limit+2,(id,limit,box)
@@ -51,7 +51,7 @@ def main():
         action=p.locator('.btn-obs-prep-aavso');action.click(trial=True)
         if width==1366:
           action.click();p.wait_for_function("window.AstroLabUXShell.currentRoute==='session'")
-          assert p.locator('#starid').input_value()=='SZ Lyn' and p.locator('#btnConvert').is_disabled()
+          assert p.locator('#starid').input_value()=='SZ Lyn' and p.locator('#btnConvert').is_disabled();assert_season_off_home(p)
         route('learn')
         for trigger,modal,close in [('uxGuideStart','beginnerGuidePresentationModal','btnCloseBeginnerGuideModal'),('uxGuideGraphs','graphGuideModal','btnCloseGraphGuide')]:
           p.locator('#'+trigger).click();check(modal,close,width);p.locator('#'+close).click();assert not p.locator('#'+modal).is_visible()
