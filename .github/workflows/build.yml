@@ -138,7 +138,7 @@ jobs:
           exit "$failed"
       - name: Preserve visible catalogue status evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: V160-catalog-status-ux
           path: catalog-evidence/
@@ -237,7 +237,7 @@ jobs:
           exit "$status"
       - name: Preserve independent UX QA evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: UX-v2-route-qa-results
           path: ux-qa-results/
@@ -264,7 +264,7 @@ jobs:
         run: python tests/ux_content_audit/runtime_content_audit.py tests/ux_content_audit/runtime_baseline . --frozen-baseline --require-v-transform-gate --require-upper-limit-labels --approved-guide-revision --out ux-content-runtime-report.json
       - name: Preserve original-content audit evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: UX-v2-content-audit
           path: |
@@ -341,7 +341,7 @@ jobs:
           exit "$failed"
       - name: Preserve application QA evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: V160-independent-application-ux
           path: a9-qa-results/
@@ -394,7 +394,7 @@ jobs:
         run: .\tests\run_windows_installed_visual_smoke.ps1 -Installer 'Source_and_Build/dist_installer/Seestar_AstroLab_Setup_v1.6.2.exe'
       - name: Preserve actual installed Windows visual evidence (including limitations)
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: V160-installed-Windows-visual
           path: ${{ runner.temp }}/astrolab-windows-visual/
@@ -408,7 +408,7 @@ jobs:
           $hash=(Get-FileHash $p -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Installer SHA-256: $hash"
       - name: Upload verified build installer only (no GitHub Release)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Seestar-AstroLab-AAVSO-1.6.2-UX-V2-Inno-Windows
           path: |
