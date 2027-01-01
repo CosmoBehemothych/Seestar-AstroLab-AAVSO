@@ -2,7 +2,7 @@
 photometry or uploads; seasonal UI must not mutate the existing scientific state."""
 import argparse, datetime as dt, json, os, re, sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 from capture_home_states import verify_reviewed_asset_files, verify_original_brand_and_photo, assert_r8_poster, assert_season_off_home
 TZ='Europe/Moscow'; Z=dt.timezone(dt.timedelta(hours=3))  # Fixed Moscow offset for these 2026/2027 fixtures, no Windows tzdata dependency
 ROOT=Path(__file__).resolve().parents[1]
@@ -23,6 +23,29 @@ def canonical_computed_color(value):
 assert canonical_computed_color('rgb(1,2,3)')==canonical_computed_color('rgba(1, 2, 3, 1)')
 assert canonical_computed_color('rgba(1,2,3,.99999)')!=canonical_computed_color('rgb(1,2,3)')
 assert canonical_computed_color('rgb(1,2,4)')!=canonical_computed_color('rgb(1,2,3)')
+# CI saw legitimate intermediate alpha 0.996 and 0.004 while the ordinary
+# 160ms button transitions were running. Those are NOT equivalent endpoint
+# colors. Keep exact numeric comparisons; measure only after the actual route,
+# current step, DOM aria-current selection, and browser CSS transitions settle.
+assert canonical_computed_color('rgba(1,2,3,0.996)')!=canonical_computed_color('rgb(1,2,3)')
+assert canonical_computed_color('rgba(1,2,3,0.004)')!=canonical_computed_color('rgba(1,2,3,0)')
+RAIL_SNAPSHOT=r"""expectedStep=>{
+    const r=document.getElementById('uxSessionSteps');
+    if(!r)return {ready:false,reason:'missing rail'};
+    const buttons=[...r.querySelectorAll('button')];
+    const sig=e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();
+      return [b.width,b.height,s.padding,s.gap,s.background,s.border,s.color,s.boxShadow,s.borderRadius]};
+    // Read all styles/layout first, explicitly flushing newly applied classes
+    // and responsive CSS before querying the browser's real transition state.
+    const rail=sig(r),buttonSigs=buttons.map(sig);
+    const logical=window.AstroLabUXSession.currentStep,route=window.AstroLabUXShell.currentRoute;
+    const active=buttons.filter(b=>b.getAttribute('aria-current')==='step').map(b=>Number(b.dataset.uxStep));
+    const activeTransitions=r.getAnimations({subtree:true})
+      .filter(a=>typeof a.transitionProperty==='string'&&(a.pending||!['idle','finished'].includes(a.playState)))
+      .map(a=>({property:a.transitionProperty,state:a.playState,pending:a.pending,target:a.effect?.target?.id||'',time:a.currentTime}));
+    return {ready:route==='session'&&logical===expectedStep&&active.length===1&&active[0]===expectedStep&&buttons.length===5&&rail[0]>0&&rail[1]>0,
+      logical,route,active,activeTransitions,rail,buttons:buttonSigs};
+}"""
 def run(site,shots):
     verify_reviewed_asset_files(site)
     errors=[]; outcomes=[]
@@ -52,11 +75,22 @@ def run(site,shots):
             assert rail.get_attribute('data-season') is None
             assert p.locator('#uxSeasonalStepArt,.ux-seasonal-step-art,.ux-seasonal-step-petals,.ux-seasonal-step-ground,.ux-spring-edge').count()==0
             assert rail.locator('button').count()==5
-        def rail_signature(p):
+        def rail_signature(p,expected_step=0):
             plain_rail(p)
-            raw=p.evaluate('''()=>{const r=document.getElementById('uxSessionSteps');const sig=e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return [b.width,b.height,s.padding,s.gap,s.background,s.border,s.color,s.boxShadow,s.borderRadius]};return {rail:sig(r),buttons:[...r.querySelectorAll('button')].map(sig)}}''')
+            # Browser polling, not a sleep in the fake calendar clock. If a
+            # wrong step or a stuck CSS transition never settles, fail and print
+            # the full observed state. Do not retry until it matches a baseline.
+            try:
+                p.wait_for_function(
+                    '(s)=>{const a=('+RAIL_SNAPSHOT+')(s);return a.ready&&a.activeTransitions.length===0}',
+                    arg=expected_step,polling=50,timeout=5000)
+            except PlaywrightTimeoutError as exc:
+                raise AssertionError(('rail did not settle',expected_step,p.evaluate(RAIL_SNAPSHOT,expected_step))) from exc
+            raw=p.evaluate(RAIL_SNAPSHOT,expected_step)
+            assert raw['ready'] and not raw['activeTransitions'],('rail changed after settle',expected_step,raw)
+            plain_rail(p)
             def canon(x):return [canonical_computed_color(v) if isinstance(v,str) else v for v in x]
-            return {'rail':canon(raw['rail']),'buttons':[canon(x) for x in raw['buttons']]}
+            return {'logical':raw['logical'],'route':raw['route'],'active':raw['active'],'rail':canon(raw['rail']),'buttons':[canon(x) for x in raw['buttons']]}
         def state(p):return p.evaluate('''()=>({science:window.getAstroLabScientificDatasetState(),star:document.getElementById('starid').value,obs:document.getElementById('obscode').value,mode:document.body.classList.contains('astrolab-pro-fits')?'PRO':document.body.classList.contains('astrolab-lab-only')?'LAB':'CSV',exportDisabled:document.getElementById('btnConvert').disabled})''')
         def hit(p,sel):
             box=p.locator(sel).bounding_box();assert box,sel
@@ -240,7 +274,8 @@ def run(site,shots):
             for time,season in [(local(2028,2,29),'winter'),(local(2028,3,1),'spring'),(local(2028,5,31),'spring'),(local(2028,6,1),'summer'),(local(2028,8,31),'summer'),(local(2028,9,1),'autumn'),(local(2028,12,1),'winter')]:
                 p.clock.set_system_time(time);p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
                 assert p.locator('#uxCurrentSession').get_attribute('data-season')==season
-                assert rail_signature(p)==ordinary,(w,season,rail_signature(p),ordinary)
+                settled=rail_signature(p)
+                assert settled==ordinary,(w,season,settled,ordinary)
                 for n in (3,1,4,0,2,0):step(p,n);plain_rail(p);assert state(p)==before
         c.close();outcomes.append('leap-feb29-march1-and-ordinary-rail-identical-all-calendar-periods-four-sizes')
         # Real local CSV import path, synthetic fixture strictly for testing.
@@ -303,13 +338,22 @@ def run(site,shots):
                 shot(p,f'r8-{season}-static-{w}x{h}')
                 p.locator('#uxThemeToggle').click();shot(p,f'r8-{season}-static-light-{w}x{h}');p.locator('#uxThemeToggle').click()
             p.set_viewport_size({'width':1366,'height':768});p.emulate_media(reduced_motion='no-preference');
-            p.wait_for_function("(id)=>{const e=document.getElementById(id),v=e?.querySelector('video');return e?.dataset.running==='true'&&e?.dataset.playing==='true'&&v?.readyState>=2&&!v.paused&&v.videoWidth===1040&&v.videoHeight===370}",arg=sid,timeout=14000)
+            def wait_playing():
+                p.wait_for_function("(id)=>{const e=document.getElementById(id),v=e?.querySelector('video');return e?.dataset.running==='true'&&e?.dataset.playing==='true'&&v?.readyState>=2&&!v.paused&&v.videoWidth===1040&&v.videoHeight===370}",arg=sid,polling=50,timeout=14000)
+            wait_playing()
             assert video.get_attribute('src') in ('assets/seasonal_scene_'+season+'_r8.mp4','assets/seasonal_scene_'+season+'_r8.webm')
             assert video.evaluate('(v)=>v.currentSrc')==p.evaluate('r=>new URL(r,document.baseURI).href',video.get_attribute('src'))
-            t=video.evaluate('(v)=>v.currentTime');p.wait_for_timeout(650);assert video.evaluate('(v)=>v.currentTime')!=t,'media not advancing'
+            t=video.evaluate('(v)=>v.currentTime')
+            # Media progresses on the browser wall clock, not the mocked date.
+            p.wait_for_function("([id,t])=>{const v=document.getElementById(id)?.querySelector('video');return v&&!v.paused&&v.currentTime!==t}",arg=[sid,t],polling=50,timeout=5000)
+            assert video.evaluate('(v)=>v.currentTime')!=t,'media not advancing'
             shot(p,f'r8-{season}-playing')
             for route in ['session','lab','settings','home','radar','home']:
                 nav(p,route);plain_rail(p);assert state(p)==baseline_state
+                # Entering Home mounts visibility synchronously, but an
+                # IntersectionObserver notification and playing event are async.
+                # Require the actual clip to resume; off-Home pause stays immediate.
+                if route=='home':wait_playing()
                 assert scene.get_attribute('data-running')==str(route=='home').lower()
                 if route!='home':assert video.evaluate('(v)=>v.paused');assert_season_off_home(p)
                 if route=='session':
@@ -317,7 +361,7 @@ def run(site,shots):
             p.evaluate("()=>{window.qaSeasonHidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.qaSeasonHidden});document.dispatchEvent(new Event('visibilitychange'));}")
             assert video.evaluate('(v)=>v.paused') and scene.get_attribute('data-running')=='false'
             p.evaluate("()=>{window.qaSeasonHidden=false;document.dispatchEvent(new Event('visibilitychange'));}")
-            p.wait_for_function("(id)=>document.getElementById(id)?.dataset.running==='true'",arg=sid)
+            wait_playing()
             p.emulate_media(reduced_motion='reduce');p.wait_for_function("(id)=>document.getElementById(id)?.dataset.running==='false'",arg=sid);assert video.evaluate('(v)=>v.paused')
         # Equal approved desktop Home heights and widths across all four palettes;
         # narrow displays retain existing intrinsic text flow (no hard clipping).

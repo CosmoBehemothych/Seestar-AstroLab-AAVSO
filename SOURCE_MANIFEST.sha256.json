@@ -471,7 +471,7 @@
     "tests/run_scope_geometry_autotest.py": "fcc56ffcd3ebf5d853b7ff973dbdd82dc71566e68a18f46938b07465aa91cd08",
     "tests/run_seasonal_clock_autotest.cjs": "711848a1b3c7136c104e7b9bf4550f5b582aa23d66bb19dfa60080ca4eda0b83",
     "tests/run_seasonal_home_only_dom_autotest.cjs": "44f7f75884e4a2fac81550ccfa8b2645b58487b219ef2b01228a75b058f01c1f",
-    "tests/run_seasonal_ux_autotest.py": "09af29cbbbef554e571a2e6595d33c5b625fd5a58a82f1b9e3d630bb3d047adc",
+    "tests/run_seasonal_ux_autotest.py": "a01bb78c84747e8832ae5e4ac4f04b99394d16b0827ef8bb3202ef56cbd5da31",
     "tests/run_security_dependency_autotest.py": "ed7e3ea245858c4f6bb149b65d27a0f861c1ec16e6d696e132103a740be469ec",
     "tests/run_seestar_wifi_inline_node.cjs": "b327195d01192facec2c6d6309cfec82f715c8735910463c6dd17b970a66c1f5",
     "tests/run_seestar_wifi_native_autotest.py": "b039b85c76f7ac6e0f3d19fe110a1170836e6aa19ef5f58d930ff389fd112d1e",
