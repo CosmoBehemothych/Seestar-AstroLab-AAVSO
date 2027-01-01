@@ -30,6 +30,15 @@ def run(site,shots):
             if p.locator('#uxgTourSkip').is_visible():p.locator('#uxgTourSkip').click()
         def nav(p,route):p.locator('#uxNav-'+route).click();p.wait_for_function('(r)=>window.AstroLabUXShell.currentRoute===r',arg=route)
         def step(p,n):p.locator('#uxStep-'+str(n)).click();p.wait_for_function('(s)=>window.AstroLabUXSession.currentStep===s',arg=n)
+        def plain_rail(p):
+            rail=p.locator('#uxSessionSteps')
+            assert rail.get_attribute('data-seasonal') is None
+            assert rail.get_attribute('data-season') is None
+            assert p.locator('#uxSeasonalStepArt,.ux-seasonal-step-art,.ux-seasonal-step-petals,.ux-seasonal-step-ground,.ux-spring-edge').count()==0
+            assert rail.locator('button').count()==5
+        def rail_signature(p):
+            plain_rail(p)
+            return p.evaluate('''()=>{const r=document.getElementById('uxSessionSteps');const sig=e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return [b.width,b.height,s.padding,s.gap,s.background,s.border,s.color,s.boxShadow,s.borderRadius]};return {rail:sig(r),buttons:[...r.querySelectorAll('button')].map(sig)}}''')
         def state(p):return p.evaluate('''()=>({science:window.getAstroLabScientificDatasetState(),star:document.getElementById('starid').value,obs:document.getElementById('obscode').value,mode:document.body.classList.contains('astrolab-pro-fits')?'PRO':document.body.classList.contains('astrolab-lab-only')?'LAB':'CSV',exportDisabled:document.getElementById('btnConvert').disabled})''')
         def hit(p,sel):
             box=p.locator(sel).bounding_box();assert box,sel
@@ -40,31 +49,28 @@ def run(site,shots):
         c,p=make(local(2026,12,15),legacy='off');assert p.locator('#uxSeasonalPromo').is_visible();p.wait_for_function("document.querySelector('#uxSeasonalCozyArt img')?.naturalWidth>0");assert p.locator('#uxSessionStatus').is_hidden() and p.locator('#uxHomeSessionDetails').is_hidden();assert p.locator('#uxHome-pro').count()==0;before=state(p)
         assert p.locator('#uxSeasonalGreeting').count()==0
         for w,h in [(1920,1080),(1366,768),(1024,768),(390,844)]:
-            p.set_viewport_size({'width':w,'height':h});hb=hit(p,'#uxCurrentSession');art=hit(p,'#uxSeasonalCozyArt')
+            p.set_viewport_size({'width':w,'height':h});p.clock.run_for(420);hb=hit(p,'#uxCurrentSession');art=hit(p,'#uxSeasonalCozyArt')
             assert within(hit(p,'#uxSeasonalPromo'),hb) and within(art,hb),(w,hb,art)
             assert art['width']>=hb['width']*.60 if w>700 else art['width']>=hb['width']*.98
-            assert p.locator('#uxSeasonalPromoSnow').get_attribute('aria-hidden')=='true'
-            assert p.evaluate("getComputedStyle(document.querySelector('#uxSeasonalCozyArt img')).objectFit==='cover'&&document.querySelector('#uxSeasonalCozyArt svg').getAttribute('preserveAspectRatio')==='xMaxYMid slice'")
+            assert p.locator('#uxSeasonalCozyArt').get_attribute('aria-hidden')=='true'
+            assert p.evaluate("getComputedStyle(document.querySelector('#uxSeasonalCozyArt img')).objectFit==='cover'&&getComputedStyle(document.querySelector('#uxSeasonalCozyArt video')).objectFit==='cover'")
             assert p.locator('#uxSessionStatus').is_hidden() and p.locator('#uxReviewSession').is_hidden()
             shot(p,f'seasonal-home-{w}x{h}')
             p.locator('#uxThemeToggle').click();shot(p,f'seasonal-home-light-{w}x{h}');p.locator('#uxThemeToggle').click()
         p.set_viewport_size({'width':1366,'height':768})
-        assert p.locator('#uxSeasonalPromoSnow .ux-seasonal-promoflake').count()==32
-        assert p.evaluate("getComputedStyle(document.querySelector('#uxSeasonalPromoSnow')).pointerEvents==='none'")
-        nav(p,'session');assert p.locator('#uxSeasonalStepArt').count()==1;p.evaluate("document.getElementById('uxSeasonalStepArt').dataset.qaIdentity='one-layer'")
+        assert p.locator('#uxSeasonalCozyArt video').count()==1
+        assert p.evaluate("getComputedStyle(document.querySelector('#uxSeasonalCozyArt')).pointerEvents==='none'")
+        nav(p,'session');plain_rail(p)
         for n in range(5):
-            step(p,n);assert p.locator('#uxSeasonalStepArt').get_attribute('data-qa-identity')=='one-layer';assert p.locator('#uxSessionSteps button').count()==5
+            step(p,n);plain_rail(p)
             assert all(p.locator('#uxStep-'+str(i)).is_visible() for i in range(5))
-            assert p.evaluate("Array.from(document.querySelectorAll('#uxSessionSteps > button')).every(b=>getComputedStyle(b).backgroundColor.startsWith('rgb(')&&getComputedStyle(b).zIndex==='1')")
             assert state(p)==before,(n,state(p),before)
         for w,h in [(1920,1080),(1366,768),(1024,768),(390,844)]:
             p.set_viewport_size({'width':w,'height':h});step(p,0);p.clock.run_for(420)
-            bounds=p.evaluate('''()=>{const box=e=>{let b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height}};const rail=document.getElementById('uxSessionSteps');return {rail:box(rail),buttons:[...rail.querySelectorAll('button')].map(box),ground:box(rail.querySelector('.ux-seasonal-step-ground')),width:innerWidth}}''')
+            bounds=p.evaluate('''()=>{const box=e=>{let b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height}};const rail=document.getElementById('uxSessionSteps');return {rail:box(rail),buttons:[...rail.querySelectorAll('button')].map(box),width:innerWidth}}''')
             p.evaluate('window.scrollTo(0,0)');shot(p,f'seasonal-steps-{w}x{h}');assert all(within(bb,bounds['rail']) for bb in bounds['buttons']),(w,bounds);assert bounds['rail']['x']+bounds['rail']['width']<=w+1,(w,bounds)
-            ground=bounds['ground'];assert ground['height']<=10.5 and all(bb['y']+bb['height']<=ground['y']+1 for bb in bounds['buttons']),(w,ground,bounds)
-            assert p.locator('#uxSeasonalStepArt .ux-seasonal-stepflake').count()==42
-            assert p.evaluate("getComputedStyle(document.querySelector('#uxSeasonalStepArt')).pointerEvents==='none'")
-        outcomes.append('home-seasonal-art-and-five-steps-responsive-science-unchanged')
+            plain_rail(p)
+        outcomes.append('winter-home-only-and-ordinary-five-steps-responsive-science-unchanged')
         # No seasonal settings or legacy mode controls; the calendar is automatic.
         removed='#uxSeasonalSettings,#chkSeasonalDecor,#chkSeasonalStatic,#uxSeasonalSettingStatus'
         nav(p,'settings');assert not p.locator(removed).count()
@@ -78,15 +84,15 @@ def run(site,shots):
         p.evaluate(f"window.safeSetStorage('{SEASONAL_MODE}','static');window.dispatchEvent(new Event('pywebviewready'))")
         p.evaluate(f"window.safeSetStorage('{SEASONAL_MODE}','off');window.dispatchEvent(new StorageEvent('storage',{{key:'{SEASONAL_MODE}',newValue:'off'}}))")
         nav(p,'home');p.wait_for_function("document.querySelector('#uxSeasonalCozyArt')?.dataset.running==='true'")
-        assert p.locator('#uxSeasonalPromoSnow').get_attribute('data-running')=='true';assert state(p)==before
+        assert p.locator('#uxSeasonalCozyArt').get_attribute('data-running')=='true';assert state(p)==before
         p.reload(wait_until='domcontentloaded');dismiss_intro(p);p.wait_for_function("document.querySelector('#uxSeasonalCozyArt')?.dataset.running==='true'")
         assert p.locator('#uxSeasonalPromo').is_visible();nav(p,'settings');assert not p.locator(removed).count()
         # Only the OS reduced-motion preference can pause decoration, including later changes.
         p.emulate_media(reduced_motion='reduce');nav(p,'home');p.wait_for_function("document.querySelector('#uxSeasonalCozyArt')?.dataset.running==='false'");assert p.locator('#uxSeasonalPromo').is_visible()
-        nav(p,'session');assert p.locator('#uxSeasonalStepArt').get_attribute('data-running')=='false';nav(p,'lab');assert p.locator('#uxSeasonalStepArt').get_attribute('data-running')=='false'
-        p.emulate_media(reduced_motion='no-preference');nav(p,'session');p.wait_for_function("document.querySelector('#uxSeasonalStepArt')?.dataset.running==='true'");nav(p,'lab');assert p.locator('#uxSeasonalStepArt').get_attribute('data-running')=='false'
+        nav(p,'session');plain_rail(p);nav(p,'lab');plain_rail(p);assert p.locator('#uxSeasonalCozyArt').get_attribute('data-running')=='false'
+        p.emulate_media(reduced_motion='no-preference');nav(p,'session');plain_rail(p);nav(p,'lab');plain_rail(p);assert p.locator('#uxSeasonalCozyArt').get_attribute('data-running')=='false'
         assert state(p)==before;c.close();outcomes.append('eight-locales-no-settings-legacy-off-static-ignored-reload-system-motion-and-inactive-route')
-        c,p=make(local(2027,1,16));assert p.locator('#uxSeasonalPromo').count()==0;nav(p,'session');assert p.locator('#uxSeasonalStepArt').count()==0;c.close();outcomes.append('jan16-removes-decoration')
+        c,p=make(local(2027,1,16));assert p.locator('#uxSeasonalPromo').is_visible();nav(p,'session');plain_rail(p);c.close();outcomes.append('jan16-remains-winter-home-only')
         c,p=make(local(2027,1,1,0,0,10));assert p.locator('#uxSeasonalGreeting').count()==0;c.close();outcomes.append('late-new-year-launch-no-catchup')
         def cross(p,year=2027):
             target=int(local(year,1,1,0,0,0,250).timestamp()*1000);t=p.evaluate('Date.now()');assert t<target,(t,target);p.clock.run_for(target-t)
@@ -94,7 +100,7 @@ def run(site,shots):
         assert p.locator('#uxSeasonalGreeting').locator('xpath=..').get_attribute('id')=='uxSessionWorkspace'
         assert p.evaluate(f"window.safeGetStorage('{YEAR}',null)")=='2027';assert p.locator('#uxSeasonalGreeting [role=dialog],#uxSeasonalGreeting audio').count()==0
         for n in (0,1,2,3,4):
-            step(p,n);assert p.locator('#uxSeasonalGreeting').is_visible();assert p.locator('#uxSeasonalGreeting').get_attribute('data-qa-identity')=='one-greeting';assert p.locator('#uxSeasonalGreeting').count()==1;assert state(p)==before
+            step(p,n);plain_rail(p);assert p.locator('#uxSeasonalGreeting').is_visible();assert p.locator('#uxSeasonalGreeting').get_attribute('data-qa-identity')=='one-greeting';assert p.locator('#uxSeasonalGreeting').count()==1;assert state(p)==before
         for w,h in [(1920,1080),(1366,768),(1024,768)]:
             p.set_viewport_size({'width':w,'height':h});step(p,0);p.clock.run_for(420)
             bounds=p.evaluate('''()=>{const box=e=>{let b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height}};return {greeting:box(document.getElementById('uxSeasonalGreeting')),dismiss:box(document.getElementById('uxSeasonalDismiss')),rail:box(document.getElementById('uxSessionSteps'))}}''')
@@ -103,16 +109,210 @@ def run(site,shots):
         c,p=make(local(2026,12,31,23,59,15),True);cross(p);p.locator('#uxSeasonalGreeting').wait_for(state='visible');assert p.locator('#uxSeasonalGreeting').get_attribute('data-motion')=='static';assert p.evaluate("getComputedStyle(document.querySelector('#uxSeasonalGreetingSnow .ux-seasonal-greetingflake')).animationName==='none'");assert p.locator('#uxSeasonalGreeting').locator('xpath=..').get_attribute('id')=='uxRoute-home';shot(p,'newyear-home-static');c.close();outcomes.append('midnight-home-reduced-motion-static')
         c,p=make(local(2026,12,31,23,59,15));nav(p,'session');step(p,2)
         p.evaluate("()=>{window.qaSeasonHidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.qaSeasonHidden});document.dispatchEvent(new Event('visibilitychange'));}")
-        assert p.locator('#uxSeasonalStepArt').get_attribute('data-running')=='false';cross(p)
+        plain_rail(p);cross(p)
         assert p.locator('#uxSeasonalGreeting').count()==1 and p.locator('#uxSeasonalGreeting').get_attribute('data-motion')=='static'
         p.evaluate("()=>{window.qaSeasonHidden=false;document.dispatchEvent(new Event('visibilitychange'));}")
         assert p.locator('#uxSeasonalGreeting').is_visible() and p.locator('#uxSeasonalGreeting').get_attribute('data-motion')=='static';assert p.evaluate(f"window.safeGetStorage('{YEAR}',null)")=='2027';c.close();outcomes.append('continuous-minimized-clock-observation-static-no-delayed-animation')
         c,p=make(local(2026,12,31,23,59,40));p.clock.fast_forward(90000);assert p.locator('#uxSeasonalGreeting').count()==0;c.close();outcomes.append('sleep-skip-catchup')
         c,p=make(local(2026,12,31,23,59,20));p.clock.set_system_time(local(2027,1,1,0,0,0,100));p.clock.run_for(60000);assert p.locator('#uxSeasonalGreeting').count()==0;c.close();outcomes.append('clock-jump-skip-catchup')
-        c,p=make(local(2027,11,30,23,59,15),legacy='off');assert p.locator('#uxSeasonalPromo').count()==0
-        target=int(local(2027,12,1,0,0,0,300).timestamp()*1000);p.clock.run_for(target-p.evaluate('Date.now()'));p.locator('#uxSeasonalPromo').wait_for(state='visible');assert '2027–2028' in p.locator('#uxSeasonalPromo').inner_text();assert p.locator('#uxSeasonalStepArt').count()==1;c.close();outcomes.append('future-dec1-automatically-starts-with-legacy-off')
+        c,p=make(local(2027,11,30,23,59,15),legacy='off');assert p.locator('#uxCurrentSession').get_attribute('data-season')=='autumn'
+        target=int(local(2027,12,1,0,0,0,300).timestamp()*1000);p.clock.run_for(target-p.evaluate('Date.now()'));p.locator('#uxSeasonalPromo').wait_for(state='visible');assert '2027–2028' in p.locator('#uxSeasonalPromo').inner_text();plain_rail(p);c.close();outcomes.append('future-dec1-automatically-starts-with-legacy-off')
         c,p=make(local(2027,12,31,23,59,15),legacy='static',last_year=2027);cross(p,2028);p.locator('#uxSeasonalGreeting').wait_for(state='visible');assert '2028' in p.locator('#uxSeasonalGreeting').inner_text();assert p.locator('#uxSeasonalGreeting').get_attribute('data-motion')=='play';assert p.evaluate(f"window.safeGetStorage('{YEAR}',null)")=='2028';p.locator('#uxSeasonalDismiss').click();assert p.locator('#uxSeasonalGreeting').count()==0;c.close();outcomes.append('future-new-year-is-automatic-and-new-year-dismissal-remains')
-        c,p=make(local(2028,1,15,23,59,15),legacy='off');assert p.locator('#uxSeasonalPromo').is_visible();target=int(local(2028,1,16,0,0,0,300).timestamp()*1000);p.clock.run_for(target-p.evaluate('Date.now()'));assert p.locator('#uxSeasonalPromo').count()==0 and p.locator('#uxSeasonalStepArt').count()==0;c.close();outcomes.append('future-jan16-removes-decoration-live')
+        c,p=make(local(2028,1,15,23,59,15),legacy='off');assert p.locator('#uxSeasonalPromo').is_visible();target=int(local(2028,1,16,0,0,0,300).timestamp()*1000);p.clock.run_for(target-p.evaluate('Date.now()'));assert p.locator('#uxSeasonalPromo').is_visible();plain_rail(p);c.close();outcomes.append('future-jan16-remains-winter-live')
+        # Spring acceptance: live boundary with the real entrypoint, no user
+        # switch, no stale winter/NY art, and a single inert decoration layer.
+        c,p=make(local(2027,2,28,23,59,15),legacy='off')
+        assert p.locator('#uxCurrentSession').get_attribute('data-season')=='winter'
+        nav(p,'session');step(p,3);plain_rail(p);before=state(p)
+        target=int(local(2027,3,1,0,0,0,300).timestamp()*1000)
+        p.clock.run_for(target-p.evaluate('Date.now()'))
+        plain_rail(p)
+        assert p.locator('#uxCurrentSession').get_attribute('data-season')=='spring'
+        assert p.locator('#uxSeasonalPromoSnow,#uxSeasonalCozyArt,#uxSeasonalGreeting').count()==0
+        assert state(p)==before
+        for n in (3,1,4,0,2,4,0):
+            step(p,n);plain_rail(p);assert state(p)==before
+        nav(p,'lab');plain_rail(p);assert p.locator('#uxSeasonalSpringArt').get_attribute('data-running')=='false'
+        nav(p,'home');p.wait_for_function("document.querySelector('#uxSeasonalSpringArt img')?.naturalWidth>0")
+        p.locator('#uxSeasonalPromo').wait_for(state='visible')
+        assert p.locator('#uxCurrentSession').get_attribute('data-season')=='spring'
+        assert 'Весенняя обсерватория · 2027'==p.locator('#uxSeasonalPromo .ux-seasonal-season').text_content()
+        assert 'Новый сезон'==p.locator('#uxSeasonalPromo .ux-seasonal-title-a').text_content()
+        assert p.locator('#uxSeasonalSpringArt video').count()==1
+        assert p.evaluate("document.querySelector('#uxSeasonalSpringArt img').naturalWidth===1040&&document.querySelector('#uxSeasonalSpringArt img').naturalHeight===370")
+        assert p.locator('#uxSessionStatus').is_hidden() and p.locator('#uxHomeSessionDetails').is_hidden()
+        for w,h in [(1920,1080),(1366,768),(1024,768),(390,844)]:
+            p.set_viewport_size({'width':w,'height':h});p.clock.run_for(420);hb=hit(p,'#uxCurrentSession')
+            assert within(hit(p,'#uxSeasonalPromo'),hb) and within(hit(p,'#uxSeasonalSpringArt'),hb)
+            assert p.evaluate("getComputedStyle(document.querySelector('#uxSeasonalSpringArt img')).objectFit==='cover'")
+            assert p.evaluate("getComputedStyle(document.querySelector('#uxSeasonalSpringArt')).pointerEvents==='none'")
+            shot(p,f'spring-home-{w}x{h}')
+            p.locator('#uxThemeToggle').click();shot(p,f'spring-home-light-{w}x{h}');p.locator('#uxThemeToggle').click()
+        nav(p,'session')
+        for w,h in [(1920,1080),(1366,768),(1024,768),(390,844)]:
+            p.set_viewport_size({'width':w,'height':h});step(p,0)
+            for n in (3,4,1,2,0):step(p,n);assert state(p)==before
+            bounds=p.evaluate('''()=>{const box=e=>{let b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height}};const rail=document.getElementById('uxSessionSteps');return {rail:box(rail),buttons:[...rail.querySelectorAll('button')].map(box),width:innerWidth}}''')
+            assert all(within(bb,bounds['rail']) for bb in bounds['buttons']),(w,bounds)
+            assert bounds['rail']['x']+bounds['rail']['width']<=w+1,(w,bounds)
+            assert p.evaluate("Array.from(document.querySelectorAll('#uxSessionSteps>button')).every(b=>{let r=b.getBoundingClientRect();let e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return b.contains(e)})")
+            plain_rail(p)
+            p.evaluate('window.scrollTo(0,0)');shot(p,f'spring-steps-{w}x{h}')
+        p.set_viewport_size({'width':1366,'height':768})
+        nav(p,'settings');assert not p.locator(removed).count()
+        spring_labels=set()
+        for l in opts:
+            p.evaluate("l=>{const s=document.querySelector('#langSelect');s.value=l;s.dispatchEvent(new Event('change',{bubbles:true}));}",l);p.wait_for_timeout(70)
+            assert not p.locator(removed).count(),l
+            label=p.locator('#uxSeasonalPromo .ux-seasonal-season').text_content()
+            assert label and '2027' in label
+            spring_labels.add(label)
+        assert len(spring_labels)==8 and sum('English' in x for x in spring_labels)==1,spring_labels
+        p.emulate_media(reduced_motion='reduce');nav(p,'session')
+        plain_rail(p);assert p.locator('#uxSeasonalSpringArt').get_attribute('data-running')=='false'
+        nav(p,'home');assert p.locator('#uxSeasonalSpringArt').get_attribute('data-running')=='false'
+        assert p.locator('#uxSeasonalPromo').is_visible()
+        p.emulate_media(reduced_motion='no-preference')
+        p.wait_for_function("document.querySelector('#uxSeasonalSpringArt')?.dataset.running==='true'")
+        p.evaluate("()=>{window.qaSeasonHidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.qaSeasonHidden});document.dispatchEvent(new Event('visibilitychange'));}")
+        assert p.locator('#uxSeasonalSpringArt').get_attribute('data-running')=='false'
+        p.evaluate("()=>{window.qaSeasonHidden=false;document.dispatchEvent(new Event('visibilitychange'));}")
+        p.wait_for_function("document.querySelector('#uxSeasonalSpringArt')?.dataset.running==='true'")
+        assert state(p)==before
+        c.close();outcomes.append('spring-live-march1-home-only-five-steps-four-sizes-eight-locales-motion-science-unchanged')
+        c,p=make(local(2027,5,31,23,59,15));nav(p,'session');step(p,2);before=state(p)
+        assert p.locator('#uxCurrentSession').get_attribute('data-season')=='spring';plain_rail(p)
+        target=int(local(2027,6,1,0,0,0,300).timestamp()*1000)
+        p.clock.run_for(target-p.evaluate('Date.now()'))
+        assert p.locator('#uxSeasonalStepArt,#uxSeasonalSpringArt,#uxSeasonalSpringPetals').count()==0
+        assert p.locator('#uxSeasonalSummerArt').count()==1 and p.locator('#uxCurrentSession').get_attribute('data-season')=='summer'
+        assert p.locator('#uxSessionSteps').get_attribute('data-seasonal') is None
+        assert p.locator('#uxSessionSteps button').count()==5 and state(p)==before
+        for n in range(5):step(p,n);assert state(p)==before
+        c.close();outcomes.append('spring-live-june1-summer-decoration-replaces-spring')
+        c,p=make(local(2028,3,1),legacy='static')
+        assert p.locator('#uxCurrentSession').get_attribute('data-season')=='spring'
+        assert '2028' in p.locator('#uxSeasonalPromo').inner_text()
+        # A local-clock jump is reconciled on resume, without leaking art
+        # across seasonal boundaries or replaying a New Year event.
+        p.clock.set_system_time(local(2028,12,15))
+        p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        assert p.locator('#uxCurrentSession').get_attribute('data-season')=='winter'
+        assert p.locator('#uxSeasonalSpringArt,#uxSeasonalSpringPetals').count()==0
+        assert p.locator('#uxSeasonalCozyArt').count()==1
+        plain_rail(p)
+        p.clock.set_system_time(local(2029,3,15))
+        p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        assert p.locator('#uxCurrentSession').get_attribute('data-season')=='spring'
+        assert p.locator('#uxSeasonalCozyArt,#uxSeasonalPromoSnow,#uxSeasonalGreeting').count()==0
+        plain_rail(p)
+        c.close();outcomes.append('spring-annual-repeat-clock-switch-winter-spring-cleanup')
+        c,p=make(local(2028,2,29,23,59,15));nav(p,'session');step(p,0);before=state(p)
+        assert p.locator('#uxCurrentSession').get_attribute('data-season')=='winter'
+        leap_rail=rail_signature(p)
+        target=int(local(2028,3,1,0,0,0,300).timestamp()*1000);p.clock.run_for(target-p.evaluate('Date.now()'))
+        assert p.locator('#uxCurrentSession').get_attribute('data-season')=='spring'
+        assert rail_signature(p)==leap_rail and state(p)==before
+        # Same exact computed ordinary rail across all calendar periods and four sizes.
+        for w,h in [(1920,1080),(1366,768),(1024,768),(390,844)]:
+            p.set_viewport_size({'width':w,'height':h});p.clock.run_for(420);step(p,0)
+            p.clock.set_system_time(local(2028,9,15));p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            assert p.locator('#uxCurrentSession').get_attribute('data-season')=='autumn'
+            ordinary=rail_signature(p)
+            for time,season in [(local(2028,2,29),'winter'),(local(2028,3,1),'spring'),(local(2028,5,31),'spring'),(local(2028,6,1),'summer'),(local(2028,8,31),'summer'),(local(2028,9,1),'autumn'),(local(2028,12,1),'winter')]:
+                p.clock.set_system_time(time);p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+                assert p.locator('#uxCurrentSession').get_attribute('data-season')==season
+                assert rail_signature(p)==ordinary,(w,season,rail_signature(p),ordinary)
+                for n in (3,1,4,0,2,0):step(p,n);plain_rail(p);assert state(p)==before
+        c.close();outcomes.append('leap-feb29-march1-and-ordinary-rail-identical-all-calendar-periods-four-sizes')
+        # Real local CSV import path, synthetic fixture strictly for testing.
+        # Do not publish or screenshot these fixture scientific observations.
+        from capture_a9_guide_screens import csv_fixture, close_warnings
+        c,p=make(local(2027,2,28,23,59,15),True)
+        nav(p,'session');step(p,0)
+        p.locator('#btnModeExportAavso').click()
+        p.locator('#starid').fill('W UMa')
+        if p.locator('#obscode').is_visible():p.locator('#obscode').fill('DEMO')
+        step(p,1)
+        p.locator('#csvFile').set_input_files({'name':'test_only_frame.csv','mimeType':'text/csv','buffer':csv_fixture(1).encode()})
+        p.wait_for_function("window.getAstroLabScientificDatasetState()?.csvReview?.measured===1")
+        p.clock.run_for(700);close_warnings(p)
+        step(p,2);close_warnings(p)
+        def loaded_snapshot(p):
+            return p.evaluate("()=>({state:window.getAstroLabScientificDatasetState(),csv:window._exposedCurrentCsvText,points:window.parseCurrentCsvPoints(),convertDisabled:document.getElementById('btnConvert').disabled})")
+        loaded=loaded_snapshot(p)
+        assert loaded['csv'] and loaded['points'] and loaded['state']['csvReview']['measured']==1
+        assert loaded['convertDisabled']
+        target=int(local(2027,3,1,0,0,0,300).timestamp()*1000)
+        p.clock.run_for(target-p.evaluate('Date.now()'))
+        assert p.locator('#uxCurrentSession').get_attribute('data-season')=='spring';plain_rail(p)
+        assert loaded_snapshot(p)==loaded
+        for n in (4,1,3,2,0,2):
+            close_warnings(p);step(p,n);assert loaded_snapshot(p)==loaded
+        nav(p,'home');assert p.locator('#uxHomeSessionDetails').is_visible()
+        assert loaded_snapshot(p)==loaded
+        nav(p,'session');step(p,2)
+        assert loaded_snapshot(p)==loaded
+        c.close();outcomes.append('spring-local-csv-import-nonempty-quality-points-export-gate-unchanged')
+        # Four-season art playback and real local assets. Keep the approved panel
+        # geometry, actual text DOM, all 8 locales and arbitrary wizard routes.
+        season_ids={"winter":"uxSeasonalCozyArt","spring":"uxSeasonalSpringArt","summer":"uxSeasonalSummerArt","autumn":"uxSeasonalAutumnArt"}
+        c,p=make(local(2028,2,29),True,legacy='off');baseline_state=state(p)
+        measurements={}
+        for date,season in [(local(2028,2,29),'winter'),(local(2028,3,1),'spring'),(local(2028,6,1),'summer'),(local(2028,9,1),'autumn')]:
+            p.clock.set_system_time(date);p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            sid=season_ids[season];sel='#'+sid;scene=p.locator(sel);video=p.locator(sel+' video');poster=p.locator(sel+' img')
+            assert p.locator('#uxCurrentSession').get_attribute('data-season')==season
+            assert p.locator('#uxCurrentSession > .ux-seasonal-scene').count()==1
+            assert scene.get_attribute('aria-hidden')=='true' and scene.get_attribute('inert')==''
+            p.wait_for_function("(id)=>document.querySelector('#'+id+' img')?.naturalWidth===1040&&document.querySelector('#'+id+' img')?.naturalHeight===370",arg=sid)
+            assert video.get_attribute('src') is None  # reduced motion never loads a new clip
+            assert scene.get_attribute('data-running')=='false'
+            assert p.evaluate("(id)=>{const a=document.getElementById(id);return getComputedStyle(a).pointerEvents==='none'&&a.querySelector('video').muted&&a.querySelector('video').loop&&a.querySelector('video').playsInline}",sid)
+            labels4=set()
+            for l in opts:
+                p.evaluate("l=>{const s=document.querySelector('#langSelect');s.value=l;s.dispatchEvent(new Event('change',{bubbles:true}));}",l);p.wait_for_timeout(70)
+                labels4.add(p.locator('#uxSeasonalPromo .ux-seasonal-season').text_content())
+                assert state(p)==baseline_state
+            assert len(labels4)==8 and sum('English' in x for x in labels4)==1
+            p.evaluate("()=>{const s=document.querySelector('#langSelect');s.value='ru';s.dispatchEvent(new Event('change',{bubbles:true}));}")
+            for w,h in [(1920,1080),(1366,768),(1024,768),(390,844)]:
+                p.set_viewport_size({'width':w,'height':h});p.clock.run_for(420);hb=hit(p,'#uxCurrentSession')
+                assert within(hit(p,sel),hb) and within(hit(p,'#uxSeasonalPromo'),hb)
+                assert p.evaluate("(id)=>getComputedStyle(document.getElementById(id).querySelector('video')).objectFit==='cover'",sid)
+                measurements[(season,w)]=(hb['width'],hb['height'])
+                shot(p,f'r8-{season}-static-{w}x{h}')
+                p.locator('#uxThemeToggle').click();shot(p,f'r8-{season}-static-light-{w}x{h}');p.locator('#uxThemeToggle').click()
+            p.set_viewport_size({'width':1366,'height':768});p.emulate_media(reduced_motion='no-preference');
+            p.wait_for_function("(id)=>{const e=document.getElementById(id),v=e?.querySelector('video');return e?.dataset.running==='true'&&e?.dataset.playing==='true'&&v?.readyState>=2&&!v.paused&&v.videoWidth===1040&&v.videoHeight===370}",arg=sid,timeout=14000)
+            assert video.get_attribute('src').endswith(('.mp4','.webm')) and ('seasonal_scene_'+season+'_r8') in video.get_attribute('src')
+            t=video.evaluate('(v)=>v.currentTime');p.wait_for_timeout(650);assert video.evaluate('(v)=>v.currentTime')!=t,'media not advancing'
+            shot(p,f'r8-{season}-playing')
+            for route in ['session','lab','settings','home','radar','home']:
+                nav(p,route);plain_rail(p);assert state(p)==baseline_state
+                assert scene.get_attribute('data-running')==str(route=='home').lower()
+                if route!='home':assert video.evaluate('(v)=>v.paused')
+                if route=='session':
+                    for n in (3,1,4,0,2,4,0):step(p,n);assert state(p)==baseline_state;plain_rail(p)
+            p.evaluate("()=>{window.qaSeasonHidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.qaSeasonHidden});document.dispatchEvent(new Event('visibilitychange'));}")
+            assert video.evaluate('(v)=>v.paused') and scene.get_attribute('data-running')=='false'
+            p.evaluate("()=>{window.qaSeasonHidden=false;document.dispatchEvent(new Event('visibilitychange'));}")
+            p.wait_for_function("(id)=>document.getElementById(id)?.dataset.running==='true'",arg=sid)
+            p.emulate_media(reduced_motion='reduce');p.wait_for_function("(id)=>document.getElementById(id)?.dataset.running==='false'",arg=sid);assert video.evaluate('(v)=>v.paused')
+        # Equal approved desktop Home heights and widths across all four palettes;
+        # narrow displays retain existing intrinsic text flow (no hard clipping).
+        for w in (1920,1366,1024):
+            original=measurements[('winter',w)]
+            for season in season_ids:
+                assert all(abs(a-b)<=1 for a,b in zip(original,measurements[(season,w)])),(season,w,measurements)
+        p.clock.set_system_time(local(2028,8,31,23,59,15));p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        old_video=p.locator('#uxSeasonalSummerArt video').element_handle();nav(p,'session');step(p,3)
+        target=int(local(2028,9,1,0,0,0,300).timestamp()*1000);p.clock.run_for(target-p.evaluate('Date.now()'))
+        assert p.locator('#uxSeasonalAutumnArt').count()==1 and p.locator('#uxSeasonalSummerArt').count()==0
+        assert old_video.evaluate('(v)=>v.paused&&!v.hasAttribute("src")');assert state(p)==baseline_state;plain_rail(p)
+        nav(p,'home');p.reload(wait_until='domcontentloaded');dismiss_intro(p);p.wait_for_function("document.querySelector('#uxCurrentSession')?.dataset.season==='autumn'")
+        assert p.locator('#uxCurrentSession > .ux-seasonal-scene').count()==1;plain_rail(p);c.close()
+        outcomes.append('r8-four-seasons-actual-media-and-poster-all-locales-responsive-themes-routes-visibility-reopen')
         assert not errors,errors;b.close()
     print(json.dumps({'result':'PASS','cases':outcomes,'locales':len(labels),'screenshots':sorted(str(x.name) for x in shots.glob('*.png')) if shots else [],'errors':errors},ensure_ascii=False))
 if __name__=='__main__':

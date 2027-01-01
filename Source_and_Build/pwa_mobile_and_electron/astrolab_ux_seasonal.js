@@ -5,8 +5,20 @@
 (function seasonalModule(){
   'use strict';
   const YEAR_KEY='astrolab_seasonal_newyear_year_v1';
-  function isSeason(d){return d instanceof Date && Number.isFinite(d.getTime())&&(d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=15));}
-  function localSeasonYear(d){const y=d.getFullYear();return d.getMonth()===0?`${y-1}–${y}`:`${y}–${y+1}`;}
+  function isSeason(d){return d instanceof Date && Number.isFinite(d.getTime())&&(d.getMonth()===11||d.getMonth()<=1);}
+  // isSeason is the winter-only calendar API. Winter: Dec 1 through the
+  // last day of February; spring: Mar 1 through May 31, local time.
+  // Summer: Jun 1–Aug 31; autumn: Sep 1–Nov 30, local time.
+  function seasonForDate(d){
+    if(isSeason(d))return 'winter';
+    if(!(d instanceof Date)||!Number.isFinite(d.getTime()))return null;
+    const m=d.getMonth();
+    if(m>=2&&m<=4)return 'spring';
+    if(m>=5&&m<=7)return 'summer';
+    if(m>=8&&m<=10)return 'autumn';
+    return null;
+  }
+  function localSeasonYear(d){const y=d.getFullYear();return d.getMonth()<=1?`${y-1}–${y}`:`${y}–${y+1}`;}
   function sampleAt(wall,mono,visible=true){const d=new Date(wall);return {wall,mono,visible,offset:d.getTimezoneOffset()};}
   function crossingYear(prev,cur,{lastYear=0,quarantineUntil=0}={}){
     if(!prev||!cur||typeof prev.visible!=='boolean'||prev.visible!==cur.visible||!Number.isFinite(prev.wall)||!Number.isFinite(cur.wall)||!Number.isFinite(prev.mono)||!Number.isFinite(cur.mono)||prev.offset!==cur.offset||cur.mono<quarantineUntil)return null;
@@ -25,11 +37,10 @@
     const remaining=nextNewYear-wall;
     if(remaining>=0&&remaining<=5000||wall-currentNewYear>=0&&wall-currentNewYear<=1500)return 100;
     if(remaining>5000&&remaining<65000)return Math.max(100,remaining-5000);
-    let nextBoundary=d.getMonth()===0&&d.getDate()<=15?new Date(y,0,16).getTime():d.getMonth()!==11?new Date(y,11,1).getTime():nextNewYear;
-    if(nextBoundary<=wall)nextBoundary=new Date(y+1,11,1).getTime();
+    const nextBoundary=[new Date(y,2,1),new Date(y,5,1),new Date(y,8,1),new Date(y,11,1),new Date(y+1,0,1)].map(Number).find(t=>t>wall)??nextNewYear;
     return Math.max(100,Math.min(60000,nextBoundary-wall+25));
   }
-  const policy=Object.freeze({isSeason,localSeasonYear,sampleAt,crossingYear,delayFor});
+  const policy=Object.freeze({isSeason,seasonForDate,localSeasonYear,sampleAt,crossingYear,delayFor});
   if(typeof module==='object'&&module.exports){module.exports=policy;return;}
   if(typeof document==='undefined'||!window.AstroLabUXShell)return;
   const $=id=>document.getElementById(id),shell=window.AstroLabUXShell;
@@ -43,6 +54,37 @@
     zh:['冬季主题','温暖的夜晚','和晴朗的星空！','愿每一帧都带来小小的发现。','新年快乐！','感谢您与我们一起迎接这个夜晚。','愿新的一年带来晴朗的夜空、惊喜的发现和温暖的相聚。','诚挚祝福，AstroLab 团队','关闭新年祝福','新年'],
     cs:['Zimní sezóna','Příjemné večery','a jasnou oblohu!','Ať každý snímek přinese malý objev.','Šťastný nový rok!','Děkujeme, že tuto noc vítáte s námi.','Ať nadcházející rok přinese jasné noci, objevy a milá setkání.','S vřelými pozdravy, tým AstroLab','Zavřít novoroční přání','Nový rok']
   };
+  // The spring copy is independent of the existing New Year greetings.
+  // Tamazight uses the same clearly labelled English fallback as winter.
+  const SPRING_TEXT={
+    en:['Spring observatory','A new season','of discovery!','Wishing you clear evenings and successful observations!'],
+    ru:['Весенняя обсерватория','Новый сезон','открытий!','Ясных вечеров и удачных наблюдений!'],
+    de:['Frühlingsobservatorium','Eine neue Saison','voller Entdeckungen!','Klare Abende und erfolgreiche Beobachtungen!'],
+    fr:['Observatoire de printemps','Une nouvelle saison','de découvertes !','Des soirées dégagées et de belles observations !'],
+    es:['Observatorio de primavera','¡Una nueva temporada','de descubrimientos!','¡Noches despejadas y observaciones exitosas!'],
+    zh:['春日天文台','全新的观测季','开启新的发现！','愿您拥有晴朗的夜晚，观测顺利！'],
+    cs:['Jarní observatoř','Nová sezóna','objevů!','Jasné večery a úspěšná pozorování!']
+  };
+  const SUMMER_TEXT={
+    en:['Summer observatory','Summer nights','of discovery!','Wishing you clear skies and successful observations!'],
+    ru:['Летняя обсерватория','Летние ночи','открытий!','Ясного неба и удачных наблюдений!'],
+    de:['Sommerobservatorium','Sommernächte','voller Entdeckungen!','Klarer Himmel und erfolgreiche Beobachtungen!'],
+    fr:['Observatoire d’été','Des nuits d’été','riches en découvertes !','Des ciels dégagés et de belles observations !'],
+    es:['Observatorio de verano','¡Noches de verano','llenas de descubrimientos!','¡Cielos despejados y observaciones exitosas!'],
+    zh:['夏日天文台','夏日夜空','探索新的发现！','愿您拥有晴朗的星空，观测顺利！'],
+    cs:['Letní observatoř','Letní noci','plné objevů!','Jasnou oblohu a úspěšná pozorování!']
+  };
+  const AUTUMN_TEXT={
+    en:['Autumn observatory','Autumn under','a starry sky','Wishing you cozy evenings and successful observations!'],
+    ru:['Осенняя обсерватория','Осень под','звёздным небом','Уютных вечеров и удачных наблюдений!'],
+    de:['Herbstobservatorium','Herbst unter','dem Sternenhimmel','Gemütliche Abende und erfolgreiche Beobachtungen!'],
+    fr:['Observatoire d’automne','L’automne sous','un ciel étoilé','Des soirées douillettes et de belles observations !'],
+    es:['Observatorio de otoño','Otoño bajo','un cielo estrellado','¡Noches acogedoras y observaciones exitosas!'],
+    zh:['秋日天文台','秋日仰望','璀璨星空','愿您度过温馨的夜晚，观测顺利！'],
+    cs:['Podzimní observatoř','Podzim pod','hvězdnou oblohou','Příjemné večery a úspěšná pozorování!']
+  };
+  const SEASON_TEXT={winter:TEXT,spring:SPRING_TEXT,summer:SUMMER_TEXT,autumn:AUTUMN_TEXT};
+  const SCENE_IDS={winter:'uxSeasonalCozyArt',spring:'uxSeasonalSpringArt',summer:'uxSeasonalSummerArt',autumn:'uxSeasonalAutumnArt'};
   const locale=()=>{const l=String(window.AstroLabUX?.lang?.()||document.documentElement.lang||'en').toLowerCase().split('-')[0];return ({cz:'cs',be:'ber'}[l]||l);};
   const T=i=>(TEXT[locale()]||TEXT.en)[i];
   const read=k=>{try{return window.safeGetStorage?.(k,null)??localStorage.getItem(k);}catch(_){return null;}};
@@ -50,40 +92,61 @@
   // Old off/static settings are deliberately ignored: the calendar alone controls
   // seasonal artwork, and the operating-system motion preference controls animation.
   let lastYear=Number(read(YEAR_KEY))||0,activeYear=null,animEnd=0,animTimer=null;
-  let promo=null,heroArt=null,promoSnow=null,stepArt=null,greeting=null;
-  const hero=$('uxCurrentSession'),steps=$('uxSessionSteps');
+  let promo=null,heroArt=null,greeting=null,mountedSeason=null;
+  let sceneVideo=null,sceneActive=false,sceneEpoch=0;
+  const hero=$('uxCurrentSession');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)'), staticMode=()=>reduce.matches;
   const now=()=>sampleAt(Date.now(),performance.now(),!document.hidden);
   const e=(tag,id,cls,parent)=>{const n=document.createElement(tag);if(id)n.id=id;if(cls)n.className=cls;if(parent)parent.append(n);return n;};
   const NS='http://www.w3.org/2000/svg';
   const sv=(tag,attrs,parent)=>{const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,String(v));if(parent)parent.append(n);return n;};
   const rand=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-  let intersections={home:true,session:true};
-  const io=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>{for(const entry of es){if(entry.target===hero)intersections.home=entry.isIntersecting&&entry.intersectionRatio>0;else if(entry.target===steps)intersections.session=entry.isIntersecting&&entry.intersectionRatio>0;}refreshMotion();},{threshold:0}):null;
-  if(hero)io?.observe(hero);if(steps)io?.observe(steps);
+  let intersections={home:true};
+  const io=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>{for(const entry of es){if(entry.target===hero)intersections.home=entry.isIntersecting&&entry.intersectionRatio>0;}refreshMotion();},{threshold:0}):null;
+  if(hero)io?.observe(hero);
   function makeArt(parent,id,src,viewBox,alignment='xMaxYMax meet'){
     const art=e('div',id,'ux-seasonal-art',parent);art.setAttribute('aria-hidden','true');art.setAttribute('inert','');
     const im=e('img',null,'ux-seasonal-image',art);im.alt='';im.decoding='async';im.draggable=false;im.src=src;
     const v=sv('svg',{viewBox,preserveAspectRatio:alignment,class:'ux-seasonal-effects','aria-hidden':'true',focusable:'false'},art);return {art,v};
   }
-  function makeCozyArt(){
-    const {art,v}=makeArt(hero,'uxSeasonalCozyArt','assets/seasonal_cozy_s30pro.webp','550 0 1122 941','xMaxYMid slice');
-    const defs=sv('defs',{},v),clip=sv('clipPath',{id:'uxSeasonalWindowClip'},defs);
-    const rects=[[934,8,157,88],[1115,8,232,88],[1377,8,170,88],[934,130,158,240],[1115,131,230,150],[1377,131,127,269]];
-    for(const [x,y,w,h] of rects)sv('rect',{x,y,width:w,height:h},clip);
-    const grad=sv('radialGradient',{id:'uxSeasonalBulbGlow'},defs);sv('stop',{offset:'0','stop-color':'#fff4c4','stop-opacity':'.9'},grad);sv('stop',{offset:'.42','stop-color':'#ffc063','stop-opacity':'.45'},grad);sv('stop',{offset:'1','stop-color':'#ffc063','stop-opacity':'0'},grad);
-    const snow=sv('g',{'clip-path':'url(#uxSeasonalWindowClip)'},v),r=rand(12343);
-    for(const [x,y,w,h] of rects){const count=h>100?9:4;for(let i=0;i<count;i++){
-      const cx=x+8+r()*(w-16),cy=y-h-r()*h,rr=2.2+r()*2.2,c=sv('circle',{cx,cy,r:rr,fill:'#deefff',class:'ux-seasonal-windowflake'},snow);
-      c.style.setProperty('--flake-dy',`${h*3}px`);c.style.setProperty('--flake-dx',`${(r()-.5)*18}px`);c.style.setProperty('--flake-time',`${8+r()*5}s`);c.style.setProperty('--flake-delay',`${-r()*12}s`);
-    }}
-    const lightPositions=[[1625,153],[1661,151],[1576,241],[1635,264],[1552,341],[1579,357],[1491,439],[1474,528],[1517,542],[1578,648],[1650,617],[1536,642],[1622,46]];
-    for(const [i,[cx,cy]] of lightPositions.entries()){
-      const g=sv('g',{class:'ux-seasonal-light'},v);g.style.setProperty('--light-delay',`${-i*.56}s`);
-      sv('circle',{cx,cy,r:22,fill:'url(#uxSeasonalBulbGlow)'},g);sv('circle',{cx,cy,r:3.0,fill:'#ffefcf',opacity:'.9'},g);
-    }
-    for(let i=0;i<3;i++){const path=sv('path',{d:`M${1139+i*7} 541 Q${1124+i*8} 519 ${1142+i*6} 501 T${1140+i*5} 470`,fill:'none',stroke:'#e1edf0','stroke-width':'4','stroke-linecap':'round',class:'ux-seasonal-steam'},v);path.style.setProperty('--steam-delay',`${-i*1.35}s`);}
+  function makeSeasonScene(season){
+    // Approved R8/R6 localized art-only loop; the real DOM provides all UI/data.
+    // No screenshot, network service, audio, canvas or animation outside the hero.
+    const art=e('div',SCENE_IDS[season],'ux-seasonal-art ux-seasonal-scene',hero);
+    art.setAttribute('aria-hidden','true');art.setAttribute('inert','');art.dataset.running='false';art.dataset.playing='false';
+    const stem='assets/seasonal_scene_'+season+'_r8';
+    const im=e('img',null,'ux-seasonal-image ux-seasonal-poster',art);
+    im.alt='';im.decoding='async';im.draggable=false;im.src=stem+'.webp';
+    const video=e('video',null,'ux-seasonal-video',art);
+    video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;
+    video.preload='none';video.tabIndex=-1;video.disablePictureInPicture=true;
+    video.setAttribute('muted','');video.setAttribute('playsinline','');video.setAttribute('aria-hidden','true');
+    video.addEventListener('playing',()=>{if(sceneVideo===video&&sceneActive)art.dataset.playing='true';else video.pause();});
+    video.addEventListener('pause',()=>{if(sceneVideo===video)art.dataset.playing='false';});
+    video.addEventListener('error',()=>{if(sceneVideo===video)art.dataset.playing='false';});
+    sceneVideo=video;sceneActive=false;sceneEpoch++;
+    video.dataset.localSource=stem+(video.canPlayType?.('video/webm; codecs=vp9')?'.webm':'.mp4');
     return art;
+  }
+  function setSceneRunning(shouldRun){
+    const v=sceneVideo,a=heroArt;if(!v||!a)return;
+    const running=Boolean(shouldRun);a.dataset.running=String(running);
+    if(sceneActive===running)return;
+    sceneActive=running;const epoch=++sceneEpoch;
+    if(!running){v.pause();a.dataset.playing='false';return;}
+    // Do not load/decode the motion asset for reduced-motion, hidden or off-Home users.
+    if(!v.getAttribute('src'))v.setAttribute('src',v.dataset.localSource);
+    try{
+      const promise=v.play();
+      Promise.resolve(promise).then(()=>{
+        if(sceneVideo!==v||sceneEpoch!==epoch){if(sceneVideo!==v||!sceneActive)v.pause();return;}
+        if(!sceneActive)v.pause();
+      }).catch(()=>{if(sceneVideo===v&&sceneEpoch===epoch)a.dataset.playing='false';});
+    }catch(_){a.dataset.playing='false';}
+  }
+  function releaseScene(){
+    sceneEpoch++;sceneActive=false;
+    if(sceneVideo){sceneVideo.pause();sceneVideo.removeAttribute('src');sceneVideo.load();sceneVideo=null;}
   }
   // Pixel-sized flakes use percentage position and absolute vertical travel,
   // rather than stretching circles with a changing SVG aspect ratio.
@@ -100,22 +163,30 @@
       n.style.setProperty('--flake-delay',`${-r()*17}s`);
     }return art;
   }
-  function makeStepArt(){
-    const art=e('div','uxSeasonalStepArt','ux-seasonal-step-art',steps);art.setAttribute('aria-hidden','true');art.setAttribute('inert','');
-    // Keep the snowbank in a fixed-height bottom-safe strip. It never stretches
-    // through the five step buttons and never introduces a horizontal scrollbar.
-    const v=sv('svg',{viewBox:'0 0 1000 16',preserveAspectRatio:'none',class:'ux-seasonal-step-ground','aria-hidden':'true',focusable:'false'},art);
-    sv('path',{d:'M0 10 Q28 5 56 10 T115 9 T174 10 T233 9 T292 11 T350 9 T408 10 T466 8 T524 10 T583 9 T642 10 T701 8 T760 10 T819 9 T878 10 T937 9 T1000 8 L1000 16 L0 16Z',fill:'#c0dae8',opacity:'.46'},v);
-    snowLayer(art,null,'ux-seasonal-step-snow','ux-seasonal-stepflake',42,822);
-    return art;
+  function textPromo(d){
+    if(!promo)return;
+    const table=SEASON_TEXT[mountedSeason]||TEXT,copy=table[locale()]||table.en;
+    const year=mountedSeason==='winter'?localSeasonYear(d):d.getFullYear();
+    setText(promo.querySelector('.ux-seasonal-season'),copy[0]+' · '+year+(table[locale()]?'':' · English'));
+    setText(promo.querySelector('.ux-seasonal-title-a'),copy[1]);
+    setText(promo.querySelector('.ux-seasonal-title-b'),copy[2]);
+    setText(promo.querySelector('.ux-seasonal-sub'),copy[3]);
   }
-  function textPromo(d){if(!promo)return;promo.querySelector('.ux-seasonal-season').textContent=T(0)+' · '+localSeasonYear(d)+(TEXT[locale()]?'':' · English');promo.querySelector('.ux-seasonal-title-a').textContent=T(1);promo.querySelector('.ux-seasonal-title-b').textContent=T(2);promo.querySelector('.ux-seasonal-sub').textContent=T(3);}
-  function mountSeason(d){
-    if(hero&&!promo){hero.dataset.seasonal='on';heroArt=makeCozyArt();promoSnow=snowLayer(hero,'uxSeasonalPromoSnow','ux-seasonal-promo-snow','ux-seasonal-promoflake',32,441);const info=hero.querySelector('.ux-hero-info');if(info){promo=e('div','uxSeasonalPromo','ux-seasonal-promo');e('div',null,'ux-seasonal-season',promo);const head=e('div',null,'ux-seasonal-title',promo);e('span',null,'ux-seasonal-title-a',head);e('span',null,'ux-seasonal-title-b',head);e('p',null,'ux-seasonal-sub',promo);info.prepend(promo);}}
-    if(steps&&!stepArt){steps.dataset.seasonal='on';stepArt=makeStepArt();}
+  function mountSeason(d,season){
+    if(mountedSeason!==season){removeSeason();mountedSeason=season;}
+    if(hero&&!heroArt){
+      hero.dataset.seasonal='on';hero.dataset.season=season;
+      heroArt=makeSeasonScene(season);
+      const info=hero.querySelector('.ux-hero-info');
+      if(info){promo=e('div','uxSeasonalPromo','ux-seasonal-promo');e('div',null,'ux-seasonal-season',promo);const head=e('div',null,'ux-seasonal-title',promo);e('span',null,'ux-seasonal-title-a',head);e('span',null,'ux-seasonal-title-b',head);e('p',null,'ux-seasonal-sub',promo);info.prepend(promo);}
+    }
     textPromo(d);
   }
-  function removeSeason(){promo?.remove();heroArt?.remove();promoSnow?.remove();stepArt?.remove();promo=heroArt=promoSnow=stepArt=null;if(hero)delete hero.dataset.seasonal;if(steps)delete steps.dataset.seasonal;}
+  function removeSeason(){
+    releaseScene();promo?.remove();heroArt?.remove();
+    promo=heroArt=null;mountedSeason=null;
+    if(hero){delete hero.dataset.seasonal;delete hero.dataset.season;}
+  }
   function makeFireworks(parent){
     const {v}=makeArt(parent,'uxSeasonalMidnightArt','assets/seasonal_midnight_s30pro.webp','0 0 1672 941');
     const r=rand(2027);const stars=sv('g',{class:'ux-seasonal-sparks'},v);
@@ -145,13 +216,20 @@
   }
   function refreshMotion(){
     const running=!staticMode()&&!document.hidden;
-    if(heroArt)heroArt.dataset.running=String(running&&shell.currentRoute==='home'&&intersections.home);
-    if(promoSnow)promoSnow.dataset.running=String(running&&shell.currentRoute==='home'&&intersections.home);
-    if(stepArt)stepArt.dataset.running=String(running&&shell.currentRoute==='session'&&intersections.session);
+    setSceneRunning(running&&shell.currentRoute==='home'&&intersections.home);
     if(greeting&&(!running||performance.now()>=animEnd))stopGreetingMotion();
   }
+  function clearLegacyStepDecoration(){
+    // Remove only legacy seasonal nodes/attributes, never the existing controls.
+    const rail=$('uxSessionSteps');if(!rail)return;
+    rail.querySelector('#uxSeasonalStepArt')?.remove();
+    delete rail.dataset.seasonal;delete rail.dataset.season;
+  }
   function reconcile(d=new Date()){
-    if(isSeason(d)){mountSeason(d);}else{removeSeason();if(activeYear!==null)dismissGreeting();}
+    clearLegacyStepDecoration();
+    const season=seasonForDate(d);
+    if(season)mountSeason(d,season);else removeSeason();
+    if(season!=='winter'&&activeYear!==null)dismissGreeting();
     textGreeting();refreshMotion();
   }
   let prev=now(),quarantineUntil=0,timer=null,planned=0,calendarKey='';
@@ -170,7 +248,7 @@
   function resumeGuard(){stopGreetingMotion();prev=now();quarantineUntil=prev.mono+5000;reconcile(new Date(prev.wall));reschedule();}
   document.addEventListener('visibilitychange',resumeGuard);
   window.addEventListener('pageshow',ev=>{if(ev.persisted)resumeGuard();});
-  window.addEventListener('pagehide',()=>{if(timer!==null){clearTimeout(timer);timer=null;}stopGreetingMotion();});
+  window.addEventListener('pagehide',()=>{if(timer!==null){clearTimeout(timer);timer=null;}setSceneRunning(false);stopGreetingMotion();});
   window.addEventListener('astrolab:routechange',()=>{if(greeting){stopGreetingMotion();placeGreeting();}queueMicrotask(()=>reconcile());});
   reduce.addEventListener?.('change',()=>{if(reduce.matches)stopGreetingMotion();reconcile();});
   window.addEventListener('pywebviewready',()=>{lastYear=Math.max(lastYear,Number(read(YEAR_KEY))||0);reconcile();reschedule();});
